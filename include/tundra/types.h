@@ -143,6 +143,11 @@ struct Value {
     bool operator>=(const Value& o) const { return !(*this < o); }
 };
 
+inline std::ostream& operator<<(std::ostream& os, DataType t) {
+    os << data_type_name(t);
+    return os;
+}
+
 inline std::ostream& operator<<(std::ostream& os, const Value& v) {
     if (v.is_null) { os << "NULL"; return os; }
     switch (v.type) {
