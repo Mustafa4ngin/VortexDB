@@ -3,6 +3,7 @@
 #include "tundra/hash.h"
 #include <unordered_map>
 #include <functional>
+#include <sstream>
 
 namespace tundra {
 
