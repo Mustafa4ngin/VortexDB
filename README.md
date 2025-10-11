@@ -59,6 +59,47 @@ Query Plan  →  Scan  →  Filter  →  Project  →  Aggregate  →  Results
                     (pushdown)               (GROUP BY)
 ```
 
+## Modules
+
+| Module | Description | Key Files |
+|---|---|---|
+| **core** | Data types, Value, Status, Arena allocator | `types.h`, `status.h`, `arena.h` |
+| **schema** | Column definitions, Schema, Table | `schema.h`, `table.h` |
+| **encoding** | Dictionary, RLE, Delta, BitPack encoders | `dict_encoder.h`, `rle_encoder.h`, etc. |
+| **storage** | Pages, ColumnChunks, LRU BufferPool | `storage.h`, `segment.h` |
+| **compression** | LZ77-variant compressor, Varint codec | `compression.h` |
+| **filter** | Bloom filter, Min/Max zone maps | `bloom_filter.h`, `minmax_filter.h` |
+| **csv** | RFC 4180 CSV reader/writer | `csv.h` |
+| **executor** | Expression evaluator, Filter/Project/Sort/Limit ops | `expression.h`, `operators.h` |
+| **aggregation** | Hash-based GROUP BY aggregation | `aggregator.h` |
+| **join** | Hash join, Sort-merge join | `join.h` |
+| **query** | Query plan tree, recursive executor | `query.h` |
+| **util** | MurmurHash3, CRC32, BitVector, StringPool, Timer | `hash.h`, `crc32.h`, etc. |
+
+## Example
+
+```cpp
+#include "tundra/tundra.h"
+
+// Load CSV
+Schema s;
+s.add_column("name", DataType::STRING);
+s.add_column("score", DataType::FLOAT64);
+auto table = CsvReader().read_file("data.csv", s);
+
+// Query: SELECT name, score FROM table WHERE score > 90 ORDER BY score DESC LIMIT 10
+QueryExecutor exec;
+auto plan = PlanNode::limit(10, 0,
+    PlanNode::sort("score", false,
+        PlanNode::filter(
+            Expression::binary(ExprType::GT,
+                Expression::col("score"),
+                Expression::lit(Value::make_f64(90.0))),
+            PlanNode::scan())));
+auto result = exec.execute(*plan, table);
+PrettyPrinter::print(result);
+```
+
 ## License
 
 MIT
