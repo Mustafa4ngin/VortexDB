@@ -1,0 +1,6 @@
+#pragma once
+
+#define TUNDRA_VERSION_MAJOR 1
+#define TUNDRA_VERSION_MINOR 0
+#define TUNDRA_VERSION_PATCH 0
+#define TUNDRA_VERSION_STRING "1.0.0"
