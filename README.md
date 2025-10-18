@@ -100,6 +100,17 @@ auto result = exec.execute(*plan, table);
 PrettyPrinter::print(result);
 ```
 
+## Stats
+
+| Metric | Value |
+|---|---|
+| Lines of Code | 6,800+ |
+| Source Files | 64 |
+| Test Functions | 313 |
+| Test Suites | 26 |
+| Modules | 12 |
+| External Dependencies | 0 |
+
 ## License
 
 MIT
