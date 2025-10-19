@@ -64,9 +64,7 @@ Table Table::project(const std::vector<std::string>& col_names) const {
 
     for (size_t c = 0; c < col_names.size(); ++c) {
         int src_idx = schema_.find_column(col_names[c]);
-        for (size_t r = 0; r < row_count(); ++r) {
-            result.columns_[c].push_value(columns_[src_idx].get_value(r));
-        }
+        result.columns_[c].copy_from(columns_[src_idx]);
     }
     return result;
 }
@@ -74,8 +72,10 @@ Table Table::project(const std::vector<std::string>& col_names) const {
 Table Table::slice(size_t offset, size_t limit) const {
     Table result(schema_);
     size_t end = std::min(offset + limit, row_count());
-    for (size_t r = offset; r < end; ++r) {
-        result.add_row(get_row(r));
+    if (end <= offset) return result;
+    size_t count = end - offset;
+    for (size_t c = 0; c < columns_.size(); ++c) {
+        result.columns_[c].copy_range(columns_[c], offset, count);
     }
     return result;
 }
@@ -88,20 +88,35 @@ void Table::sort_by(const std::string& col_name, bool ascending) {
     std::vector<size_t> indices(n);
     std::iota(indices.begin(), indices.end(), 0);
 
+    // Typed sort: dispatch once on type, then use raw arrays for O(n log n) comparisons
+    // Avoids creating 2 Value objects (~96 bytes each) per comparison
     const ColumnVector& sort_col = columns_[col_idx];
-    std::sort(indices.begin(), indices.end(), [&](size_t a, size_t b) {
-        Value va = sort_col.get_value(a);
-        Value vb = sort_col.get_value(b);
-        return ascending ? va < vb : vb < va;
-    });
+    const auto& nulls = sort_col.null_flags();
 
+    auto typed_sort = [&](const auto& data) {
+        std::sort(indices.begin(), indices.end(), [&](size_t a, size_t b) {
+            bool na = nulls[a], nb = nulls[b];
+            if (na || nb) return na && !nb;
+            return ascending ? data[a] < data[b] : data[b] < data[a];
+        });
+    };
+
+    switch (sort_col.type()) {
+        case DataType::INT32:   typed_sort(sort_col.i32_data()); break;
+        case DataType::INT64:   typed_sort(sort_col.i64_data()); break;
+        case DataType::FLOAT64: typed_sort(sort_col.f64_data()); break;
+        case DataType::STRING:  typed_sort(sort_col.str_data()); break;
+        case DataType::BOOL:    typed_sort(sort_col.bool_data()); break;
+    }
+
+    // Rebuild columns using permutation with typed push (no Value intermediary)
     std::vector<ColumnVector> new_cols;
     new_cols.reserve(columns_.size());
     for (size_t c = 0; c < columns_.size(); ++c) {
         ColumnVector nv(schema_.column(c).type);
         nv.reserve(n);
         for (size_t i = 0; i < n; ++i) {
-            nv.push_value(columns_[c].get_value(indices[i]));
+            nv.push_from(columns_[c], indices[i]);
         }
         new_cols.push_back(std::move(nv));
     }

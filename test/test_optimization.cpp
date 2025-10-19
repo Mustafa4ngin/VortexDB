@@ -1,0 +1,209 @@
+#include "test_framework.h"
+#include "tundra/table.h"
+#include "tundra/operators.h"
+#include "tundra/expression.h"
+#include "tundra/query.h"
+#include "tundra/join.h"
+#include "tundra/aggregator.h"
+#include "tundra/compression.h"
+#include "tundra/storage.h"
+#include "tundra/encoding_selector.h"
+#include "tundra/column_stats.h"
+#include "tundra/pretty_print.h"
+#include "tundra/crc32.h"
+#include <sstream>
+
+using namespace tundra;
+
+// Helper: create a table with N rows
+static Table make_table(size_t n) {
+    Schema s;
+    s.add_column("id", DataType::INT32);
+    s.add_column("name", DataType::STRING);
+    s.add_column("value", DataType::FLOAT64);
+    Table t(s);
+    for (size_t i = 0; i < n; ++i) {
+        t.add_row({
+            Value::make_i32(static_cast<int32_t>(n - i)),
+            Value::make_str("item_" + std::to_string(i)),
+            Value::make_f64(static_cast<double>(i) * 1.5),
+        });
+    }
+    return t;
+}
+
+// --- Typed sort tests ---
+
+TEST(typed_sort_int32) {
+    auto t = make_table(100);
+    t.sort_by("id");
+    for (size_t i = 1; i < t.row_count(); ++i) {
+        ASSERT_LE(t.get_value(i - 1, size_t(0)).i32, t.get_value(i, size_t(0)).i32);
+    }
+}
+
+TEST(typed_sort_string) {
+    auto t = make_table(50);
+    t.sort_by("name");
+    for (size_t i = 1; i < t.row_count(); ++i) {
+        ASSERT_TRUE(t.get_value(i - 1, size_t(1)).str <= t.get_value(i, size_t(1)).str);
+    }
+}
+
+TEST(typed_sort_float64_desc) {
+    auto t = make_table(50);
+    t.sort_by("value", false);
+    for (size_t i = 1; i < t.row_count(); ++i) {
+        ASSERT_GE(t.get_value(i - 1, size_t(2)).f64, t.get_value(i, size_t(2)).f64);
+    }
+}
+
+TEST(typed_sort_with_nulls) {
+    Schema s;
+    s.add_column("v", DataType::INT32, true);
+    Table t(s);
+    t.add_row({Value::make_i32(3)});
+    t.add_row({Value::null(DataType::INT32)});
+    t.add_row({Value::make_i32(1)});
+    t.add_row({Value::null(DataType::INT32)});
+    t.add_row({Value::make_i32(2)});
+    t.sort_by("v");
+    // Nulls should sort first
+    ASSERT_TRUE(t.get_value(0, size_t(0)).is_null);
+    ASSERT_TRUE(t.get_value(1, size_t(0)).is_null);
+    ASSERT_EQ(t.get_value(2, size_t(0)).i32, 1);
+    ASSERT_EQ(t.get_value(3, size_t(0)).i32, 2);
+    ASSERT_EQ(t.get_value(4, size_t(0)).i32, 3);
+}
+
+TEST(typed_sort_preserves_other_columns) {
+    auto t = make_table(20);
+    // Record original row data
+    std::vector<std::pair<int32_t, std::string>> original;
+    for (size_t i = 0; i < t.row_count(); ++i)
+        original.push_back({t.get_value(i, size_t(0)).i32, t.get_value(i, size_t(1)).str});
+    t.sort_by("id");
+    // Verify id-name pairs are preserved
+    for (size_t i = 0; i < t.row_count(); ++i) {
+        int32_t id = t.get_value(i, size_t(0)).i32;
+        std::string name = t.get_value(i, size_t(1)).str;
+        bool found = false;
+        for (auto& [oid, oname] : original) {
+            if (oid == id && oname == name) { found = true; break; }
+        }
+        ASSERT_TRUE(found);
+    }
+}
+
+// --- Bulk copy tests ---
+
+TEST(project_bulk_copy) {
+    auto t = make_table(100);
+    auto proj = t.project({"value", "id"});
+    ASSERT_EQ(proj.row_count(), size_t(100));
+    ASSERT_EQ(proj.column_count(), size_t(2));
+    for (size_t i = 0; i < 100; ++i) {
+        ASSERT_NEAR(proj.get_value(i, size_t(0)).f64, t.get_value(i, std::string("value")).f64, 0.001);
+        ASSERT_EQ(proj.get_value(i, size_t(1)).i32, t.get_value(i, std::string("id")).i32);
+    }
+}
+
+TEST(slice_range_copy) {
+    auto t = make_table(100);
+    auto s = t.slice(10, 20);
+    ASSERT_EQ(s.row_count(), size_t(20));
+    for (size_t i = 0; i < 20; ++i) {
+        ASSERT_EQ(s.get_value(i, size_t(0)).i32, t.get_value(i + 10, size_t(0)).i32);
+    }
+}
+
+TEST(slice_empty) {
+    auto t = make_table(10);
+    auto s = t.slice(100, 5);
+    ASSERT_EQ(s.row_count(), size_t(0));
+}
+
+TEST(slice_past_end) {
+    auto t = make_table(10);
+    auto s = t.slice(5, 100);
+    ASSERT_EQ(s.row_count(), size_t(5));
+}
+
+// --- Filter batch copy tests ---
+
+TEST(filter_batch_copy) {
+    auto t = make_table(200);
+    auto pred = Expression::binary(ExprType::LT,
+        Expression::col("id"), Expression::lit(Value::make_i32(50)));
+    auto result = FilterOp::execute(t, *pred);
+    ASSERT_EQ(result.row_count(), size_t(49));
+    for (size_t i = 0; i < result.row_count(); ++i) {
+        ASSERT_LT(result.get_value(i, size_t(0)).i32, 50);
+    }
+}
+
+TEST(filter_no_matches) {
+    auto t = make_table(50);
+    auto pred = Expression::binary(ExprType::GT,
+        Expression::col("id"), Expression::lit(Value::make_i32(999)));
+    auto result = FilterOp::execute(t, *pred);
+    ASSERT_EQ(result.row_count(), size_t(0));
+}
+
+TEST(filter_all_match) {
+    auto t = make_table(20);
+    auto pred = Expression::binary(ExprType::GT,
+        Expression::col("id"), Expression::lit(Value::make_i32(0)));
+    auto result = FilterOp::execute(t, *pred);
+    ASSERT_EQ(result.row_count(), size_t(20));
+}
+
+// --- SortOp bulk copy test ---
+
+TEST(sort_op_bulk_copy) {
+    auto t = make_table(100);
+    auto result = SortOp::execute(t, "id");
+    ASSERT_EQ(result.row_count(), size_t(100));
+    for (size_t i = 1; i < result.row_count(); ++i) {
+        ASSERT_LE(result.get_value(i - 1, size_t(0)).i32, result.get_value(i, size_t(0)).i32);
+    }
+}
+
+// --- Large scale correctness ---
+
+TEST(large_sort_filter_project_pipeline) {
+    Schema s;
+    s.add_column("k", DataType::INT64);
+    s.add_column("v", DataType::FLOAT64);
+    s.add_column("g", DataType::STRING);
+    Table t(s);
+    for (int i = 0; i < 5000; ++i) {
+        t.add_row({
+            Value::make_i64(static_cast<int64_t>(5000 - i)),
+            Value::make_f64(static_cast<double>(i)),
+            Value::make_str("g" + std::to_string(i % 10)),
+        });
+    }
+
+    // Filter k < 2500
+    auto pred = Expression::binary(ExprType::LT,
+        Expression::col("k"), Expression::lit(Value::make_i64(2500)));
+    auto filtered = FilterOp::execute(t, *pred);
+    ASSERT_EQ(filtered.row_count(), size_t(2499));
+
+    // Sort by k
+    auto sorted = SortOp::execute(filtered, "k");
+    for (size_t i = 1; i < sorted.row_count(); ++i)
+        ASSERT_LE(sorted.get_value(i - 1, size_t(0)).i64, sorted.get_value(i, size_t(0)).i64);
+
+    // Project k, v
+    auto proj = sorted.project({"k", "v"});
+    ASSERT_EQ(proj.column_count(), size_t(2));
+    ASSERT_EQ(proj.row_count(), size_t(2499));
+
+    // Slice
+    auto sl = proj.slice(100, 200);
+    ASSERT_EQ(sl.row_count(), size_t(200));
+}
+
+RUN_ALL_TESTS()

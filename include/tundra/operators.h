@@ -11,10 +11,22 @@ public:
         Table result(input.schema());
         ExprEvaluator eval(input.schema());
 
+        // Pass 1: collect matching row indices
+        std::vector<size_t> matches;
+        matches.reserve(input.row_count() / 4);
+
         for (size_t r = 0; r < input.row_count(); ++r) {
             auto row = input.get_row(r);
             if (eval.evaluate_bool(predicate, row)) {
-                result.add_row(row);
+                matches.push_back(r);
+            }
+        }
+
+        // Pass 2: batch copy matching rows column-by-column (cache-friendly)
+        for (size_t c = 0; c < input.column_count(); ++c) {
+            result.column(c).reserve(matches.size());
+            for (size_t idx : matches) {
+                result.column(c).push_from(input.column(c), idx);
             }
         }
         return result;
@@ -32,9 +44,11 @@ class SortOp {
 public:
     static Table execute(const Table& input, const std::string& column,
                          bool ascending = true) {
+        // Bulk column copy instead of row-by-row materialization
         Table result(input.schema());
-        for (size_t r = 0; r < input.row_count(); ++r)
-            result.add_row(input.get_row(r));
+        for (size_t c = 0; c < input.column_count(); ++c) {
+            result.column(c).copy_from(input.column(c));
+        }
         result.sort_by(column, ascending);
         return result;
     }

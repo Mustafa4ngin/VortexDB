@@ -47,6 +47,20 @@ public:
         }
     }
 
+    // Typed push from another column — avoids Value materialization
+    void push_from(const ColumnVector& src, size_t idx) {
+        if (src.null_[idx]) { push_null(); return; }
+        switch (type_) {
+            case DataType::INT32: i32_.push_back(src.i32_[idx]); break;
+            case DataType::INT64: i64_.push_back(src.i64_[idx]); break;
+            case DataType::FLOAT64: f64_.push_back(src.f64_[idx]); break;
+            case DataType::STRING: str_.push_back(src.str_[idx]); break;
+            case DataType::BOOL: bool_.push_back(src.bool_[idx]); break;
+        }
+        null_.push_back(false);
+        count_++;
+    }
+
     Value get_value(size_t idx) const {
         if (null_[idx]) return Value::null(type_);
         switch (type_) {
@@ -82,6 +96,42 @@ public:
             case DataType::FLOAT64: f64_.reserve(n); break;
             case DataType::STRING: str_.reserve(n); break;
             case DataType::BOOL: bool_.reserve(n); break;
+        }
+    }
+
+    // Bulk copy entire column — O(1) for numeric types via vector assignment
+    void copy_from(const ColumnVector& src) {
+        count_ = src.count_;
+        null_ = src.null_;
+        switch (type_) {
+            case DataType::INT32: i32_ = src.i32_; break;
+            case DataType::INT64: i64_ = src.i64_; break;
+            case DataType::FLOAT64: f64_ = src.f64_; break;
+            case DataType::STRING: str_ = src.str_; break;
+            case DataType::BOOL: bool_ = src.bool_; break;
+        }
+    }
+
+    // Range copy — slice [offset, offset+count) without Value materialization
+    void copy_range(const ColumnVector& src, size_t offset, size_t count) {
+        count_ = count;
+        null_.assign(src.null_.begin() + offset, src.null_.begin() + offset + count);
+        switch (type_) {
+            case DataType::INT32:
+                i32_.assign(src.i32_.begin() + offset, src.i32_.begin() + offset + count);
+                break;
+            case DataType::INT64:
+                i64_.assign(src.i64_.begin() + offset, src.i64_.begin() + offset + count);
+                break;
+            case DataType::FLOAT64:
+                f64_.assign(src.f64_.begin() + offset, src.f64_.begin() + offset + count);
+                break;
+            case DataType::STRING:
+                str_.assign(src.str_.begin() + offset, src.str_.begin() + offset + count);
+                break;
+            case DataType::BOOL:
+                bool_.assign(src.bool_.begin() + offset, src.bool_.begin() + offset + count);
+                break;
         }
     }
 
