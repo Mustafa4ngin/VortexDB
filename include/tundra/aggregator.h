@@ -3,7 +3,6 @@
 #include "tundra/hash.h"
 #include <unordered_map>
 #include <functional>
-#include <sstream>
 
 namespace tundra {
 
@@ -46,14 +45,23 @@ public:
         std::unordered_map<std::string, GroupState> groups;
 
         for (size_t r = 0; r < input.row_count(); ++r) {
+            // Build group key using std::to_string instead of ostringstream
+            // Eliminates heap allocation per row from ostringstream
             std::string key;
+            key.reserve(64);
             std::vector<Value> group_key;
             for (auto& g : group_by_) {
                 Value v = input.get_value(r, g);
                 group_key.push_back(v);
-                std::ostringstream oss;
-                oss << v;
-                key += oss.str() + "|";
+                if (!key.empty()) key += '|';
+                if (v.is_null) { key += "N"; continue; }
+                switch (v.type) {
+                    case DataType::INT32:   key += std::to_string(v.i32); break;
+                    case DataType::INT64:   key += std::to_string(v.i64); break;
+                    case DataType::FLOAT64: key += std::to_string(v.f64); break;
+                    case DataType::STRING:  key += v.str; break;
+                    case DataType::BOOL:    key += v.b ? "T" : "F"; break;
+                }
             }
 
             auto& state = groups[key];

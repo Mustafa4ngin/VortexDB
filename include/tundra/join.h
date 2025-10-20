@@ -1,9 +1,40 @@
 #pragma once
 #include "tundra/table.h"
+#include "tundra/hash.h"
 #include <unordered_map>
-#include <sstream>
 
 namespace tundra {
+
+// Typed value-to-string key without ostringstream (avoids heap alloc per row)
+inline std::string value_to_key(const Value& v) {
+    if (v.is_null) return "N";
+    switch (v.type) {
+        case DataType::INT32:   return std::to_string(v.i32);
+        case DataType::INT64:   return std::to_string(v.i64);
+        case DataType::FLOAT64: return std::to_string(v.f64);
+        case DataType::STRING:  return v.str;
+        case DataType::BOOL:    return v.b ? "T" : "F";
+    }
+    return "";
+}
+
+// Build join output schema — shared by HashJoin and MergeJoin
+inline Schema build_join_schema(const Schema& left, const Schema& right,
+                                const std::string& left_col,
+                                const std::string& right_col) {
+    Schema s;
+    for (size_t i = 0; i < left.column_count(); ++i)
+        s.add_column(left.column(i).name, left.column(i).type);
+
+    for (size_t i = 0; i < right.column_count(); ++i) {
+        if (right.column(i).name == right_col) continue;
+        std::string name = right.column(i).name;
+        if (left.find_column(name) >= 0)
+            name = "right_" + name;
+        s.add_column(name, right.column(i).type);
+    }
+    return s;
+}
 
 class HashJoin {
 public:
@@ -17,29 +48,25 @@ public:
         int left_col_idx = left.schema().find_column(left_col);
         if (right_col_idx < 0 || left_col_idx < 0) return result;
 
-        // Build phase: hash the smaller (right) table
+        // Build phase: hash right table using typed key (no ostringstream)
         std::unordered_multimap<std::string, size_t> hash_table;
+        const auto& right_col_vec = right.column(static_cast<size_t>(right_col_idx));
         for (size_t r = 0; r < right.row_count(); ++r) {
-            Value v = right.get_value(r, static_cast<size_t>(right_col_idx));
-            std::ostringstream oss;
-            oss << v;
-            hash_table.emplace(oss.str(), r);
+            hash_table.emplace(value_to_key(right_col_vec.get_value(r)), r);
         }
 
         // Probe phase: scan left table
+        const auto& left_col_vec = left.column(static_cast<size_t>(left_col_idx));
         for (size_t lr = 0; lr < left.row_count(); ++lr) {
-            Value lv = left.get_value(lr, static_cast<size_t>(left_col_idx));
-            std::ostringstream oss;
-            oss << lv;
-            auto range = hash_table.equal_range(oss.str());
+            std::string key = value_to_key(left_col_vec.get_value(lr));
+            auto range = hash_table.equal_range(key);
 
             for (auto it = range.first; it != range.second; ++it) {
                 size_t rr = it->second;
                 std::vector<Value> row;
-                // Left columns
+                row.reserve(left.column_count() + right.column_count());
                 for (size_t c = 0; c < left.column_count(); ++c)
                     row.push_back(left.get_value(lr, c));
-                // Right columns (skip join column)
                 for (size_t c = 0; c < right.column_count(); ++c) {
                     if (static_cast<int>(c) == right_col_idx) continue;
                     row.push_back(right.get_value(rr, c));
@@ -49,43 +76,25 @@ public:
         }
         return result;
     }
-
-private:
-    static Schema build_join_schema(const Schema& left, const Schema& right,
-                                    const std::string& left_col,
-                                    const std::string& right_col) {
-        Schema s;
-        for (size_t i = 0; i < left.column_count(); ++i)
-            s.add_column(left.column(i).name, left.column(i).type);
-
-        for (size_t i = 0; i < right.column_count(); ++i) {
-            if (right.column(i).name == right_col) continue;
-            std::string name = right.column(i).name;
-            if (left.find_column(name) >= 0)
-                name = "right_" + name;
-            s.add_column(name, right.column(i).type);
-        }
-        return s;
-    }
 };
 
 class MergeJoin {
 public:
     static Table execute(const Table& left, const Table& right,
                          const std::string& left_col, const std::string& right_col) {
-        Schema out_schema = HashJoin::execute(
-            Table(left.schema()), Table(right.schema()),
-            left_col, right_col).schema();
+        // Build schema directly instead of running HashJoin on empty tables
+        Schema out_schema = build_join_schema(left.schema(), right.schema(),
+                                              left_col, right_col);
 
-        // Sort both sides
+        // Sort both sides using bulk column copy instead of row-by-row
         Table sorted_left(left.schema());
-        for (size_t r = 0; r < left.row_count(); ++r)
-            sorted_left.add_row(left.get_row(r));
+        for (size_t c = 0; c < left.column_count(); ++c)
+            sorted_left.column(c).copy_from(left.column(c));
         sorted_left.sort_by(left_col);
 
         Table sorted_right(right.schema());
-        for (size_t r = 0; r < right.row_count(); ++r)
-            sorted_right.add_row(right.get_row(r));
+        for (size_t c = 0; c < right.column_count(); ++c)
+            sorted_right.column(c).copy_from(right.column(c));
         sorted_right.sort_by(right_col);
 
         Table result(out_schema);
