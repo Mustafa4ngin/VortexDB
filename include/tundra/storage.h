@@ -138,7 +138,11 @@ private:
     }
 
     std::vector<uint8_t> read_all_raw() const {
+        // Pre-compute total size to avoid repeated reallocation
+        size_t total = 0;
+        for (auto& p : pages_) total += p.used();
         std::vector<uint8_t> result;
+        result.reserve(total);
         for (auto& p : pages_) {
             size_t old_size = result.size();
             result.resize(old_size + p.used());
@@ -169,9 +173,19 @@ public:
     }
 
     void put(uint32_t page_id, const Page& page) {
+        put_impl(page_id, page);
+    }
+
+    void put(uint32_t page_id, Page&& page) {
+        put_impl(page_id, std::move(page));
+    }
+
+private:
+    template<typename P>
+    void put_impl(uint32_t page_id, P&& page) {
         auto it = index_.find(page_id);
         if (it != index_.end()) {
-            it->second->second = page;
+            it->second->second = std::forward<P>(page);
             lru_.splice(lru_.begin(), lru_, it->second);
             return;
         }
@@ -183,9 +197,11 @@ public:
             lru_.pop_back();
         }
 
-        lru_.emplace_front(page_id, page);
+        lru_.emplace_front(page_id, std::forward<P>(page));
         index_[page_id] = lru_.begin();
     }
+
+public:
 
     void evict(uint32_t page_id) {
         auto it = index_.find(page_id);

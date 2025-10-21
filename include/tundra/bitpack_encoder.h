@@ -136,46 +136,69 @@ private:
         }
     }
 
+    // Word-based bit I/O — processes up to 8 bits per iteration instead of 1
     static void write_bits(std::vector<uint8_t>& buf, size_t bit_pos,
                            uint32_t value, uint8_t num_bits) {
-        for (uint8_t i = 0; i < num_bits; ++i) {
-            if (value & (1u << i)) {
-                buf[bit_pos / 8] |= (1u << (bit_pos % 8));
-            }
-            bit_pos++;
+        while (num_bits > 0) {
+            size_t byte_idx = bit_pos / 8;
+            uint8_t bit_off = bit_pos % 8;
+            uint8_t avail = 8 - bit_off;
+            uint8_t chunk = (avail < num_bits) ? avail : num_bits;
+            uint8_t mask = static_cast<uint8_t>((1u << chunk) - 1);
+            buf[byte_idx] |= static_cast<uint8_t>((value & mask) << bit_off);
+            value >>= chunk;
+            bit_pos += chunk;
+            num_bits -= chunk;
         }
     }
 
     static uint32_t read_bits(const std::vector<uint8_t>& buf, size_t bit_pos,
                               uint8_t num_bits) {
         uint32_t value = 0;
-        for (uint8_t i = 0; i < num_bits; ++i) {
-            if (buf[bit_pos / 8] & (1u << (bit_pos % 8))) {
-                value |= (1u << i);
-            }
-            bit_pos++;
+        uint8_t shift = 0;
+        while (num_bits > 0) {
+            size_t byte_idx = bit_pos / 8;
+            uint8_t bit_off = bit_pos % 8;
+            uint8_t avail = 8 - bit_off;
+            uint8_t chunk = (avail < num_bits) ? avail : num_bits;
+            uint8_t mask = static_cast<uint8_t>((1u << chunk) - 1);
+            value |= static_cast<uint32_t>((buf[byte_idx] >> bit_off) & mask) << shift;
+            shift += chunk;
+            bit_pos += chunk;
+            num_bits -= chunk;
         }
         return value;
     }
 
     static void write_bits_64(std::vector<uint8_t>& buf, size_t bit_pos,
                               uint64_t value, uint8_t num_bits) {
-        for (uint8_t i = 0; i < num_bits; ++i) {
-            if (value & (uint64_t(1) << i)) {
-                buf[bit_pos / 8] |= (1u << (bit_pos % 8));
-            }
-            bit_pos++;
+        while (num_bits > 0) {
+            size_t byte_idx = bit_pos / 8;
+            uint8_t bit_off = bit_pos % 8;
+            uint8_t avail = 8 - bit_off;
+            uint8_t chunk = (avail < num_bits) ? avail : num_bits;
+            uint8_t mask = static_cast<uint8_t>((1u << chunk) - 1);
+            buf[byte_idx] |= static_cast<uint8_t>((value & mask) << bit_off);
+            value >>= chunk;
+            bit_pos += chunk;
+            num_bits -= chunk;
         }
     }
 
     static uint64_t read_bits_64(const std::vector<uint8_t>& buf, size_t bit_pos,
                                  uint8_t num_bits) {
         uint64_t value = 0;
-        for (uint8_t i = 0; i < num_bits; ++i) {
-            if (buf[bit_pos / 8] & (1u << (bit_pos % 8))) {
-                value |= (uint64_t(1) << i);
-            }
-            bit_pos++;
+        uint8_t shift = 0;
+        while (num_bits > 0) {
+            size_t byte_idx = bit_pos / 8;
+            uint8_t bit_off = bit_pos % 8;
+            uint8_t avail = 8 - bit_off;
+            uint8_t chunk = (avail < num_bits) ? avail : num_bits;
+            uint8_t mask = static_cast<uint8_t>((1u << chunk) - 1);
+            value |= static_cast<uint64_t>((buf[byte_idx] >> bit_off) & mask) << shift;
+            shift += chunk;
+            bit_pos += chunk;
+            num_bits -= chunk;
         }
         return value;
     }

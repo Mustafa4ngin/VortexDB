@@ -82,7 +82,8 @@ public:
         std::vector<std::string> result;
         result.reserve(enc.codes.size());
         for (auto code : enc.codes) {
-            result.push_back(enc.dictionary[code]);
+            // Use const reference from dictionary to avoid copy where possible
+            result.emplace_back(enc.dictionary[code]);
         }
         return result;
     }

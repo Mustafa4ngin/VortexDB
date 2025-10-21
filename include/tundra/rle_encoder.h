@@ -52,16 +52,29 @@ public:
 
     double compression_ratio(const std::vector<T>& data) {
         if (data.empty()) return 1.0;
-        auto enc = encode(data);
+        size_t runs = count_runs(data);
         size_t original = data.size() * sizeof(T);
-        size_t encoded = enc.runs.size() * (sizeof(T) + sizeof(uint32_t));
+        size_t encoded = runs * (sizeof(T) + sizeof(uint32_t));
         if (encoded == 0) return 1.0;
         return static_cast<double>(original) / static_cast<double>(encoded);
     }
 
+    // Lightweight run count without full encode
     size_t run_count(const std::vector<T>& data) {
-        return encode(data).runs.size();
+        return count_runs(data);
     }
+
+private:
+    static size_t count_runs(const std::vector<T>& data) {
+        if (data.empty()) return 0;
+        size_t runs = 1;
+        for (size_t i = 1; i < data.size(); ++i) {
+            if (data[i] != data[i-1]) runs++;
+        }
+        return runs;
+    }
+
+public:
 };
 
 } // namespace tundra

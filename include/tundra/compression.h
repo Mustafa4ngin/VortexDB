@@ -63,20 +63,33 @@ public:
         output.reserve(input.size());
         varint::encode(input.size(), output);
 
+        // Hash table for O(1) match finding instead of O(w) window scan
+        // Maps 4-byte prefix hash -> position (most recent)
+        std::vector<int32_t> htable(HASH_SIZE, -1);
+
         size_t i = 0;
         while (i < input.size()) {
             size_t best_offset = 0, best_len = 0;
 
-            size_t search_start = (i > WINDOW_SIZE) ? i - WINDOW_SIZE : 0;
-            for (size_t j = search_start; j < i; ++j) {
-                size_t len = 0;
-                while (i + len < input.size() && len < MAX_MATCH &&
-                       input[j + len] == input[i + len]) {
-                    len++;
-                }
-                if (len >= MIN_MATCH && len > best_len) {
-                    best_offset = i - j;
-                    best_len = len;
+            if (i + MIN_MATCH <= input.size()) {
+                uint32_t h = hash4(input.data() + i);
+                int32_t candidate = htable[h];
+                htable[h] = static_cast<int32_t>(i);
+
+                // Check hash chain — must be a strictly earlier position
+                if (candidate >= 0 && static_cast<size_t>(candidate) < i) {
+                    size_t j = static_cast<size_t>(candidate);
+                    if (i - j <= WINDOW_SIZE) {
+                        size_t len = 0;
+                        while (i + len < input.size() && len < MAX_MATCH &&
+                               input[j + len] == input[i + len]) {
+                            len++;
+                        }
+                        if (len >= MIN_MATCH) {
+                            best_offset = i - j;
+                            best_len = len;
+                        }
+                    }
                 }
             }
 
@@ -84,21 +97,30 @@ public:
                 output.push_back(0x01);
                 varint::encode(best_offset, output);
                 varint::encode(best_len, output);
+                // Update hash table for skipped positions
+                for (size_t k = 1; k < best_len && i + k + MIN_MATCH <= input.size(); ++k) {
+                    htable[hash4(input.data() + i + k)] = static_cast<int32_t>(i + k);
+                }
                 i += best_len;
             } else {
+                // Emit literal: advance until next hash hit
                 size_t literal_start = i;
-                while (i < input.size()) {
-                    size_t check_start = (i > WINDOW_SIZE) ? i - WINDOW_SIZE : 0;
-                    bool found_match = false;
-                    for (size_t j = check_start; j < i && !found_match; ++j) {
+                htable[hash4(input.data() + i)] = static_cast<int32_t>(i);
+                i++;
+                while (i < input.size() && i - literal_start < 255) {
+                    if (i + MIN_MATCH > input.size()) { i++; continue; }
+                    uint32_t h = hash4(input.data() + i);
+                    int32_t candidate = htable[h];
+                    if (candidate >= 0 && static_cast<size_t>(candidate) < i &&
+                        i - static_cast<size_t>(candidate) <= WINDOW_SIZE) {
                         size_t len = 0;
+                        size_t j = static_cast<size_t>(candidate);
                         while (i + len < input.size() && len < MAX_MATCH &&
                                input[j + len] == input[i + len]) len++;
-                        if (len >= MIN_MATCH) found_match = true;
+                        if (len >= MIN_MATCH) break;
                     }
-                    if (found_match) break;
+                    htable[h] = static_cast<int32_t>(i);
                     i++;
-                    if (i - literal_start >= 255) break;
                 }
                 size_t literal_len = i - literal_start;
                 output.push_back(0x00);
@@ -129,8 +151,15 @@ public:
                 uint64_t offset = varint::decode(input.data(), pos);
                 uint64_t length = varint::decode(input.data(), pos);
                 size_t src = output.size() - offset;
-                for (uint64_t k = 0; k < length; ++k) {
-                    output.push_back(output[src + k]);
+                // Batch copy for non-overlapping back-references
+                if (offset >= length) {
+                    size_t old_sz = output.size();
+                    output.resize(old_sz + length);
+                    std::memcpy(output.data() + old_sz, output.data() + src, length);
+                } else {
+                    for (uint64_t k = 0; k < length; ++k) {
+                        output.push_back(output[src + k]);
+                    }
                 }
             }
         }
@@ -141,6 +170,14 @@ private:
     static constexpr size_t WINDOW_SIZE = 256;
     static constexpr size_t MIN_MATCH = 4;
     static constexpr size_t MAX_MATCH = 258;
+    static constexpr size_t HASH_BITS = 12;
+    static constexpr size_t HASH_SIZE = 1 << HASH_BITS;
+
+    static uint32_t hash4(const uint8_t* p) {
+        uint32_t v;
+        std::memcpy(&v, p, 4);
+        return (v * 2654435761u) >> (32 - HASH_BITS);
+    }
 };
 
 } // namespace tundra
