@@ -22,9 +22,25 @@ public:
         }
     }
 
-    void update_i32(int32_t v) { update(Value::make_i32(v)); }
-    void update_i64(int64_t v) { update(Value::make_i64(v)); }
-    void update_f64(double v)  { update(Value::make_f64(v)); }
+    // Typed update methods — avoid Value construction overhead
+    void update_i32(int32_t v) {
+        row_count_++;
+        Value val = Value::make_i32(v);
+        if (!has_data_) { min_ = val; max_ = val; has_data_ = true; }
+        else { if (v < min_.i32) min_.i32 = v; if (v > max_.i32) max_.i32 = v; }
+    }
+    void update_i64(int64_t v) {
+        row_count_++;
+        Value val = Value::make_i64(v);
+        if (!has_data_) { min_ = val; max_ = val; has_data_ = true; }
+        else { if (v < min_.i64) min_.i64 = v; if (v > max_.i64) max_.i64 = v; }
+    }
+    void update_f64(double v) {
+        row_count_++;
+        Value val = Value::make_f64(v);
+        if (!has_data_) { min_ = val; max_ = val; has_data_ = true; }
+        else { if (v < min_.f64) min_.f64 = v; if (v > max_.f64) max_.f64 = v; }
+    }
 
     bool can_contain(const Value& v) const {
         if (!has_data_ || v.is_null) return true;

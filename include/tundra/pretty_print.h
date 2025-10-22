@@ -16,16 +16,22 @@ public:
         size_t cols = schema.column_count();
         size_t rows = std::min(table.row_count(), max_rows);
 
+        // Single pass: format all cells once, cache strings, compute widths
         std::vector<size_t> widths(cols);
+        std::vector<std::vector<std::string>> cell_cache(rows, std::vector<std::string>(cols));
+        std::ostringstream oss;
+
         for (size_t c = 0; c < cols; ++c) {
             widths[c] = schema.column(c).name.size();
         }
 
         for (size_t r = 0; r < rows; ++r) {
             for (size_t c = 0; c < cols; ++c) {
-                std::ostringstream oss;
+                oss.str("");
+                oss.clear();
                 oss << table.get_value(r, c);
-                widths[c] = std::max(widths[c], oss.str().size());
+                cell_cache[r][c] = oss.str();
+                widths[c] = std::max(widths[c], cell_cache[r][c].size());
             }
         }
 
@@ -39,14 +45,12 @@ public:
         os << "\n";
         print_separator(widths, os);
 
-        // Data rows
+        // Data rows — use cached strings
         for (size_t r = 0; r < rows; ++r) {
             os << "|";
             for (size_t c = 0; c < cols; ++c) {
-                std::ostringstream oss;
-                oss << table.get_value(r, c);
                 os << " " << std::setw(static_cast<int>(widths[c])) << std::left
-                   << oss.str() << " |";
+                   << cell_cache[r][c] << " |";
             }
             os << "\n";
         }

@@ -60,14 +60,25 @@ public:
 
 class ExprEvaluator {
 public:
-    explicit ExprEvaluator(const Schema& schema) : schema_(schema) {}
+    explicit ExprEvaluator(const Schema& schema) : schema_(schema) {
+        // Pre-resolve column indices to avoid hash-map lookup per row
+        resolve_cache_.reserve(16);
+    }
 
     Value evaluate(const Expression& expr, const std::vector<Value>& row) const {
         switch (expr.type) {
             case ExprType::LITERAL: return expr.literal;
             case ExprType::COLUMN_REF: {
-                int idx = schema_.find_column(expr.column_name);
-                if (idx < 0) throw std::runtime_error("Column not found: " + expr.column_name);
+                // Cache column index to avoid repeated unordered_map lookup
+                auto it = resolve_cache_.find(expr.column_name);
+                int idx;
+                if (it != resolve_cache_.end()) {
+                    idx = it->second;
+                } else {
+                    idx = schema_.find_column(expr.column_name);
+                    if (idx < 0) throw std::runtime_error("Column not found: " + expr.column_name);
+                    resolve_cache_[expr.column_name] = idx;
+                }
                 return row[idx];
             }
             case ExprType::ADD: return arith(row, expr, [](double a, double b) { return a + b; });
@@ -138,6 +149,7 @@ private:
     }
 
     Schema schema_;
+    mutable std::unordered_map<std::string, int> resolve_cache_;
 };
 
 } // namespace tundra

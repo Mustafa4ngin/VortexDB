@@ -20,21 +20,70 @@ struct ColumnStats {
     static ColumnStats compute_numeric(const ColumnVector& col) {
         ColumnStats stats;
         stats.count = col.size();
-        MinMaxFilter mmf;
 
         double sum = 0, sum_sq = 0;
         size_t valid = 0;
         std::unordered_set<int64_t> seen;
+        const auto& nulls = col.null_flags();
 
-        for (size_t i = 0; i < col.size(); ++i) {
-            Value v = col.get_value(i);
-            mmf.update(v);
-            if (v.is_null) { stats.null_count++; continue; }
-            double d = v.to_double();
-            sum += d;
-            sum_sq += d * d;
-            seen.insert(v.to_int64());
-            valid++;
+        // Typed access: avoid Value materialization per element
+        switch (col.type()) {
+            case DataType::INT32: {
+                const auto& data = col.i32_data();
+                for (size_t i = 0; i < col.size(); ++i) {
+                    if (nulls[i]) { stats.null_count++; continue; }
+                    double d = static_cast<double>(data[i]);
+                    sum += d; sum_sq += d * d;
+                    seen.insert(static_cast<int64_t>(data[i]));
+                    if (valid == 0 || data[i] < stats.min_val.i32) stats.min_val = Value::make_i32(data[i]);
+                    if (valid == 0 || data[i] > stats.max_val.i32) stats.max_val = Value::make_i32(data[i]);
+                    valid++;
+                }
+                break;
+            }
+            case DataType::INT64: {
+                const auto& data = col.i64_data();
+                for (size_t i = 0; i < col.size(); ++i) {
+                    if (nulls[i]) { stats.null_count++; continue; }
+                    double d = static_cast<double>(data[i]);
+                    sum += d; sum_sq += d * d;
+                    seen.insert(data[i]);
+                    if (valid == 0 || data[i] < stats.min_val.i64) stats.min_val = Value::make_i64(data[i]);
+                    if (valid == 0 || data[i] > stats.max_val.i64) stats.max_val = Value::make_i64(data[i]);
+                    valid++;
+                }
+                break;
+            }
+            case DataType::FLOAT64: {
+                const auto& data = col.f64_data();
+                for (size_t i = 0; i < col.size(); ++i) {
+                    if (nulls[i]) { stats.null_count++; continue; }
+                    sum += data[i]; sum_sq += data[i] * data[i];
+                    seen.insert(static_cast<int64_t>(data[i]));
+                    if (valid == 0 || data[i] < stats.min_val.f64) stats.min_val = Value::make_f64(data[i]);
+                    if (valid == 0 || data[i] > stats.max_val.f64) stats.max_val = Value::make_f64(data[i]);
+                    valid++;
+                }
+                break;
+            }
+            default: {
+                // Fallback for non-numeric types
+                MinMaxFilter mmf;
+                for (size_t i = 0; i < col.size(); ++i) {
+                    Value v = col.get_value(i);
+                    mmf.update(v);
+                    if (v.is_null) { stats.null_count++; continue; }
+                    double d = v.to_double();
+                    sum += d; sum_sq += d * d;
+                    seen.insert(v.to_int64());
+                    valid++;
+                }
+                if (mmf.has_data()) {
+                    stats.min_val = mmf.min_value();
+                    stats.max_val = mmf.max_value();
+                }
+                break;
+            }
         }
 
         stats.distinct_count = seen.size();
@@ -43,10 +92,6 @@ struct ColumnStats {
             stats.mean = sum / valid;
             stats.variance = (sum_sq / valid) - (stats.mean * stats.mean);
             stats.stddev = std::sqrt(std::abs(stats.variance));
-        }
-        if (mmf.has_data()) {
-            stats.min_val = mmf.min_value();
-            stats.max_val = mmf.max_value();
         }
         return stats;
     }

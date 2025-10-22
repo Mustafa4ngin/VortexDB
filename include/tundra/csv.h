@@ -46,7 +46,9 @@ public:
 private:
     std::vector<std::string> parse_line(const std::string& line) {
         std::vector<std::string> fields;
+        fields.reserve(16);
         std::string field;
+        field.reserve(64);
         bool in_quotes = false;
 
         for (size_t i = 0; i < line.size(); ++i) {
@@ -66,14 +68,14 @@ private:
                 if (c == '"') {
                     in_quotes = true;
                 } else if (c == delimiter_) {
-                    fields.push_back(field);
+                    fields.push_back(std::move(field));
                     field.clear();
                 } else {
                     field += c;
                 }
             }
         }
-        fields.push_back(field);
+        fields.push_back(std::move(field));
         return fields;
     }
 

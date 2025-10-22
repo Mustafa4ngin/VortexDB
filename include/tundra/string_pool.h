@@ -14,7 +14,8 @@ public:
         auto it = index_.find(s);
         if (it != index_.end()) return it->second;
         char* p = arena_.allocate_string(s.c_str(), s.size());
-        index_[s] = p;
+        // Use arena-allocated string as key to avoid extra copy
+        index_.emplace(std::string(p, s.size()), p);
         return p;
     }
 
