@@ -206,4 +206,163 @@ TEST(large_sort_filter_project_pipeline) {
     ASSERT_EQ(sl.row_count(), size_t(200));
 }
 
+// --- Hash join with typed keys ---
+
+TEST(hash_join_typed_keys) {
+    Schema ls;
+    ls.add_column("id", DataType::INT32);
+    ls.add_column("val", DataType::FLOAT64);
+    Table left(ls);
+    for (int i = 0; i < 500; ++i)
+        left.add_row({Value::make_i32(i % 50), Value::make_f64(i * 1.0)});
+
+    Schema rs;
+    rs.add_column("id", DataType::INT32);
+    rs.add_column("label", DataType::STRING);
+    Table right(rs);
+    for (int i = 0; i < 50; ++i)
+        right.add_row({Value::make_i32(i), Value::make_str("L" + std::to_string(i))});
+
+    auto result = HashJoin::execute(left, right, "id", "id");
+    ASSERT_EQ(result.row_count(), size_t(500));
+    ASSERT_EQ(result.column_count(), size_t(3));
+}
+
+TEST(merge_join_bulk_copy) {
+    Schema ls;
+    ls.add_column("k", DataType::INT32);
+    ls.add_column("v", DataType::STRING);
+    Table left(ls);
+    for (int i = 0; i < 100; ++i)
+        left.add_row({Value::make_i32(i), Value::make_str("L" + std::to_string(i))});
+
+    Schema rs;
+    rs.add_column("k", DataType::INT32);
+    rs.add_column("info", DataType::STRING);
+    Table right(rs);
+    for (int i = 0; i < 100; ++i)
+        right.add_row({Value::make_i32(i), Value::make_str("R" + std::to_string(i))});
+
+    auto result = MergeJoin::execute(left, right, "k", "k");
+    ASSERT_EQ(result.row_count(), size_t(100));
+}
+
+// --- Aggregation with typed keys ---
+
+TEST(aggregation_typed_keys) {
+    Schema s;
+    s.add_column("group", DataType::STRING);
+    s.add_column("value", DataType::FLOAT64);
+    Table t(s);
+    for (int i = 0; i < 1000; ++i)
+        t.add_row({Value::make_str("G" + std::to_string(i % 10)),
+                   Value::make_f64(i * 1.0)});
+
+    Aggregator agg({"group"}, {{AggFunc::SUM, "value", "total"},
+                                {AggFunc::COUNT, "value", "cnt"}});
+    auto result = agg.execute(t);
+    ASSERT_EQ(result.row_count(), size_t(10));
+}
+
+// --- Compression hash-based matching ---
+
+TEST(compression_hash_based) {
+    // Pattern that benefits from hash-based matching
+    std::vector<uint8_t> data;
+    for (int i = 0; i < 2000; ++i)
+        data.push_back(static_cast<uint8_t>(i % 128));
+    auto compressed = Compressor::compress(data);
+    auto decompressed = Compressor::decompress(compressed);
+    ASSERT_TRUE(decompressed == data);
+    ASSERT_LT(compressed.size(), data.size());
+}
+
+// --- CRC32 slicing-by-4 ---
+
+TEST(crc32_slicing_correctness) {
+    std::vector<uint8_t> data(4096);
+    for (size_t i = 0; i < data.size(); ++i)
+        data[i] = static_cast<uint8_t>(i * 37 + 13);
+    uint32_t crc = CRC32::compute(data.data(), data.size());
+    // Same data should always produce same CRC
+    uint32_t crc2 = CRC32::compute(data.data(), data.size());
+    ASSERT_EQ(crc, crc2);
+    // Different data should produce different CRC
+    data[0] = ~data[0];
+    uint32_t crc3 = CRC32::compute(data.data(), data.size());
+    ASSERT_NE(crc, crc3);
+}
+
+// --- Column stats typed access ---
+
+TEST(column_stats_typed) {
+    Schema s;
+    s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i = 1; i <= 100; ++i)
+        t.add_row({Value::make_i32(i)});
+
+    auto stats = ColumnStats::compute_numeric(t.column(size_t(0)));
+    ASSERT_EQ(stats.count, size_t(100));
+    ASSERT_EQ(stats.null_count, size_t(0));
+    ASSERT_NEAR(stats.sum, 5050.0, 0.01);
+    ASSERT_NEAR(stats.mean, 50.5, 0.01);
+    ASSERT_EQ(stats.min_val.i32, 1);
+    ASSERT_EQ(stats.max_val.i32, 100);
+}
+
+// --- Expression eval with cached column index ---
+
+TEST(expr_eval_cached_column) {
+    Schema s;
+    s.add_column("a", DataType::INT32);
+    s.add_column("b", DataType::INT32);
+    Table t(s);
+    for (int i = 0; i < 1000; ++i)
+        t.add_row({Value::make_i32(i), Value::make_i32(i * 2)});
+
+    auto pred = Expression::binary(ExprType::GT,
+        Expression::col("a"), Expression::lit(Value::make_i32(500)));
+    auto result = FilterOp::execute(t, *pred);
+    ASSERT_EQ(result.row_count(), size_t(499));
+    // Verify column b is correctly carried through
+    for (size_t i = 0; i < result.row_count(); ++i) {
+        ASSERT_EQ(result.get_value(i, size_t(1)).i32,
+                  result.get_value(i, size_t(0)).i32 * 2);
+    }
+}
+
+// --- Full query pipeline stress test ---
+
+TEST(query_pipeline_full_stack) {
+    Schema s;
+    s.add_column("id", DataType::INT32);
+    s.add_column("category", DataType::STRING);
+    s.add_column("amount", DataType::FLOAT64);
+    Table t(s);
+    for (int i = 0; i < 10000; ++i) {
+        t.add_row({
+            Value::make_i32(i),
+            Value::make_str("cat_" + std::to_string(i % 20)),
+            Value::make_f64(i * 0.5),
+        });
+    }
+
+    // Filter → Sort → Aggregate → Project → Slice
+    auto plan = PlanNode::limit(5, 0,
+        PlanNode::aggregate({"category"},
+            {{AggFunc::SUM, "amount", "total"}, {AggFunc::COUNT, "id", "cnt"}},
+            PlanNode::sort("amount", true,
+                PlanNode::filter(
+                    Expression::binary(ExprType::LT,
+                        Expression::col("id"),
+                        Expression::lit(Value::make_i32(5000))),
+                    PlanNode::scan()))));
+
+    QueryExecutor exec;
+    auto result = exec.execute(*plan, t);
+    ASSERT_GT(result.row_count(), size_t(0));
+    ASSERT_LE(result.row_count(), size_t(5));
+}
+
 RUN_ALL_TESTS()
