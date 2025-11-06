@@ -11,6 +11,9 @@
 #include "tundra/aggregator.h"
 #include "tundra/query.h"
 #include "tundra/timer.h"
+#include "tundra/pretty_print.h"
+#include "tundra/sql_executor.h"
+#include "tundra/column_stats.h"
 
 using namespace tundra;
 
@@ -43,15 +46,19 @@ static void print_table(const Table& t, size_t max_rows = 20) {
 static void show_help() {
     std::cout << "TundraDB v1.0.0 — Columnar Analytics Engine\n\n"
               << "Commands:\n"
-              << "  load <file.csv>        Load CSV file with auto-detected schema\n"
-              << "  schema                 Show current table schema\n"
-              << "  count                  Count rows\n"
-              << "  head [N]               Show first N rows (default 10)\n"
-              << "  sort <col> [asc|desc]  Sort by column\n"
-              << "  filter <col> > <val>   Filter rows\n"
-              << "  project <col1,col2>    Select columns\n"
-              << "  help                   Show this help\n"
-              << "  quit                   Exit\n";
+              << "  load <file.csv>          Load CSV file with auto-detected schema\n"
+              << "  load <file.csv> <name>   Load CSV and register as named table\n"
+              << "  schema                   Show current table schema\n"
+              << "  count                    Count rows\n"
+              << "  head [N]                 Show first N rows (default 10)\n"
+              << "  sort <col> [asc|desc]    Sort by column\n"
+              << "  project <col1,col2>      Select columns\n"
+              << "  stats <col>              Show column statistics\n"
+              << "  tables                   List registered tables\n"
+              << "  sql                      Enter SQL mode\n"
+              << "  SELECT ...               Execute SQL query directly\n"
+              << "  help                     Show this help\n"
+              << "  quit                     Exit\n";
 }
 
 int main(int argc, char* argv[]) {
@@ -68,10 +75,13 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "TundraDB v1.0.0 — Columnar Analytics Engine\n";
-    std::cout << "Type 'help' for commands, 'quit' to exit.\n\n";
+    std::cout << "Type 'help' for commands, 'quit' to exit.\n";
+    std::cout << "SQL queries are supported (e.g. SELECT * FROM table_name)\n\n";
 
+    SqlExecutor sql_exec;
     Table current_table;
     bool has_table = false;
+    std::string current_table_name = "data";
 
     std::string line;
     while (true) {
@@ -114,9 +124,14 @@ int main(int argc, char* argv[]) {
                 current_table = CsvReader().read(f, s);
                 t.stop();
                 has_table = true;
+                std::string table_name;
+                iss >> table_name;
+                if (!table_name.empty()) current_table_name = table_name;
+                sql_exec.register_table(current_table_name, current_table);
                 std::cout << "Loaded " << current_table.row_count()
                           << " rows, " << s.column_count()
-                          << " columns (" << t.elapsed_ms() << " ms)\n";
+                          << " columns as '" << current_table_name
+                          << "' (" << t.elapsed_ms() << " ms)\n";
             } catch (const std::exception& e) {
                 std::cerr << "Error: " << e.what() << "\n";
             }
@@ -163,6 +178,38 @@ int main(int argc, char* argv[]) {
                 print_table(proj);
             } catch (const std::exception& e) {
                 std::cerr << "Error: " << e.what() << "\n";
+            }
+        } else if (cmd == "stats") {
+            std::string col;
+            iss >> col;
+            if (col.empty()) { std::cerr << "Usage: stats <column>\n"; continue; }
+            try {
+                int idx = current_table.schema().find_column(col);
+                if (idx < 0) { std::cerr << "Column not found: " << col << "\n"; continue; }
+                auto st = ColumnStats::compute_numeric(current_table.column(static_cast<size_t>(idx)));
+                std::cout << "Column: " << col << "\n"
+                          << "  Count: " << st.count << "\n"
+                          << "  Nulls: " << st.null_count << "\n"
+                          << "  Distinct: " << st.distinct_count << "\n"
+                          << "  Sum: " << st.sum << "\n"
+                          << "  Mean: " << st.mean << "\n"
+                          << "  StdDev: " << st.stddev << "\n";
+            } catch (const std::exception& e) {
+                std::cerr << "Error: " << e.what() << "\n";
+            }
+        } else if (cmd == "tables") {
+            std::cout << "Registered tables:\n";
+            if (has_table) std::cout << "  " << current_table_name << " (" << current_table.row_count() << " rows)\n";
+        } else if (cmd == "SELECT" || cmd == "select") {
+            try {
+                Timer t;
+                t.start();
+                auto result = sql_exec.execute(line);
+                t.stop();
+                PrettyPrinter::print(result, std::cout, 50);
+                std::cout << "(" << t.elapsed_ms() << " ms)\n";
+            } catch (const std::exception& e) {
+                std::cerr << "SQL Error: " << e.what() << "\n";
             }
         } else {
             std::cerr << "Unknown command: " << cmd << ". Type 'help'.\n";
