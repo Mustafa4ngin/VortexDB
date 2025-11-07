@@ -1,0 +1,170 @@
+#include "test_framework.h"
+#include "tundra/index_manager.h"
+#include <algorithm>
+
+using namespace tundra;
+
+// Helper: build a simple table with (id INT32, name STRING, score INT64)
+static Table make_test_table() {
+    Schema s;
+    s.add_column("id", DataType::INT32);
+    s.add_column("name", DataType::STRING);
+    s.add_column("score", DataType::INT64);
+    Table t(s);
+    t.add_row({Value::make_i32(1), Value::make_str("alice"), Value::make_i64(90)});
+    t.add_row({Value::make_i32(2), Value::make_str("bob"),   Value::make_i64(80)});
+    t.add_row({Value::make_i32(3), Value::make_str("carol"), Value::make_i64(70)});
+    t.add_row({Value::make_i32(4), Value::make_str("dave"),  Value::make_i64(80)});
+    t.add_row({Value::make_i32(5), Value::make_str("eve"),   Value::make_i64(90)});
+    return t;
+}
+
+TEST(index_create_btree) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_id", t, "id", IndexType::BTREE);
+
+    ASSERT_TRUE(mgr.has_index("idx_id"));
+    ASSERT_EQ(mgr.index_count(), size_t(1));
+
+    const IndexInfo& info = mgr.get_info("idx_id");
+    ASSERT_EQ(info.name, std::string("idx_id"));
+    ASSERT_EQ(info.column_name, std::string("id"));
+    ASSERT_TRUE(info.type == IndexType::BTREE);
+    ASSERT_EQ(info.entry_count, size_t(5));
+}
+
+TEST(index_create_hash) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_score_h", t, "score", IndexType::HASH);
+
+    ASSERT_TRUE(mgr.has_index("idx_score_h"));
+    const IndexInfo& info = mgr.get_info("idx_score_h");
+    ASSERT_TRUE(info.type == IndexType::HASH);
+    // 3 distinct scores: 90, 80, 70
+    ASSERT_EQ(info.entry_count, size_t(3));
+}
+
+TEST(index_lookup_eq_btree) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_id", t, "id", IndexType::BTREE);
+
+    auto rows = mgr.lookup_eq("idx_id", Value::make_i32(3));
+    ASSERT_EQ(rows.size(), size_t(1));
+    ASSERT_EQ(rows[0], size_t(2)); // row index 2 has id=3
+
+    // Lookup a non-existent value
+    auto empty = mgr.lookup_eq("idx_id", Value::make_i32(99));
+    ASSERT_EQ(empty.size(), size_t(0));
+}
+
+TEST(index_lookup_eq_hash) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_score", t, "score", IndexType::HASH);
+
+    // score=80 appears at rows 1 and 3
+    auto rows = mgr.lookup_eq("idx_score", Value::make_i64(80));
+    ASSERT_EQ(rows.size(), size_t(2));
+    std::sort(rows.begin(), rows.end());
+    ASSERT_EQ(rows[0], size_t(1));
+    ASSERT_EQ(rows[1], size_t(3));
+}
+
+TEST(index_lookup_range_btree) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_id", t, "id", IndexType::BTREE);
+
+    // Range [2, 4] should return rows with id=2, id=3, id=4 (row indices 1, 2, 3)
+    auto rows = mgr.lookup_range("idx_id", Value::make_i32(2), Value::make_i32(4));
+    ASSERT_EQ(rows.size(), size_t(3));
+    std::sort(rows.begin(), rows.end());
+    ASSERT_EQ(rows[0], size_t(1));
+    ASSERT_EQ(rows[1], size_t(2));
+    ASSERT_EQ(rows[2], size_t(3));
+}
+
+TEST(index_lookup_range_hash_throws) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_score_h", t, "score", IndexType::HASH);
+
+    ASSERT_THROW(
+        mgr.lookup_range("idx_score_h", Value::make_i64(70), Value::make_i64(90)),
+        std::runtime_error
+    );
+}
+
+TEST(index_drop) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_id", t, "id");
+    mgr.create_index("idx_score", t, "score", IndexType::HASH);
+    ASSERT_EQ(mgr.index_count(), size_t(2));
+
+    mgr.drop_index("idx_id");
+    ASSERT_FALSE(mgr.has_index("idx_id"));
+    ASSERT_EQ(mgr.index_count(), size_t(1));
+    ASSERT_TRUE(mgr.has_index("idx_score"));
+}
+
+TEST(index_list) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("alpha", t, "id");
+    mgr.create_index("beta", t, "score", IndexType::HASH);
+
+    auto names = mgr.list_indexes();
+    ASSERT_EQ(names.size(), size_t(2));
+    std::sort(names.begin(), names.end());
+    ASSERT_EQ(names[0], std::string("alpha"));
+    ASSERT_EQ(names[1], std::string("beta"));
+}
+
+TEST(index_duplicate_name_error) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx", t, "id");
+
+    ASSERT_THROW(
+        mgr.create_index("idx", t, "score"),
+        std::runtime_error
+    );
+}
+
+TEST(index_nonexistent_error) {
+    IndexManager mgr;
+
+    ASSERT_THROW(mgr.get_info("nope"), std::runtime_error);
+    ASSERT_THROW(mgr.drop_index("nope"), std::runtime_error);
+    ASSERT_THROW(mgr.lookup_eq("nope", Value::make_i32(1)), std::runtime_error);
+    ASSERT_THROW(mgr.lookup_range("nope", Value::make_i32(1), Value::make_i32(2)), std::runtime_error);
+}
+
+TEST(index_string_column_btree) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_name", t, "name", IndexType::BTREE);
+
+    auto rows = mgr.lookup_eq("idx_name", Value::make_str("carol"));
+    ASSERT_EQ(rows.size(), size_t(1));
+    ASSERT_EQ(rows[0], size_t(2));
+}
+
+TEST(index_string_column_hash) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_name_h", t, "name", IndexType::HASH);
+
+    auto rows = mgr.lookup_eq("idx_name_h", Value::make_str("bob"));
+    ASSERT_EQ(rows.size(), size_t(1));
+    ASSERT_EQ(rows[0], size_t(1));
+
+    auto empty = mgr.lookup_eq("idx_name_h", Value::make_str("unknown"));
+    ASSERT_EQ(empty.size(), size_t(0));
+}
+
+RUN_ALL_TESTS()
