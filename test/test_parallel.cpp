@@ -1,0 +1,154 @@
+#include "test_framework.h"
+#include "tundra/parallel.h"
+#include <cmath>
+
+using namespace tundra;
+
+// Helper: build a table with (id INT32, value INT64)
+static Table make_numbered_table(int n) {
+    Schema s;
+    s.add_column("id", DataType::INT32);
+    s.add_column("value", DataType::INT64);
+    Table t(s);
+    for (int i = 0; i < n; ++i) {
+        t.add_row({Value::make_i32(i), Value::make_i64(i * 10)});
+    }
+    return t;
+}
+
+TEST(parallel_filter_correctness) {
+    Table t = make_numbered_table(100);
+
+    // Filter: id >= 50
+    auto pred = Expression::binary(ExprType::GE,
+        Expression::col("id"),
+        Expression::lit(Value::make_i32(50)));
+
+    Table result = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_EQ(result.row_count(), size_t(50));
+
+    // Verify all rows have id >= 50
+    for (size_t r = 0; r < result.row_count(); ++r) {
+        Value v = result.get_value(r, "id");
+        ASSERT_GE(v.i32, 50);
+    }
+}
+
+TEST(parallel_filter_matches_sequential) {
+    Table t = make_numbered_table(200);
+
+    // Filter: id < 30
+    auto pred1 = Expression::binary(ExprType::LT,
+        Expression::col("id"),
+        Expression::lit(Value::make_i32(30)));
+    auto pred2 = Expression::binary(ExprType::LT,
+        Expression::col("id"),
+        Expression::lit(Value::make_i32(30)));
+
+    Table par_result = ParallelScan::parallel_filter(t, *pred1, 4);
+    Table seq_result = ParallelScan::parallel_filter(t, *pred2, 1);
+
+    ASSERT_EQ(par_result.row_count(), seq_result.row_count());
+    ASSERT_EQ(par_result.row_count(), size_t(30));
+}
+
+TEST(parallel_sum) {
+    Schema s;
+    s.add_column("val", DataType::INT64);
+    Table t(s);
+
+    // Sum of 1..100 = 5050
+    for (int i = 1; i <= 100; ++i) {
+        t.add_row({Value::make_i64(i)});
+    }
+
+    auto sums = ParallelScan::parallel_sum(t.column(0), 4);
+    ASSERT_EQ(sums.size(), size_t(1));
+    ASSERT_NEAR(sums[0], 5050.0, 0.001);
+}
+
+TEST(parallel_sum_float) {
+    Schema s;
+    s.add_column("val", DataType::FLOAT64);
+    Table t(s);
+
+    for (int i = 0; i < 50; ++i) {
+        t.add_row({Value::make_f64(1.5)});
+    }
+
+    auto sums = ParallelScan::parallel_sum(t.column(0), 4);
+    ASSERT_NEAR(sums[0], 75.0, 0.001);
+}
+
+TEST(parallel_count) {
+    Schema s;
+    s.add_column("val", DataType::INT32);
+    Table t(s);
+
+    for (int i = 0; i < 80; ++i) {
+        t.add_row({Value::make_i32(i)});
+    }
+
+    int64_t cnt = ParallelScan::parallel_count(t.column(0), 4);
+    ASSERT_EQ(cnt, int64_t(80));
+}
+
+TEST(parallel_count_with_nulls) {
+    Schema s;
+    s.add_column("val", DataType::INT32, true);
+    Table t(s);
+
+    for (int i = 0; i < 10; ++i) {
+        t.add_row({Value::make_i32(i)});
+    }
+    // Add 5 null values
+    for (int i = 0; i < 5; ++i) {
+        t.add_row({Value::null(DataType::INT32)});
+    }
+
+    int64_t cnt = ParallelScan::parallel_count(t.column(0), 4);
+    ASSERT_EQ(cnt, int64_t(10)); // only non-null values counted
+}
+
+TEST(parallel_recommended_threads) {
+    ASSERT_EQ(ParallelScan::recommended_threads(100), size_t(1));
+    ASSERT_EQ(ParallelScan::recommended_threads(500), size_t(1));
+    ASSERT_EQ(ParallelScan::recommended_threads(999), size_t(1));
+    ASSERT_EQ(ParallelScan::recommended_threads(1000), size_t(2));
+    ASSERT_EQ(ParallelScan::recommended_threads(5000), size_t(2));
+    ASSERT_GE(ParallelScan::recommended_threads(100000), size_t(2));
+    ASSERT_LE(ParallelScan::recommended_threads(100000), size_t(8));
+}
+
+TEST(parallel_single_thread_fallback) {
+    Table t = make_numbered_table(20);
+
+    // Filter with num_threads=1 should still work correctly
+    auto pred = Expression::binary(ExprType::LT,
+        Expression::col("id"),
+        Expression::lit(Value::make_i32(10)));
+
+    Table result = ParallelScan::parallel_filter(t, *pred, 1);
+    ASSERT_EQ(result.row_count(), size_t(10));
+}
+
+TEST(parallel_empty_input) {
+    Schema s;
+    s.add_column("id", DataType::INT32);
+    Table t(s);
+
+    auto pred = Expression::binary(ExprType::GT,
+        Expression::col("id"),
+        Expression::lit(Value::make_i32(0)));
+
+    Table result = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_EQ(result.row_count(), size_t(0));
+
+    auto sums = ParallelScan::parallel_sum(t.column(0), 4);
+    ASSERT_NEAR(sums[0], 0.0, 0.001);
+
+    int64_t cnt = ParallelScan::parallel_count(t.column(0), 4);
+    ASSERT_EQ(cnt, int64_t(0));
+}
+
+RUN_ALL_TESTS()

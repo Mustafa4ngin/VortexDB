@@ -16,8 +16,11 @@ set(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -fsanitize=address,undefined")
 file(GLOB_RECURSE LIB_SOURCES "src/*.cpp")
 list(FILTER LIB_SOURCES EXCLUDE REGEX "main\\.cpp$")
 
+find_package(Threads REQUIRED)
+
 add_library(tundra STATIC ${LIB_SOURCES})
 target_include_directories(tundra PUBLIC include)
+target_link_libraries(tundra PUBLIC Threads::Threads)
 
 # CLI executable
 add_executable(tundra_cli src/main.cpp)
