@@ -1,29 +1,42 @@
 #pragma once
 
 // Convenience header — includes all TundraDB modules
+//
+// Core types & infrastructure
 #include "tundra/types.h"
 #include "tundra/status.h"
+#include "tundra/version.h"
 #include "tundra/arena.h"
 #include "tundra/schema.h"
 #include "tundra/table.h"
 #include "tundra/options.h"
+#include "tundra/timer.h"
+
+// Hashing & integrity
 #include "tundra/hash.h"
 #include "tundra/crc32.h"
 #include "tundra/bitvector.h"
 #include "tundra/string_pool.h"
-#include "tundra/timer.h"
+#include "tundra/bloom_filter.h"
+#include "tundra/minmax_filter.h"
+
+// Encoding & compression
 #include "tundra/encoder.h"
 #include "tundra/dict_encoder.h"
 #include "tundra/rle_encoder.h"
 #include "tundra/delta_encoder.h"
 #include "tundra/bitpack_encoder.h"
 #include "tundra/encoding_selector.h"
+#include "tundra/compression.h"
+
+// Storage & durability
 #include "tundra/storage.h"
 #include "tundra/segment.h"
-#include "tundra/compression.h"
-#include "tundra/bloom_filter.h"
-#include "tundra/minmax_filter.h"
-#include "tundra/csv.h"
+#include "tundra/wal.h"
+#include "tundra/catalog.h"
+#include "tundra/zone_map.h"
+
+// Query engine
 #include "tundra/expression.h"
 #include "tundra/operators.h"
 #include "tundra/aggregator.h"
@@ -31,3 +44,23 @@
 #include "tundra/query.h"
 #include "tundra/column_stats.h"
 #include "tundra/pretty_print.h"
+#include "tundra/top_n.h"
+#include "tundra/window.h"
+#include "tundra/vectorized.h"
+#include "tundra/predicate_pushdown.h"
+#include "tundra/parallel.h"
+#include "tundra/explain.h"
+
+// Indexing
+#include "tundra/btree.h"
+#include "tundra/hash_index.h"
+#include "tundra/index_manager.h"
+
+// SQL frontend
+#include "tundra/tokenizer.h"
+#include "tundra/parser.h"
+#include "tundra/sql_executor.h"
+
+// Data loading
+#include "tundra/csv.h"
+#include "tundra/batch_insert.h"
