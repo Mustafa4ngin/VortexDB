@@ -16,6 +16,14 @@
 #include "tundra/aggregator.h"
 #include "tundra/join.h"
 #include "tundra/query.h"
+#include "tundra/btree.h"
+#include "tundra/hash_index.h"
+#include "tundra/vectorized.h"
+#include "tundra/top_n.h"
+#include "tundra/window.h"
+#include "tundra/zone_map.h"
+#include "tundra/sql_executor.h"
+#include "tundra/batch_insert.h"
 
 using namespace tundra;
 
@@ -181,15 +189,15 @@ int main() {
     std::cout << "=== TundraDB Benchmark Suite ===\n\n";
 
     std::cout << "[Encoding]\n";
-    bench_encoding(100000);
+    bench_encoding(50000);
 
     std::cout << "\n[Compression]\n";
-    bench_compression(100000);
+    bench_compression(50000);
 
     std::cout << "\n[Bloom Filter]\n";
-    bench_bloom(100000);
+    bench_bloom(50000);
 
-    size_t table_size = 100000;
+    size_t table_size = 50000;
     std::cout << "\n[Table Operations] (n=" << table_size << ")\n";
     auto bench_table = make_bench_table(table_size);
 
@@ -199,6 +207,135 @@ int main() {
 
     std::cout << "\n[Join]\n";
     bench_join(10000);
+
+    // B-Tree index benchmarks
+    std::cout << "\n[B-Tree Index]\n";
+    {
+        BTree<int32_t, size_t> btree;
+        Timer t;
+        t.start();
+        for (size_t i = 0; i < table_size; ++i)
+            btree.insert(static_cast<int32_t>(i), i);
+        t.stop();
+        std::cout << "  B-Tree insert " << table_size << " entries: "
+                  << t.elapsed_ms() << " ms (height: " << btree.height() << ")\n";
+
+        t.reset(); t.start();
+        int found = 0;
+        for (size_t i = 0; i < table_size; ++i)
+            if (btree.search(static_cast<int32_t>(i))) found++;
+        t.stop();
+        std::cout << "  B-Tree lookup " << table_size << " entries: "
+                  << t.elapsed_ms() << " ms (found: " << found << ")\n";
+
+        t.reset(); t.start();
+        auto range = btree.range_scan(1000, 2000);
+        t.stop();
+        std::cout << "  B-Tree range scan [1000,2000]: "
+                  << t.elapsed_ms() << " ms (results: " << range.size() << ")\n";
+    }
+
+    // Hash index benchmarks
+    std::cout << "\n[Hash Index]\n";
+    {
+        HashIndex<int32_t, size_t> hash_idx(table_size * 2);
+        Timer t;
+        t.start();
+        for (size_t i = 0; i < table_size; ++i)
+            hash_idx.insert(static_cast<int32_t>(i), i);
+        t.stop();
+        std::cout << "  Hash insert " << table_size << " entries: "
+                  << t.elapsed_ms() << " ms (load: "
+                  << hash_idx.load_factor() << ")\n";
+
+        t.reset(); t.start();
+        int found = 0;
+        for (size_t i = 0; i < table_size; ++i)
+            if (hash_idx.find(static_cast<int32_t>(i))) found++;
+        t.stop();
+        std::cout << "  Hash lookup " << table_size << " entries: "
+                  << t.elapsed_ms() << " ms (found: " << found << ")\n";
+    }
+
+    // Vectorized filter benchmarks
+    std::cout << "\n[Vectorized Execution]\n";
+    {
+        Timer t;
+        t.start();
+        auto sel = VectorizedFilter::eval_gt_f64(bench_table.column(2), 50000.0);
+        auto result = VectorizedFilter::apply(bench_table, sel);
+        t.stop();
+        std::cout << "  Vectorized filter " << table_size << " rows (value > 50000): "
+                  << t.elapsed_ms() << " ms -> " << result.row_count() << " rows\n";
+
+        t.reset(); t.start();
+        auto sum = VectorizedAgg::sum_f64(bench_table.column(2));
+        t.stop();
+        std::cout << "  Vectorized sum_f64 " << table_size << " values: "
+                  << t.elapsed_ms() << " ms (sum: " << sum << ")\n";
+    }
+
+    // Top-N benchmark
+    std::cout << "\n[Top-N]\n";
+    {
+        Timer t;
+        t.start();
+        auto top = TopN::execute(bench_table, "value", true, 10);
+        t.stop();
+        std::cout << "  Top-10 from " << table_size << " rows: "
+                  << t.elapsed_ms() << " ms\n";
+    }
+
+    // Zone map benchmark
+    std::cout << "\n[Zone Map]\n";
+    {
+        ZoneMap zm(4096);
+        Timer t;
+        t.start();
+        zm.build(bench_table.column(0));
+        t.stop();
+        std::cout << "  Zone map build " << table_size << " rows: "
+                  << t.elapsed_ms() << " ms (" << zm.zone_count() << " zones)\n";
+
+        t.reset(); t.start();
+        auto zones = zm.prune_range(Value::make_i32(1000), Value::make_i32(2000));
+        t.stop();
+        std::cout << "  Zone map prune range: "
+                  << t.elapsed_ms() << " ms (" << zones.size() << " surviving zones)\n";
+    }
+
+    // Batch insert benchmark
+    std::cout << "\n[Batch Insert]\n";
+    {
+        Schema s;
+        s.add_column("x", DataType::INT32);
+        s.add_column("y", DataType::FLOAT64);
+        Timer t;
+        t.start();
+        BatchInserter bi(s);
+        size_t bi_size = 10000;
+        bi.reserve(bi_size);
+        for (size_t i = 0; i < bi_size; ++i) {
+            bi.add_row({Value::make_i32(static_cast<int32_t>(i)),
+                        Value::make_f64(static_cast<double>(i))});
+        }
+        auto tbl = bi.finish();
+        t.stop();
+        std::cout << "  Batch insert " << bi_size << " rows: "
+                  << t.elapsed_ms() << " ms\n";
+    }
+
+    // SQL executor benchmark
+    std::cout << "\n[SQL Executor]\n";
+    {
+        SqlExecutor exec;
+        exec.register_table("bench", bench_table);
+        Timer t;
+        t.start();
+        auto r = exec.execute("SELECT * FROM bench LIMIT 100");
+        t.stop();
+        std::cout << "  SQL SELECT * LIMIT 100: " << t.elapsed_ms() << " ms\n";
+    }
 
     std::cout << "\n=== Done ===\n";
     return 0;
