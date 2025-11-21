@@ -64,3 +64,13 @@
 // Data loading
 #include "tundra/csv.h"
 #include "tundra/batch_insert.h"
+
+// Analytics
+#include "tundra/histogram.h"
+#include "tundra/sampling.h"
+#include "tundra/lru_cache.h"
+#include "tundra/distinct.h"
+#include "tundra/set_ops.h"
+#include "tundra/semijoin.h"
+#include "tundra/pivot.h"
+#include "tundra/string_funcs.h"
