@@ -95,7 +95,7 @@ void Table::sort_by(const std::string& col_name, bool ascending) {
 
     auto typed_sort = [&](const auto& data) {
         std::sort(indices.begin(), indices.end(), [&](size_t a, size_t b) {
-            bool na = nulls[a], nb = nulls[b];
+            bool na = nulls[a] != 0, nb = nulls[b] != 0;
             if (na || nb) return na && !nb;
             return ascending ? data[a] < data[b] : data[b] < data[a];
         });

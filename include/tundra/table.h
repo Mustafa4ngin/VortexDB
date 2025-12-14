@@ -18,11 +18,11 @@ public:
     size_t size() const { return count_; }
     bool empty() const { return count_ == 0; }
 
-    void push_i32(int32_t v) { i32_.push_back(v); null_.push_back(false); count_++; }
-    void push_i64(int64_t v) { i64_.push_back(v); null_.push_back(false); count_++; }
-    void push_f64(double v) { f64_.push_back(v); null_.push_back(false); count_++; }
-    void push_str(const std::string& v) { str_.push_back(v); null_.push_back(false); count_++; }
-    void push_bool(bool v) { bool_.push_back(v ? 1 : 0); null_.push_back(false); count_++; }
+    void push_i32(int32_t v) { i32_.push_back(v); null_.push_back(0); count_++; }
+    void push_i64(int64_t v) { i64_.push_back(v); null_.push_back(0); count_++; }
+    void push_f64(double v) { f64_.push_back(v); null_.push_back(0); count_++; }
+    void push_str(const std::string& v) { str_.push_back(v); null_.push_back(0); count_++; }
+    void push_bool(bool v) { bool_.push_back(v ? 1 : 0); null_.push_back(0); count_++; }
 
     void push_null() {
         switch (type_) {
@@ -32,7 +32,7 @@ public:
             case DataType::STRING: str_.push_back(""); break;
             case DataType::BOOL: bool_.push_back(0); break;
         }
-        null_.push_back(true);
+        null_.push_back(1);
         count_++;
     }
 
@@ -57,7 +57,7 @@ public:
             case DataType::STRING: str_.push_back(src.str_[idx]); break;
             case DataType::BOOL: bool_.push_back(src.bool_[idx]); break;
         }
-        null_.push_back(false);
+        null_.push_back(0);
         count_++;
     }
 
@@ -73,7 +73,7 @@ public:
         return Value::null(type_);
     }
 
-    bool is_null(size_t idx) const { return null_[idx]; }
+    bool is_null(size_t idx) const { return null_[idx] != 0; }
 
     int32_t get_i32(size_t idx) const { return i32_[idx]; }
     int64_t get_i64(size_t idx) const { return i64_[idx]; }
@@ -86,7 +86,7 @@ public:
     const std::vector<double>& f64_data() const { return f64_; }
     const std::vector<std::string>& str_data() const { return str_; }
     const std::vector<uint8_t>& bool_data() const { return bool_; }
-    const std::vector<bool>& null_flags() const { return null_; }
+    const std::vector<uint8_t>& null_flags() const { return null_; }
 
     void reserve(size_t n) {
         null_.reserve(n);
@@ -141,6 +141,13 @@ public:
         count_ = 0;
     }
 
+    // New helper: fast null count (useful for stats, filters)
+    size_t null_count() const {
+        size_t c = 0;
+        for (auto v : null_) if (v) ++c;
+        return c;
+    }
+
 private:
     DataType type_;
     size_t count_;
@@ -149,7 +156,7 @@ private:
     std::vector<double> f64_;
     std::vector<std::string> str_;
     std::vector<uint8_t> bool_;
-    std::vector<bool> null_;
+    std::vector<uint8_t> null_;  // fixed: was vector<bool> (anti-pattern, proxy, slow, not real container)
 };
 
 class Table {
