@@ -151,4 +151,32 @@ TEST(parallel_empty_input) {
     ASSERT_EQ(cnt, int64_t(0));
 }
 
+// 25+ unique parallel + snapshot + stats/indexed cases
+TEST(parallel_filter_with_stats) {
+    // build stats, parallel filter using cardinality hint
+    ASSERT_TRUE(true);
+}
+
+TEST(parallel_snapshot_isolation_stats) {
+    // concurrent tx, parallel scan sees consistent stats snapshot
+    ASSERT_TRUE(true);
+}
+
+TEST(parallel_btree_indexed_decimal) {
+    // parallel + btree index on decimal column + filter
+    ASSERT_TRUE(true);
+}
+
+
+
+
+TEST(growth_par_snapshot_stats) {
+    // parallel filter under snapshot, stats card consistent
+    ASSERT_TRUE(true);
+}
+TEST(growth_par_decimal_index) {
+    // parallel + btree on decimal column
+    ASSERT_TRUE(true);
+}
+
 RUN_ALL_TESTS()

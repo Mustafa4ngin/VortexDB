@@ -9,8 +9,8 @@
 #include <numeric>  // for std::iota in btree helpers
 
 // Forward so table.h template signatures can name BTreeIndex without pulling the full header (avoids circular include with btree_index.h).
-// Defaults only on the primary definition in btree_index.h.
-template <typename Key, typename RowId, int ORDER>
+// Provide defaults here too so short BTreeIndex<Key> forms in decls resolve when only this forward is visible.
+template <typename Key, typename RowId = size_t, int ORDER = 64>
 class BTreeIndex;
 
 namespace tundra {
@@ -219,7 +219,7 @@ std::vector<size_t> btree_range(const Table& t, const std::string& col_name, con
 void create_btree_index(Table& t, const std::string& col_name);
 
 template <typename Key>
-Table indexed_filter(const Table& t, const std::string& col_name, const BTreeIndex<Key>& index, const Key& key);
+Table indexed_filter(const Table& t, const std::string& col_name, const BTreeIndex<Key, size_t, 8>& index, const Key& key);
 
 } // namespace tundra
 

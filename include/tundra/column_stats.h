@@ -119,9 +119,11 @@ public:
     const ColumnStats* get(const std::string& name) const;
     void clear();
     size_t column_count() const { return columns.size(); }
+    void refresh_column(const std::string& name, const ColumnVector& col);
+    void add_decimal_column(const std::string& name, const ColumnVector& col);
+    double estimate_join_cardinality(const std::string& left_col, const std::string& right_col) const;
+    void build_correlation_sketch(const std::vector<std::string>& cols);
 private:
     std::unordered_map<std::string, ColumnStats> columns;
 };
-} // namespace tundra
-
 } // namespace tundra
