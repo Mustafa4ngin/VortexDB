@@ -37,8 +37,8 @@ public:
             threads.emplace_back([&input, &predicate, &thread_results, t, start, end]() {
                 ExprEvaluator eval(input.schema());
                 for (size_t r = start; r < end; ++r) {
-                    auto row = input.get_row(r);
-                    if (eval.evaluate_bool(predicate, row)) {
+                    // Index-based to avoid per-row vector materialization
+                    if (eval.evaluate_bool(predicate, input, r)) {
                         thread_results[t].push_back(r);
                     }
                 }

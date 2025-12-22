@@ -142,6 +142,82 @@ public:
         return evaluate(expr, row).b;
     }
 
+    // Index-based evaluation to avoid full row materialization (get_row vector<Value>)
+    // Used by FilterOp and similar for columnar-friendly predicate eval.
+    Value evaluate(const Expression& expr, const Table& input, size_t row) const {
+        switch (expr.type) {
+            case ExprType::LITERAL: return expr.literal;
+            case ExprType::COLUMN_REF: {
+                auto it = resolve_cache_.find(expr.column_name);
+                int idx;
+                if (it != resolve_cache_.end()) {
+                    idx = it->second;
+                } else {
+                    idx = schema_.find_column(expr.column_name);
+                    if (idx < 0) throw std::runtime_error("Column not found: " + expr.column_name);
+                    resolve_cache_[expr.column_name] = idx;
+                }
+                return input.get_value(row, static_cast<size_t>(idx));
+            }
+            case ExprType::ADD: return arith_table(input, row, expr, [](double a, double b) { return a + b; });
+            case ExprType::SUB: return arith_table(input, row, expr, [](double a, double b) { return a - b; });
+            case ExprType::MUL: return arith_table(input, row, expr, [](double a, double b) { return a * b; });
+            case ExprType::DIV: {
+                auto lv = evaluate(*expr.left, input, row);
+                auto rv = evaluate(*expr.right, input, row);
+                if (lv.is_null || rv.is_null) return Value::null(DataType::FLOAT64);
+                double b = rv.to_double();
+                if (b == 0.0 || std::isnan(b) || std::isinf(b)) return Value::null(DataType::FLOAT64);
+                return Value::make_f64(lv.to_double() / b);
+            }
+            case ExprType::MOD: {
+                auto lv = evaluate(*expr.left, input, row);
+                auto rv = evaluate(*expr.right, input, row);
+                if (lv.is_null || rv.is_null) return Value::null(DataType::INT64);
+                int64_t r = rv.to_int64();
+                if (r == 0) return Value::null(DataType::INT64);
+                return Value::make_i64(lv.to_int64() % r);
+            }
+            case ExprType::EQ: return cmp_table(input, row, expr, [](const Value& a, const Value& b) { return a == b; });
+            case ExprType::NE: return cmp_table(input, row, expr, [](const Value& a, const Value& b) { return a != b; });
+            case ExprType::LT: return cmp_table(input, row, expr, [](const Value& a, const Value& b) { return a < b; });
+            case ExprType::GT: return cmp_table(input, row, expr, [](const Value& a, const Value& b) { return a > b; });
+            case ExprType::LE: return cmp_table(input, row, expr, [](const Value& a, const Value& b) { return a <= b; });
+            case ExprType::GE: return cmp_table(input, row, expr, [](const Value& a, const Value& b) { return a >= b; });
+            case ExprType::AND: {
+                auto lv = evaluate(*expr.left, input, row);
+                auto rv = evaluate(*expr.right, input, row);
+                return Value::make_bool(lv.b && rv.b);
+            }
+            case ExprType::OR: {
+                auto lv = evaluate(*expr.left, input, row);
+                auto rv = evaluate(*expr.right, input, row);
+                return Value::make_bool(lv.b || rv.b);
+            }
+            case ExprType::NOT: {
+                auto v = evaluate(*expr.left, input, row);
+                return Value::make_bool(!v.b);
+            }
+            case ExprType::NEGATE: {
+                auto v = evaluate(*expr.left, input, row);
+                return Value::make_f64(-v.to_double());
+            }
+            case ExprType::IS_NULL: {
+                auto v = evaluate(*expr.left, input, row);
+                return Value::make_bool(v.is_null);
+            }
+            case ExprType::IS_NOT_NULL: {
+                auto v = evaluate(*expr.left, input, row);
+                return Value::make_bool(!v.is_null);
+            }
+        }
+        return Value::null(DataType::BOOL);
+    }
+
+    bool evaluate_bool(const Expression& expr, const Table& input, size_t row) const {
+        return evaluate(expr, input, row).b;
+    }
+
 private:
     Value arith(const std::vector<Value>& row, const Expression& expr,
                 std::function<double(double, double)> op) const {
@@ -155,6 +231,23 @@ private:
               std::function<bool(const Value&, const Value&)> op) const {
         auto lv = evaluate(*expr.left, row);
         auto rv = evaluate(*expr.right, row);
+        if (lv.is_null || rv.is_null) return Value::make_bool(false);
+        return Value::make_bool(op(lv, rv));
+    }
+
+    // Helpers for table+row index based eval (avoids per-row vector<Value> allocation)
+    Value arith_table(const Table& input, size_t row, const Expression& expr,
+                      std::function<double(double, double)> op) const {
+        auto lv = evaluate(*expr.left, input, row);
+        auto rv = evaluate(*expr.right, input, row);
+        if (lv.is_null || rv.is_null) return Value::null(DataType::FLOAT64);
+        return Value::make_f64(op(lv.to_double(), rv.to_double()));
+    }
+
+    Value cmp_table(const Table& input, size_t row, const Expression& expr,
+                    std::function<bool(const Value&, const Value&)> op) const {
+        auto lv = evaluate(*expr.left, input, row);
+        auto rv = evaluate(*expr.right, input, row);
         if (lv.is_null || rv.is_null) return Value::make_bool(false);
         return Value::make_bool(op(lv, rv));
     }

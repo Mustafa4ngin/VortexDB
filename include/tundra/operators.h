@@ -16,8 +16,8 @@ public:
         matches.reserve(input.row_count() / 4);
 
         for (size_t r = 0; r < input.row_count(); ++r) {
-            auto row = input.get_row(r);
-            if (eval.evaluate_bool(predicate, row)) {
+            // Use index-based eval to avoid full-row get_row() materialization (vector<Value> alloc per row)
+            if (eval.evaluate_bool(predicate, input, r)) {
                 matches.push_back(r);
             }
         }
