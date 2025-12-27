@@ -60,7 +60,7 @@ public:
         return result;
     }
 
-    // Parallel summation: partition column, sum each chunk, merge partial results
+    // Parallel summation: partition column, sum each chunk using typed access (no Value boxing), merge partial results
     static std::vector<double> parallel_sum(const ColumnVector& col, size_t num_threads = 4) {
         size_t n = col.size();
         if (n == 0) return {0.0};
@@ -81,9 +81,25 @@ public:
 
             threads.emplace_back([&col, &partial_sums, t, start, end]() {
                 double sum = 0.0;
-                for (size_t r = start; r < end; ++r) {
-                    if (!col.is_null(r)) {
-                        sum += col.get_value(r).to_double();
+                const auto& nulls = col.null_flags();
+                switch (col.type()) {
+                    case DataType::INT32: {
+                        const auto& d = col.i32_data();
+                        for (size_t r = start; r < end; ++r) if (!nulls[r]) sum += static_cast<double>(d[r]);
+                        break;
+                    }
+                    case DataType::INT64: {
+                        const auto& d = col.i64_data();
+                        for (size_t r = start; r < end; ++r) if (!nulls[r]) sum += static_cast<double>(d[r]);
+                        break;
+                    }
+                    case DataType::FLOAT64: {
+                        const auto& d = col.f64_data();
+                        for (size_t r = start; r < end; ++r) if (!nulls[r]) sum += d[r];
+                        break;
+                    }
+                    default: {
+                        for (size_t r = start; r < end; ++r) if (!nulls[r]) sum += col.get_value(r).to_double();
                     }
                 }
                 partial_sums[t] = sum;
@@ -99,7 +115,7 @@ public:
         return {total};
     }
 
-    // Parallel count of non-null values
+    // Parallel count of non-null values (typed fast path)
     static int64_t parallel_count(const ColumnVector& col, size_t num_threads = 4) {
         size_t n = col.size();
         if (n == 0) return 0;
@@ -120,8 +136,9 @@ public:
 
             threads.emplace_back([&col, &partial_counts, t, start, end]() {
                 int64_t cnt = 0;
+                const auto& nulls = col.null_flags();
                 for (size_t r = start; r < end; ++r) {
-                    if (!col.is_null(r)) cnt++;
+                    if (!nulls[r]) ++cnt;
                 }
                 partial_counts[t] = cnt;
             });
