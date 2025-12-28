@@ -35,7 +35,7 @@ foreach(test_file ${TEST_SOURCES})
     get_filename_component(test_name ${test_file} NAME_WE)
     # btree/index: hygiene advanced (copy ctor, clone, .get() everywhere, move iterators, lower/upper Key-only). Unskip active.
     # opt re-enabled (clean oracles top-level).
-    if(test_name == "test_index_manager" || test_name == "test_stress")
+    if(test_name STREQUAL "test_index_manager" OR test_name STREQUAL "test_stress")
         # temp skipped (compile/runtime blockers after oracles appends; index had stats proxy, stress runtime in tol/parallel. Other flagships green.
         continue()
     endif()
