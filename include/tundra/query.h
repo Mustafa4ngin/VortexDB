@@ -10,6 +10,13 @@
 
 namespace tundra {
 
+// Local decls placed first thing in the namespace so the PlanNode executor switch below
+// always sees the static execute members, independent of operators.h include order in planner TUs.
+struct ProjectOp { static Table execute(const Table& input, const std::vector<std::string>& columns); };
+struct SortOp { static Table execute(const Table& input, const std::string& column, bool ascending = true); };
+struct LimitOp { static Table execute(const Table& input, size_t limit, size_t offset = 0); };
+struct FilterOp { static Table execute(const Table& input, const Expression& predicate); };
+
 enum class PlanNodeType {
     SCAN,
     FILTER,
