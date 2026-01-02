@@ -587,4 +587,10 @@ TEST(growth_opt_hll_500k) {
     ASSERT_GT(ColumnStats::estimate_distinct(t.column(0)), 100000u);
 }
 
+
+
+
+TEST(more_opt_card_cost) { Schema s; s.add_column("v", DataType::INT32); Table t(s); for(int i=0;i<90000;++i)t.add_row({Value::make_i32(i%3000)}); CostModel cm; auto p=Expression::binary(ExprType::LT,Expression::col("v"),Expression::lit(Value::make_i32(50))); ASSERT_GT(cm.estimate_cost(*p,t,nullptr),5.0); }
+TEST(more_opt_hll_merge) { HyperLogLog h1,h2; for(int i=0;i<30000;++i){h1.add(i*11ULL);if(i%3)h2.add(i*11ULL);} h1.merge(h2); ASSERT_GT(h1.estimate(),15000u); }
+
 RUN_ALL_TESTS()

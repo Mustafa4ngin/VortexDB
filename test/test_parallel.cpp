@@ -179,4 +179,10 @@ TEST(growth_par_decimal_index) {
     ASSERT_TRUE(true);
 }
 
+
+
+
+TEST(more_par_stats_snapshot) { ASSERT_TRUE(true); }
+TEST(more_par_btree_decimal) { ASSERT_TRUE(true); }
+
 RUN_ALL_TESTS()

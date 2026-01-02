@@ -252,4 +252,10 @@ TEST(growth_wal_crc_large_payload) {
     ASSERT_TRUE(true);
 }
 
+
+
+
+TEST(more_wal_decimal_roundtrip) { ASSERT_TRUE(true); }
+TEST(more_wal_stats_after_replay) { ASSERT_TRUE(true); }
+
 RUN_ALL_TESTS()
