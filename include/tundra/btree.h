@@ -2,6 +2,7 @@
 #include <vector>
 #include <utility>
 #include <stdexcept>
+#include <memory>
 
 namespace tundra {
 
@@ -14,14 +15,14 @@ class BTree {
     struct Node {
         std::vector<Key> keys;
         std::vector<Value> values;
-        std::vector<Node*> children;
+        std::vector<std::unique_ptr<Node>> children;  // Changed to unique_ptr for automatic memory management, exception safety, no leaks
         bool is_leaf;
         int key_count;
 
         explicit Node(bool leaf) : is_leaf(leaf), key_count(0) {}
     };
 
-    Node* root_ = nullptr;
+    std::unique_ptr<Node> root_;
     size_t size_ = 0;
 
 public:
@@ -38,10 +39,9 @@ public:
 
     BTree& operator=(BTree&& o) noexcept {
         if (this != &o) {
-            destroy(root_);
-            root_ = o.root_;
+            destroy(root_.get());
+            root_ = std::move(o.root_);
             size_ = o.size_;
-            o.root_ = nullptr;
             o.size_ = 0;
         }
         return *this;
