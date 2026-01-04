@@ -135,6 +135,32 @@ TEST(stress_table_all_types) {
 
 RUN_ALL_TESTS()
 
+TEST(stress_filter_large_5k_with_expr_index) {
+    Schema s;
+    s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i = 0; i < 5000; ++i) t.add_row({Value::make_i32(i)});
+    auto pred = Expression::binary(ExprType::GE, Expression::col("v"), Expression::lit(Value::make_i32(4000)));
+    auto result = FilterOp::execute(t, *pred);
+    ASSERT_EQ(result.row_count(), size_t(1000));
+}
+
+TEST(stress_agg_5k_groups_null_mixed) {
+    Schema s;
+    s.add_column("grp", DataType::STRING);
+    s.add_column("val", DataType::FLOAT64);
+    Table t(s);
+    for (int i = 0; i < 5000; ++i) {
+        std::string g = (i % 3 == 0) ? "G" + std::to_string(i % 500) : "Gnull";
+        if (i % 7 == 0) t.add_row({Value::make_str(g), Value::null(DataType::FLOAT64)});
+        else t.add_row({Value::make_str(g), Value::make_f64(i)});
+    }
+    Aggregator agg({"grp"}, {{AggFunc::SUM, "val", "total"}});
+    auto result = agg.execute(t);
+    ASSERT_GT(result.row_count(), size_t(400));
+}
+
+
 TEST(stress_drop_nulls_large) {
     Schema s;
     s.add_column("id", DataType::INT64);
