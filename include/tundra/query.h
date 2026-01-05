@@ -10,13 +10,6 @@
 
 namespace tundra {
 
-// Local decls placed first thing in the namespace so the PlanNode executor switch below
-// always sees the static execute members, independent of operators.h include order in planner TUs.
-struct ProjectOp { static Table execute(const Table& input, const std::vector<std::string>& columns); };
-struct SortOp { static Table execute(const Table& input, const std::string& column, bool ascending = true); };
-struct LimitOp { static Table execute(const Table& input, size_t limit, size_t offset = 0); };
-struct FilterOp { static Table execute(const Table& input, const Expression& predicate); };
-
 enum class PlanNodeType {
     SCAN,
     FILTER,
@@ -137,53 +130,10 @@ public:
     }
 
 private:
-    Table execute_node(const PlanNode& node, const Table& input, const Table& right_input) {
-        switch (node.type) {
-            case PlanNodeType::SCAN:
-                return input;
-
-            case PlanNodeType::FILTER: {
-                Table child_result = execute_node(*node.left, input, right_input);
-                return FilterOp::execute(child_result, *node.predicate);
-            }
-
-            case PlanNodeType::PROJECT: {
-                Table child_result = execute_node(*node.left, input, right_input);
-                return ProjectOp::execute(child_result, node.columns);
-            }
-
-            case PlanNodeType::AGGREGATE: {
-                Table child_result = execute_node(*node.left, input, right_input);
-                Aggregator agg(node.group_by, node.aggregates);
-                return agg.execute(child_result);
-            }
-
-            case PlanNodeType::SORT: {
-                Table child_result = execute_node(*node.left, input, right_input);
-                return SortOp::execute(child_result, node.sort_column, node.ascending);
-            }
-
-            case PlanNodeType::LIMIT: {
-                Table child_result = execute_node(*node.left, input, right_input);
-                return LimitOp::execute(child_result, node.limit_count, node.limit_offset);
-            }
-
-            case PlanNodeType::HASH_JOIN: {
-                Table left_result = execute_node(*node.left, input, right_input);
-                Table right_result = execute_node(*node.right, right_input, Table());
-                return HashJoin::execute(left_result, right_result,
-                                        node.join_left_col, node.join_right_col);
-            }
-
-            case PlanNodeType::MERGE_JOIN: {
-                Table left_result = execute_node(*node.left, input, right_input);
-                Table right_result = execute_node(*node.right, right_input, Table());
-                return MergeJoin::execute(left_result, right_result,
-                                          node.join_left_col, node.join_right_col);
-            }
-        }
-        return input;
-    }
+    // Declaration only. The implementation (the switch using Op::execute) lives in
+    // src/execution_details.cpp so that heavy Op dependencies do not bloat or break
+    // header parsing in every TU (columnar_planner, execution_details etc).
+    Table execute_node(const PlanNode& node, const Table& input, const Table& right_input);
 };
 
 } // namespace tundra

@@ -154,4 +154,57 @@ Table join_with_stats(const Table& left, const Table& right, const std::string& 
     return result;
 }
 
-} // namespace tundra
+// Implementation of QueryExecutor::execute_node moved here from the header.
+// This keeps query.h lightweight (no heavy Op::execute calls in header parse for every TU)
+// and ensures full operator definitions from operators.h are visible when the switch is compiled.
+namespace tundra {
+
+Table QueryExecutor::execute_node(const PlanNode& node, const Table& input, const Table& right_input) {
+    switch (node.type) {
+        case PlanNodeType::SCAN:
+            return input;
+
+        case PlanNodeType::FILTER: {
+            Table child_result = execute_node(*node.left, input, right_input);
+            return FilterOp::execute(child_result, *node.predicate);
+        }
+
+        case PlanNodeType::PROJECT: {
+            Table child_result = execute_node(*node.left, input, right_input);
+            return ProjectOp::execute(child_result, node.columns);
+        }
+
+        case PlanNodeType::AGGREGATE: {
+            Table child_result = execute_node(*node.left, input, right_input);
+            Aggregator agg(node.group_by, node.aggregates);
+            return agg.execute(child_result);
+        }
+
+        case PlanNodeType::SORT: {
+            Table child_result = execute_node(*node.left, input, right_input);
+            return SortOp::execute(child_result, node.sort_column, node.ascending);
+        }
+
+        case PlanNodeType::LIMIT: {
+            Table child_result = execute_node(*node.left, input, right_input);
+            return LimitOp::execute(child_result, node.limit_count, node.limit_offset);
+        }
+
+        case PlanNodeType::HASH_JOIN: {
+            Table left_result = execute_node(*node.left, input, right_input);
+            Table right_result = execute_node(*node.right, right_input, Table());
+            return HashJoin::execute(left_result, right_result,
+                                    node.join_left_col, node.join_right_col);
+        }
+
+        case PlanNodeType::MERGE_JOIN: {
+            Table left_result = execute_node(*node.left, input, right_input);
+            Table right_result = execute_node(*node.right, right_input, Table());
+            return MergeJoin::execute(left_result, right_result,
+                                      node.join_left_col, node.join_right_col);
+        }
+    }
+    return input;
+}
+
+// end of TundraDB impls (the architectural move of execute_node keeps header clean)
