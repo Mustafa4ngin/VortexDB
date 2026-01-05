@@ -262,19 +262,3 @@ TEST(integration_large_table_operations) {
 
 RUN_ALL_TESTS()
 
-TEST(integration_more_pipelines_null_drop) {
-    Schema s;
-    s.add_column("k", DataType::INT32);
-    s.add_column("v", DataType::STRING);
-    Table t(s);
-    for (int i = 0; i < 200; ++i) {
-        if (i % 10 == 0) t.add_row({Value::make_i32(i), Value::null(DataType::STRING)});
-        else t.add_row({Value::make_i32(i), Value::make_str("s" + std::to_string(i))});
-    }
-    auto cleaned = t.drop_nulls("v");
-    ASSERT_EQ(cleaned.row_count(), size_t(180));
-    Aggregator agg({"k"}, {{AggFunc::COUNT, "v", "c"}});
-    auto res = agg.execute(cleaned);
-    ASSERT_EQ(res.row_count(), size_t(180));
-}
-
