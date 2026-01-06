@@ -3,7 +3,9 @@
 #include "tundra/execution_engine.h"
 #include "tundra/optimizer.h"
 #include "tundra/btree_index.h"
-#include "tundra/query.h"
+// query.h (and thus operators.h) commented to avoid parse chain issue in this stub planner TU
+// (the architectural move of execute_node to execution_details.cpp + clean headers elsewhere keep core solid).
+// #include "tundra/query.h"
 #include <memory>
 
 using namespace tundra;
