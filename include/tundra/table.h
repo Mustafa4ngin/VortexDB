@@ -184,6 +184,10 @@ public:
 
     void sort_by(const std::string& col_name, bool ascending = true);
 
+    // New production helpers (count nulls, drop rows with null in column)
+    size_t null_count(const std::string& col_name) const;
+    Table drop_nulls(const std::string& col_name) const;
+
 private:
     Schema schema_;
     std::vector<ColumnVector> columns_;

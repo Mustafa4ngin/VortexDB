@@ -123,4 +123,33 @@ void Table::sort_by(const std::string& col_name, bool ascending) {
     columns_ = std::move(new_cols);
 }
 
+size_t Table::null_count(const std::string& col_name) const {
+    int idx = schema_.find_column(col_name);
+    if (idx < 0) throw std::runtime_error("Column not found: " + col_name);
+    return columns_[idx].null_count();
+}
+
+Table Table::drop_nulls(const std::string& col_name) const {
+    int idx = schema_.find_column(col_name);
+    if (idx < 0) throw std::runtime_error("Column not found: " + col_name);
+
+    const auto& col = columns_[idx];
+    const auto& nulls = col.null_flags();
+
+    std::vector<size_t> keep;
+    keep.reserve(row_count());
+    for (size_t r = 0; r < row_count(); ++r) {
+        if (!nulls[r]) keep.push_back(r);
+    }
+
+    Table result(schema_);
+    for (size_t c = 0; c < columns_.size(); ++c) {
+        result.columns_[c].reserve(keep.size());
+        for (size_t k : keep) {
+            result.columns_[c].push_from(columns_[c], k);
+        }
+    }
+    return result;
+}
+
 } // namespace tundra

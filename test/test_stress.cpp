@@ -134,3 +134,28 @@ TEST(stress_table_all_types) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(stress_drop_nulls_large) {
+    Schema s;
+    s.add_column("id", DataType::INT64);
+    s.add_column("val", DataType::STRING);
+    Table t(s);
+    for (int64_t i = 0; i < 8000; ++i) {
+        if (i % 9 == 0) t.add_row({Value::make_i64(i), Value::null(DataType::STRING)});
+        else t.add_row({Value::make_i64(i), Value::make_str("v" + std::to_string(i))});
+    }
+    auto cleaned = t.drop_nulls("val");
+    ASSERT_EQ(cleaned.row_count(), size_t(8000 - 8000/9));
+    ASSERT_EQ(cleaned.null_count("val"), size_t(0));
+}
+
+TEST(stress_null_count_mixed) {
+    Schema s;
+    s.add_column("x", DataType::FLOAT64);
+    Table t(s);
+    for (int i = 0; i < 12000; ++i) {
+        if (i % 11 == 0) t.add_row({Value::null(DataType::FLOAT64)});
+        else t.add_row({Value::make_f64(i * 1.1)});
+    }
+    ASSERT_EQ(t.null_count("x"), size_t(12000 / 11));
+}
