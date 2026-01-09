@@ -3,16 +3,14 @@
 #include "tundra/table.h"
 #include "tundra/expression.h"
 
-using namespace tundra;
+::tundra::ColumnarPlanner::ColumnarPlanner() {}
 
-ColumnarPlanner::ColumnarPlanner() {}
-
-void* ColumnarPlanner::execute_plan(void* input, void* filter, void* project) {
+void* ::tundra::ColumnarPlanner::execute_plan(void* input, void* filter, void* project) {
     (void)input; (void)filter; (void)project;
     return nullptr;
 }
 
-Table execute_planned(const Table& t, const Expression* f, const std::vector<std::string>* p) {
+::tundra::Table execute_planned(const ::tundra::Table& t, const ::tundra::Expression* f, const std::vector<std::string>* p) {
     (void)t; (void)f; (void)p;
     return t;
 }
