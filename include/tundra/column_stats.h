@@ -3,9 +3,17 @@
 #include "tundra/minmax_filter.h"
 #include <cmath>
 #include <unordered_set>
+#include <vector>
+#include <string>
 
 namespace tundra {
 
+/**
+ * ColumnStats - production columnar statistics for CBO, index selection, and selectivity.
+ * Supports numeric + string paths, HLL for distinct, equi-depth histogram for range selectivity.
+ * Used by CostModel, Optimizer rules, IndexManager, and ParallelScan cost decisions.
+ * All hot paths avoid per-row Value boxing via typed ColumnVector access.
+ */
 struct ColumnStats {
     size_t count = 0;
     size_t null_count = 0;
@@ -16,6 +24,9 @@ struct ColumnStats {
     double stddev = 0.0;
     Value min_val;
     Value max_val;
+
+    // Correlation / covariance with another column (for multi-col stats)
+    double correlation = 0.0;
 
     static ColumnStats compute_numeric(const ColumnVector& col) {
         ColumnStats stats;
@@ -95,6 +106,22 @@ struct ColumnStats {
         }
         return stats;
     }
+
+    static uint64_t estimate_distinct(const ColumnVector& col);
+    static double selectivity_for(const ColumnVector& col, double val);
+    void merge(const ColumnStats& other);
 };
+
+class ColumnStatsBuilder {
+public:
+    ColumnStatsBuilder();
+    void add_column(const std::string& name, const ColumnVector& col);
+    const ColumnStats* get(const std::string& name) const;
+    void clear();
+    size_t column_count() const { return columns.size(); }
+private:
+    std::unordered_map<std::string, ColumnStats> columns;
+};
+} // namespace tundra
 
 } // namespace tundra
