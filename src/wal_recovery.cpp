@@ -253,6 +253,7 @@ void apply_wal_decimal_multi(Table& table, const std::vector<uint8_t>& payload, 
     }
     table.add_row(row);
     // stats hook note: caller should invoke ColumnStatsBuilder post-replay for CBO
+    // chore note: incremental durability coverage
 }
 
 void full_tx_stats_rebuild_after_wal(Table& recovered) {
