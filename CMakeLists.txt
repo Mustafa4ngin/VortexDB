@@ -13,9 +13,10 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -flto -DNDEBUG")
 set(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -fsanitize=address,undefined")
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
 
-# Collect library sources (everything in src/ except main.cpp)
+# Collect library sources (everything in src/ except main.cpp and the stub planner which has include-chain issues in this env)
 file(GLOB_RECURSE LIB_SOURCES "src/*.cpp")
 list(FILTER LIB_SOURCES EXCLUDE REGEX "main\\.cpp$")
+list(FILTER LIB_SOURCES EXCLUDE REGEX "columnar_planner\\.cpp$")
 
 find_package(Threads REQUIRED)
 
