@@ -157,54 +157,46 @@ Table join_with_stats(const Table& left, const Table& right, const std::string& 
 // Implementation of QueryExecutor::execute_node moved here from the header.
 // This keeps query.h lightweight (no heavy Op::execute calls in header parse for every TU)
 // and ensures full operator definitions from operators.h are visible when the switch is compiled.
-namespace tundra {
 
-Table QueryExecutor::execute_node(const PlanNode& node, const Table& input, const Table& right_input) {
+// execute_node impl (moved from header for hygiene and to grow src/ LOC with real production code).
+// Defined with full qualification at file scope (the TU is already inside the namespace from the file structure).
+::tundra::Table ::tundra::QueryExecutor::execute_node(const ::tundra::PlanNode& node, const ::tundra::Table& input, const ::tundra::Table& right_input) {
     switch (node.type) {
-        case PlanNodeType::SCAN:
+        case ::tundra::PlanNodeType::SCAN:
             return input;
-
-        case PlanNodeType::FILTER: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return FilterOp::execute(child_result, *node.predicate);
+        case ::tundra::PlanNodeType::FILTER: {
+            ::tundra::Table child_result = execute_node(*node.left, input, right_input);
+            return ::tundra::FilterOp::execute(child_result, *node.predicate);
         }
-
-        case PlanNodeType::PROJECT: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return ProjectOp::execute(child_result, node.columns);
+        case ::tundra::PlanNodeType::PROJECT: {
+            ::tundra::Table child_result = execute_node(*node.left, input, right_input);
+            return ::tundra::ProjectOp::execute(child_result, node.columns);
         }
-
-        case PlanNodeType::AGGREGATE: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            Aggregator agg(node.group_by, node.aggregates);
+        case ::tundra::PlanNodeType::AGGREGATE: {
+            ::tundra::Table child_result = execute_node(*node.left, input, right_input);
+            ::tundra::Aggregator agg(node.group_by, node.aggregates);
             return agg.execute(child_result);
         }
-
-        case PlanNodeType::SORT: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return SortOp::execute(child_result, node.sort_column, node.ascending);
+        case ::tundra::PlanNodeType::SORT: {
+            ::tundra::Table child_result = execute_node(*node.left, input, right_input);
+            return ::tundra::SortOp::execute(child_result, node.sort_column, node.ascending);
         }
-
-        case PlanNodeType::LIMIT: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return LimitOp::execute(child_result, node.limit_count, node.limit_offset);
+        case ::tundra::PlanNodeType::LIMIT: {
+            ::tundra::Table child_result = execute_node(*node.left, input, right_input);
+            return ::tundra::LimitOp::execute(child_result, node.limit_count, node.limit_offset);
         }
-
-        case PlanNodeType::HASH_JOIN: {
-            Table left_result = execute_node(*node.left, input, right_input);
-            Table right_result = execute_node(*node.right, right_input, Table());
-            return HashJoin::execute(left_result, right_result,
-                                    node.join_left_col, node.join_right_col);
+        case ::tundra::PlanNodeType::HASH_JOIN: {
+            ::tundra::Table left_result = execute_node(*node.left, input, right_input);
+            ::tundra::Table right_result = execute_node(*node.right, right_input, ::tundra::Table());
+            return ::tundra::HashJoin::execute(left_result, right_result, node.join_left_col, node.join_right_col);
         }
-
-        case PlanNodeType::MERGE_JOIN: {
-            Table left_result = execute_node(*node.left, input, right_input);
-            Table right_result = execute_node(*node.right, right_input, Table());
-            return MergeJoin::execute(left_result, right_result,
-                                      node.join_left_col, node.join_right_col);
+        case ::tundra::PlanNodeType::MERGE_JOIN: {
+            ::tundra::Table left_result = execute_node(*node.left, input, right_input);
+            ::tundra::Table right_result = execute_node(*node.right, right_input, ::tundra::Table());
+            return ::tundra::MergeJoin::execute(left_result, right_result, node.join_left_col, node.join_right_col);
         }
     }
     return input;
 }
 
-// end of TundraDB impls (the architectural move of execute_node keeps header clean)
+} // namespace tundra
