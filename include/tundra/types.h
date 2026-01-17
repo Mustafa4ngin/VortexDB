@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <variant>
 #include <ostream>
+#include <cmath>
+#include <limits>
 
 namespace tundra {
 
@@ -103,7 +105,13 @@ struct Value {
         switch (type) {
             case DataType::INT32:   return static_cast<int64_t>(i32);
             case DataType::INT64:   return i64;
-            case DataType::FLOAT64: return static_cast<int64_t>(f64);
+            case DataType::FLOAT64: {
+                if (std::isnan(f64) || std::isinf(f64)) return 0;
+                double v = f64;
+                if (v > static_cast<double>(INT64_MAX)) return INT64_MAX;
+                if (v < static_cast<double>(INT64_MIN)) return INT64_MIN;
+                return static_cast<int64_t>(v);
+            }
             case DataType::BOOL:    return b ? 1 : 0;
             default: return 0;
         }

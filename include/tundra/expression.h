@@ -5,6 +5,8 @@
 #include <memory>
 #include <functional>
 #include <stdexcept>
+#include <cmath>
+#include <limits>
 
 namespace tundra {
 
@@ -84,12 +86,21 @@ public:
             case ExprType::ADD: return arith(row, expr, [](double a, double b) { return a + b; });
             case ExprType::SUB: return arith(row, expr, [](double a, double b) { return a - b; });
             case ExprType::MUL: return arith(row, expr, [](double a, double b) { return a * b; });
-            case ExprType::DIV: return arith(row, expr, [](double a, double b) { return b != 0 ? a / b : 0; });
+            case ExprType::DIV: {
+                auto lv = evaluate(*expr.left, row);
+                auto rv = evaluate(*expr.right, row);
+                if (lv.is_null || rv.is_null) return Value::null(DataType::FLOAT64);
+                double b = rv.to_double();
+                if (b == 0.0 || std::isnan(b) || std::isinf(b)) return Value::null(DataType::FLOAT64);
+                return Value::make_f64(lv.to_double() / b);
+            }
             case ExprType::MOD: {
                 auto lv = evaluate(*expr.left, row);
                 auto rv = evaluate(*expr.right, row);
                 if (lv.is_null || rv.is_null) return Value::null(DataType::INT64);
-                return Value::make_i64(lv.to_int64() % rv.to_int64());
+                int64_t r = rv.to_int64();
+                if (r == 0) return Value::null(DataType::INT64);
+                return Value::make_i64(lv.to_int64() % r);
             }
             case ExprType::EQ: return cmp(row, expr, [](const Value& a, const Value& b) { return a == b; });
             case ExprType::NE: return cmp(row, expr, [](const Value& a, const Value& b) { return a != b; });
