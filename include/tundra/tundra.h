@@ -74,3 +74,4 @@
 #include "tundra/semijoin.h"
 #include "tundra/pivot.h"
 #include "tundra/string_funcs.h"
+#include "tundra/execution_engine.h"  // High-quality vectorized execution - added in ownership wave
