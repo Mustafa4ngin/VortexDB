@@ -160,40 +160,40 @@ Table join_with_stats(const Table& left, const Table& right, const std::string& 
 
 // execute_node impl (moved from header for hygiene and to grow src/ LOC with real production code).
 // Defined with full qualification at file scope (the TU is already inside the namespace from the file structure).
-Table QueryExecutor::execute_node(const PlanNode& node, const Table& input, const Table& right_input) {
-    switch (node.type) {
+Table QueryExecutor::execute_node(const PlanNode& nd, const Table& input, const Table& right_input) {
+    switch (nd.type) {
         case PlanNodeType::SCAN:
             return input;
         case PlanNodeType::FILTER: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return FilterOp::execute(child_result, *node.predicate);
+            Table child_result = execute_node(*nd.left, input, right_input);
+            return FilterOp::execute(child_result, *nd.predicate);
         }
         case PlanNodeType::PROJECT: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return ProjectOp::execute(child_result, node.columns);
+            Table child_result = execute_node(*nd.left, input, right_input);
+            return ProjectOp::execute(child_result, nd.columns);
         }
         case PlanNodeType::AGGREGATE: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            Aggregator agg(node.group_by, node.aggregates);
+            Table child_result = execute_node(*nd.left, input, right_input);
+            Aggregator agg(nd.group_by, nd.aggregates);
             return agg.execute(child_result);
         }
         case PlanNodeType::SORT: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return SortOp::execute(child_result, node.sort_column, node.ascending);
+            Table child_result = execute_node(*nd.left, input, right_input);
+            return SortOp::execute(child_result, nd.sort_column, nd.ascending);
         }
         case PlanNodeType::LIMIT: {
-            Table child_result = execute_node(*node.left, input, right_input);
-            return LimitOp::execute(child_result, node.limit_count, node.limit_offset);
+            Table child_result = execute_node(*nd.left, input, right_input);
+            return LimitOp::execute(child_result, nd.limit_count, nd.limit_offset);
         }
         case PlanNodeType::HASH_JOIN: {
-            Table left_result = execute_node(*node.left, input, right_input);
-            Table right_result = execute_node(*node.right, right_input, Table());
-            return HashJoin::execute(left_result, right_result, node.join_left_col, node.join_right_col);
+            Table left_result = execute_node(*nd.left, input, right_input);
+            Table right_result = execute_node(*nd.right, right_input, Table());
+            return HashJoin::execute(left_result, right_result, nd.join_left_col, nd.join_right_col);
         }
         case PlanNodeType::MERGE_JOIN: {
-            Table left_result = execute_node(*node.left, input, right_input);
-            Table right_result = execute_node(*node.right, right_input, Table());
-            return MergeJoin::execute(left_result, right_result, node.join_left_col, node.join_right_col);
+            Table left_result = execute_node(*nd.left, input, right_input);
+            Table right_result = execute_node(*nd.right, right_input, Table());
+            return MergeJoin::execute(left_result, right_result, nd.join_left_col, nd.join_right_col);
         }
     }
     return input;
