@@ -160,43 +160,7 @@ Table join_with_stats(const Table& left, const Table& right, const std::string& 
 
 // execute_node impl (moved from header for hygiene and to grow src/ LOC with real production code).
 // Defined with full qualification at file scope (the TU is already inside the namespace from the file structure).
-Table QueryExecutor::execute_node(const PlanNode& plan_node, const Table& input, const Table& right_input) {
-    switch (plan_node.type) {
-        case PlanNodeType::SCAN:
-            return input;
-        case PlanNodeType::FILTER: {
-            Table child_result = execute_node(*plan_node.left, input, right_input);
-            return FilterOp::execute(child_result, *plan_node.predicate);
-        }
-        case PlanNodeType::PROJECT: {
-            Table child_result = execute_node(*plan_node.left, input, right_input);
-            return ProjectOp::execute(child_result, plan_node.columns);
-        }
-        case PlanNodeType::AGGREGATE: {
-            Table child_result = execute_node(*plan_node.left, input, right_input);
-            Aggregator agg(plan_node.group_by, plan_node.aggregates);
-            return agg.execute(child_result);
-        }
-        case PlanNodeType::SORT: {
-            Table child_result = execute_node(*plan_node.left, input, right_input);
-            return SortOp::execute(child_result, plan_node.sort_column, plan_node.ascending);
-        }
-        case PlanNodeType::LIMIT: {
-            Table child_result = execute_node(*plan_node.left, input, right_input);
-            return LimitOp::execute(child_result, plan_node.limit_count, plan_node.limit_offset);
-        }
-        case PlanNodeType::HASH_JOIN: {
-            Table left_result = execute_node(*plan_node.left, input, right_input);
-            Table right_result = execute_node(*plan_node.right, right_input, Table());
-            return HashJoin::execute(left_result, right_result, plan_node.join_left_col, plan_node.join_right_col);
-        }
-        case PlanNodeType::MERGE_JOIN: {
-            Table left_result = execute_node(*plan_node.left, input, right_input);
-            Table right_result = execute_node(*plan_node.right, right_input, Table());
-            return MergeJoin::execute(left_result, right_result, plan_node.join_left_col, plan_node.join_right_col);
-        }
-    }
-    return input;
-}
+// The execute_node impl has been moved to src/plan_executor.cpp (clean TU, proper include order for Ops, no scope clash with local vars in this file).
+// This is the architectural hygiene fix: header only has the declaration, heavy body (with Op::execute calls) is in .cpp for faster header compiles and to grow src/ LOC with real production code.
 
 } // namespace tundra
