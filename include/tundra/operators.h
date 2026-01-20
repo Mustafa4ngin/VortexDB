@@ -62,11 +62,5 @@ public:
 };
 
 
-struct ProjectOp {
-    static Table execute(const Table& input, const std::vector<std::string>& columns) {
-        Table r(input.schema());
-        // column projection stub for build; real in execution
-        return r;
-    }
-};
+
 } // namespace tundra

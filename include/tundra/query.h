@@ -130,51 +130,15 @@ public:
     }
 
 private:
-    // Declaration only. The implementation (the switch using Op::execute) lives in
-    // src/execution_details.cpp so that heavy Op dependencies do not bloat or break
-    // header parsing in every TU (columnar_planner, execution_details etc).
+    // Declaration only. The implementation lives in src/plan_executor.cpp (clean TU with full Op includes).
+    // This keeps header lightweight and avoids Op visibility/include-order issues across TUs.
     Table execute_node(const PlanNode& node, const Table& input, const Table& right_input);
 };
 
 } // namespace tundra
-// Optimizer integration note and stub in query for high-quality planning.
-// Optimizer integration in query execution for high-quality planning.
-#include "tundra/optimizer.h"
-// In execute: optimize plan/preds before running execution engine.
 
-// Optimizer integration in query execution for high-quality planning.
-#include "tundra/optimizer.h"
-// In execute: optimize plan/preds before running execution engine.
-
-// Optimizer integration in query execution for high-quality planning.
-#include "tundra/optimizer.h"
-// In execute: optimize plan/preds before running execution engine.
-
-// Optimizer integration in query execution for high-quality planning.
-#include "tundra/optimizer.h"
-// In execute: optimize plan/preds before running execution engine.
-
-// Example integration: if plan has selective filter on indexed col, use BTreeIndexedScan instead of full scan.
-// (Wire in real planner in future; here the API usage for quality demo.)
-
-// BTree index choice in planner: if selective, use BTreeIndexedScan over full scan.
-// (Wired via ColumnarPlanner in practice.)
-
-// BTree choice in planner for selective filters.
-
-// Use optimizer in execute.
-
-// BTree choice in planner for selective filters.
-
-// Use optimizer in execute.
-
-// BTree choice in planner for selective filters.
-
-// Use optimizer in execute.
-
-// BTree choice in planner for selective filters.
-
-// Use optimizer in execute.
+// Note: Optimizer and BTree integration points are wired via ColumnarPlanner / execution engine in src/.
+// Real planning logic grows in src/ (no junk in core headers).
 
 // BTree choice in planner for selective filters.
 

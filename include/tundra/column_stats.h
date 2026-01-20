@@ -123,6 +123,8 @@ public:
     void add_decimal_column(const std::string& name, const ColumnVector& col);
     double estimate_join_cardinality(const std::string& left_col, const std::string& right_col) const;
     void build_correlation_sketch(const std::vector<std::string>& cols);
+    void parallel_refresh(const std::vector<std::pair<std::string, ColumnVector>>& cols);
+    uint64_t decimal_distinct_estimate(const ColumnVector& col) const;
 private:
     std::unordered_map<std::string, ColumnStats> columns;
 };

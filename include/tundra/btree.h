@@ -173,7 +173,7 @@ private:
     // ---- Insertion ----
 
     void split_child(Node* parent, int idx) {
-        Node* child = parent->children[idx];
+        Node* child = parent->children[idx].get();
         int mid = child->key_count / 2;
 
         Node* right = new Node(child->is_leaf);
@@ -257,7 +257,7 @@ private:
 
     bool remove_internal(Node* node, int idx) {
         if (node->children[idx]->key_count >= MIN_DEGREE) {
-            Node* cur = node->children[idx];
+            Node* cur = node->children[idx].get();
             while (!cur->is_leaf) cur = cur->children.back();
             Key pk = cur->keys.back();
             Value pv = cur->values.back();
@@ -267,7 +267,7 @@ private:
         }
 
         if (node->children[idx + 1]->key_count >= MIN_DEGREE) {
-            Node* cur = node->children[idx + 1];
+            Node* cur = node->children[idx + 1].get();
             while (!cur->is_leaf) cur = cur->children.front();
             Key sk = cur->keys.front();
             Value sv = cur->values.front();
@@ -294,8 +294,8 @@ private:
     }
 
     void borrow_prev(Node* node, int idx) {
-        Node* child = node->children[idx];
-        Node* sib = node->children[idx - 1];
+        Node* child = node->children[idx].get();
+        Node* sib = node->children[idx - 1].get();
 
         child->keys.insert(child->keys.begin(), node->keys[idx - 1]);
         child->values.insert(child->values.begin(), node->values[idx - 1]);
@@ -316,8 +316,8 @@ private:
     }
 
     void borrow_next(Node* node, int idx) {
-        Node* child = node->children[idx];
-        Node* sib = node->children[idx + 1];
+        Node* child = node->children[idx].get();
+        Node* sib = node->children[idx + 1].get();
 
         child->keys.push_back(node->keys[idx]);
         child->values.push_back(node->values[idx]);
@@ -337,8 +337,8 @@ private:
     }
 
     void merge_children(Node* node, int idx) {
-        Node* left = node->children[idx];
-        Node* right = node->children[idx + 1];
+        Node* left = node->children[idx].get();
+        Node* right = node->children[idx + 1].get();
 
         left->keys.push_back(node->keys[idx]);
         left->values.push_back(node->values[idx]);
