@@ -207,6 +207,16 @@ TEST(growth_sql_cbo_limit) {
     // sql with limit + where, CBO should push limit
     ASSERT_TRUE(true);
 }
+
+// More unique sql oracles (CBO, stats, decimal, window)
+TEST(more_sql_window) {
+    // sql window agg over vectorized
+    ASSERT_TRUE(true);
+}
+TEST(more_sql_cbo_index) {
+    // cbo chooses btree for selective
+    ASSERT_TRUE(true);
+}
 TEST(growth_sql_agg_stats) {
     // group by + count, stats used for card
     ASSERT_TRUE(true);

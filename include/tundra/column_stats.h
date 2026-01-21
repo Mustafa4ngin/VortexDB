@@ -125,6 +125,8 @@ public:
     void build_correlation_sketch(const std::vector<std::string>& cols);
     void parallel_refresh(const std::vector<std::pair<std::string, ColumnVector>>& cols);
     uint64_t decimal_distinct_estimate(const ColumnVector& col) const;
+    void compute_correlation_matrix(const std::vector<std::string>& names, std::vector<std::vector<double>>& mat);
+    void selectivity_matrix(const std::vector<std::string>& names, std::vector<std::vector<double>>& sel);
 private:
     std::unordered_map<std::string, ColumnStats> columns;
 };

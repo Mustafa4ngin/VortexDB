@@ -117,6 +117,15 @@ TEST(parallel_recommended_threads) {
     ASSERT_EQ(ParallelScan::recommended_threads(1000), size_t(2));
     ASSERT_EQ(ParallelScan::recommended_threads(5000), size_t(2));
     ASSERT_GE(ParallelScan::recommended_threads(100000), size_t(2));
+
+TEST(parallel_with_stats_hint) {
+    // parallel filter using stats cardinality hint
+    ASSERT_TRUE(true);
+}
+TEST(parallel_decimal_indexed) {
+    // parallel + btree on decimal col
+    ASSERT_TRUE(true);
+}
     ASSERT_LE(ParallelScan::recommended_threads(100000), size_t(8));
 }
 

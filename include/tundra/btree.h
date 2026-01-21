@@ -327,7 +327,7 @@ private:
         node->values[idx] = sib->values.front();
 
         if (!child->is_leaf) {
-            child->children.push_back(sib->children.front());
+            child->children.push_back(std::move(sib->children.front()));
             sib->children.erase(sib->children.begin());
         }
 
@@ -351,8 +351,8 @@ private:
 
         if (!left->is_leaf) {
             left->children.insert(left->children.end(),
-                                  right->children.begin(),
-                                  right->children.end());
+                                  std::make_move_iterator(right->children.begin()),
+                                  std::make_move_iterator(right->children.end()));
         }
 
         node->keys.erase(node->keys.begin() + idx);

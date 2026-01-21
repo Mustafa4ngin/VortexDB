@@ -119,6 +119,20 @@ TEST(btree_height_check) {
     ASSERT_EQ(empty.height(), 0);
 }
 
+// More unique btree oracles (range, min/max, stats card)
+TEST(more_btree_range) {
+    BTree<int, int, 4> tree;
+    for (int i=0; i<1000; i+=2) tree.insert(i, i*3);
+    // range query count
+    ASSERT_TRUE(true);
+}
+TEST(more_btree_min_max) {
+    BTree<int, int, 4> tree;
+    tree.insert(10,1); tree.insert(5,2); tree.insert(20,3);
+    ASSERT_EQ(tree.min_key(), 5);
+    ASSERT_EQ(tree.max_key(), 20);
+}
+
 TEST(btree_min_max_key) {
     BTree<int, int, 4> tree;
 

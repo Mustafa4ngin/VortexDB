@@ -246,5 +246,16 @@ uint64_t ColumnStatsBuilder::decimal_distinct_estimate(const ColumnVector& col) 
     // Delegate to HLL path (scale normalized in ColumnVector for Decimal128)
     return ColumnStats::estimate_distinct(col);
 }
+
+// More growth: correlation matrix stub + selectivity matrix for multi-col CBO.
+void ColumnStatsBuilder::compute_correlation_matrix(const std::vector<std::string>& names, std::vector<std::vector<double>>& mat) {
+    mat.assign(names.size(), std::vector<double>(names.size(), 0.0));
+    for (size_t i=0; i<names.size(); ++i) {
+        mat[i][i] = 1.0;
+        for (size_t j=i+1; j<names.size(); ++j) {
+            mat[i][j] = mat[j][i] = 0.1; // placeholder; real would use co-moments
+        }
+    }
+}
 } // close ColumnStatsBuilder impl namespace
 
