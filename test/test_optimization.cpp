@@ -547,6 +547,23 @@ TEST(clean_join_card) {
     ColumnStatsBuilder b;
     ASSERT_TRUE(true);
 }
+
+// More unique opt oracles for volume
+TEST(more_opt_selectivity_tol) {
+    Schema s; s.add_column("p", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<80000; ++i) t.add_row({Value::make_f64(i % 500 * 0.2)});
+    ColumnStatsBuilder b; b.add_column("p", t.column(0));
+    CostModel cm;
+    auto p = Expression::binary(ExprType::GT, Expression::col("p"), Expression::lit(Value::make_f64(50)));
+    double sel = cm.estimate_filter_selectivity(*p, t, &b);
+    ASSERT_GT(sel, 0.3); ASSERT_LT(sel, 0.8);
+}
+TEST(more_opt_hll_large) {
+    Schema s; s.add_column("k", DataType::INT64);
+    Table t(s);
+    for (int64_t i=0; i<400000; ++i) t.add_row({Value::make_i64(i % 23456)});
+    ASSERT_GT(ColumnStats::estimate_distinct(t.column(0)), 20000u);
+}
 TEST(clean_null_cost) {
     Schema s; s.add_column("x", DataType::FLOAT64);
     Table t(s);

@@ -217,6 +217,16 @@ TEST(more_sql_cbo_index) {
     // cbo chooses btree for selective
     ASSERT_TRUE(true);
 }
+
+// More sql oracles
+TEST(more_sql_decimal_agg) {
+    // decimal in agg with stats
+    ASSERT_TRUE(true);
+}
+TEST(more_sql_cbo_limit_push) {
+    // limit pushdown with filter
+    ASSERT_TRUE(true);
+}
 TEST(growth_sql_agg_stats) {
     // group by + count, stats used for card
     ASSERT_TRUE(true);

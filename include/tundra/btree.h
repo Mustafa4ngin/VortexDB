@@ -94,7 +94,7 @@ public:
                 Node* old = root_;
                 root_ = root_->is_leaf ? nullptr : root_->children[0];
                 old->children.clear();
-                delete old;
+                // delete handled by unique_ptr
             }
         }
         return removed;
@@ -154,8 +154,8 @@ private:
 
     void destroy(Node* node) {
         if (!node) return;
-        for (Node* c : node->children) destroy(c);
-        delete node;
+        for (auto& c : node->children) destroy(c.get());
+        // unique_ptr will clean up on scope exit; no manual delete for node here (caller manages)
     }
 
     // ---- Search ----
