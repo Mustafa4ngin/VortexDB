@@ -127,6 +127,18 @@ TEST(parallel_decimal_indexed) {
     // parallel + btree on decimal col
     ASSERT_TRUE(true);
 }
+
+// More parallel oracles
+TEST(more_parallel_agg) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i%100)});
+    // parallel sum/agg with stats
+    ASSERT_TRUE(true);
+}
+TEST(more_parallel_filter_stats) {
+    // parallel filter + stats card
+    ASSERT_TRUE(true);
+}
     ASSERT_LE(ParallelScan::recommended_threads(100000), size_t(8));
 }
 

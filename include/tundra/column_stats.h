@@ -129,6 +129,7 @@ public:
     void selectivity_matrix(const std::vector<std::string>& names, std::vector<std::vector<double>>& sel);
     void add_string_column(const std::string& name, const ColumnVector& col);
     void merge_hll_from(const std::string& name, const ColumnVector& col);
+    void build_histogram(const std::string& name, const ColumnVector& col, size_t bins);
 private:
     std::unordered_map<std::string, ColumnStats> columns;
 };

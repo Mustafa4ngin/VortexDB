@@ -47,9 +47,38 @@ public:
         return *this;
     }
 
+    // Copy for test compatibility and hygiene (deep clone)
+    BTree(const BTree& o) : size_(o.size_) {
+        if (o.root_) root_ = clone(o.root_.get());
+    }
+
+    BTree& operator=(const BTree& o) {
+        if (this != &o) {
+            destroy(root_.get());
+            size_ = o.size_;
+            root_ = o.root_ ? clone(o.root_.get()) : nullptr;
+        }
+        return *this;
+    }
+
+private:
+    std::unique_ptr<Node> clone(const Node* n) const {
+        if (!n) return nullptr;
+        auto c = std::make_unique<Node>(n->is_leaf);
+        c->keys = n->keys;
+        c->values = n->values;
+        c->key_count = n->key_count;
+        if (!n->is_leaf) {
+            for (auto& ch : n->children) {
+                c->children.push_back( clone(ch.get()) );
+            }
+        }
+        return c;
+    }
+
     void insert(const Key& key, const Value& value) {
         if (!root_) {
-            root_ = new Node(true);
+            root_ = std::make_unique<Node>(true);
             root_->keys.push_back(key);
             root_->values.push_back(value);
             root_->key_count = 1;
@@ -58,7 +87,7 @@ public:
         }
 
         // Update value if key already exists
-        Value* existing = find_val(root_, key);
+        Value* existing = find_val(root_.get(), key);
         if (existing) {
             *existing = value;
             return;
@@ -66,13 +95,13 @@ public:
 
         // Split root if full
         if (root_->key_count == MAX_KEYS) {
-            Node* s = new Node(false);
-            s->children.push_back(root_);
-            split_child(s, 0);
-            root_ = s;
+            auto s = std::make_unique<Node>(false);
+            s->children.push_back(std::move(root_));
+            split_child(s.get(), 0);
+            root_ = std::move(s);
         }
 
-        insert_nonfull(root_, key, value);
+        insert_nonfull(root_.get(), key, value);
         size_++;
     }
 
@@ -87,14 +116,12 @@ public:
     bool remove(const Key& key) {
         if (!root_) return false;
 
-        bool removed = remove_key(root_, key);
+        bool removed = remove_key(root_.get(), key);
         if (removed) {
             size_--;
             if (root_->key_count == 0) {
-                Node* old = root_;
-                root_ = root_->is_leaf ? nullptr : root_->children[0];
-                old->children.clear();
-                // delete handled by unique_ptr
+                root_ = root_->is_leaf ? nullptr : std::move(root_->children[0]);
+                // previous root unique_ptr will destruct, children cleared by move/erase
             }
         }
         return removed;
@@ -111,9 +138,9 @@ public:
     int height() const {
         if (!root_) return 0;
         int h = 1;
-        const Node* n = root_;
+        const Node* n = root_.get();
         while (!n->is_leaf) {
-            n = n->children[0];
+            n = n->children[0].get();
             h++;
         }
         return h;
@@ -176,21 +203,23 @@ private:
         Node* child = parent->children[idx].get();
         int mid = child->key_count / 2;
 
-        Node* right = new Node(child->is_leaf);
+        auto right = std::make_unique<Node>(child->is_leaf);
 
         right->keys.assign(child->keys.begin() + mid + 1, child->keys.end());
         right->values.assign(child->values.begin() + mid + 1, child->values.end());
         right->key_count = static_cast<int>(right->keys.size());
 
         if (!child->is_leaf) {
-            right->children.assign(child->children.begin() + mid + 1,
-                                   child->children.end());
+            right->children.reserve(child->children.size() - mid - 1);
+            for (auto it = child->children.begin() + mid + 1; it != child->children.end(); ++it) {
+                right->children.push_back(std::move(*it));
+            }
             child->children.resize(mid + 1);
         }
 
         parent->keys.insert(parent->keys.begin() + idx, child->keys[mid]);
         parent->values.insert(parent->values.begin() + idx, child->values[mid]);
-        parent->children.insert(parent->children.begin() + idx + 1, right);
+        parent->children.insert(parent->children.begin() + idx + 1, std::move(right));
         parent->key_count++;
 
         child->keys.resize(mid);
@@ -217,7 +246,7 @@ private:
             split_child(node, i);
             if (key > node->keys[i]) i++;
         }
-        insert_nonfull(node->children[i], key, value);
+        insert_nonfull(node->children[i].get(), key, value);
     }
 
     // ---- Removal ----
@@ -359,9 +388,7 @@ private:
         node->values.erase(node->values.begin() + idx);
         node->children.erase(node->children.begin() + idx + 1);
         node->key_count--;
-
-        right->children.clear();
-        delete right;
+        // right unique_ptr is moved out and destructed by vector erase
     }
 
     // ---- Traversals ----
@@ -372,7 +399,7 @@ private:
         for (int i = 0; i < n; i++) {
             // Visit left subtree if it might contain keys >= lo
             if (!node->is_leaf && !(node->keys[i] < lo))
-                collect_range(node->children[i], lo, hi, out);
+                collect_range(node->children[i].get(), lo, hi, out);
 
             if (node->keys[i] > hi) return;
 
@@ -381,16 +408,16 @@ private:
         }
         // Visit rightmost subtree
         if (!node->is_leaf)
-            collect_range(node->children[n], lo, hi, out);
+            collect_range(node->children[n].get(), lo, hi, out);
     }
 
     void collect_all(const Node* node,
                      std::vector<std::pair<Key, Value>>& out) const {
         for (int i = 0; i < node->key_count; i++) {
-            if (!node->is_leaf) collect_all(node->children[i], out);
+            if (!node->is_leaf) collect_all(node->children[i].get(), out);
             out.push_back({node->keys[i], node->values[i]});
         }
-        if (!node->is_leaf) collect_all(node->children.back(), out);
+        if (!node->is_leaf) collect_all(node->children.back().get(), out);
     }
 };
 

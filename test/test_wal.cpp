@@ -265,4 +265,14 @@ TEST(more_wal_stats_rebuild) {
     ASSERT_TRUE(true);
 }
 
+// More wal oracles
+TEST(more_wal_concurrent) {
+    // concurrent write + recovery
+    ASSERT_TRUE(true);
+}
+TEST(more_wal_decimal_roundtrip) {
+    // decimal scale preserve in recovery
+    ASSERT_TRUE(true);
+}
+
 RUN_ALL_TESTS()

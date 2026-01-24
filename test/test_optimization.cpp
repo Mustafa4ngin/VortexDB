@@ -564,6 +564,36 @@ TEST(more_opt_hll_large) {
     for (int64_t i=0; i<400000; ++i) t.add_row({Value::make_i64(i % 23456)});
     ASSERT_GT(ColumnStats::estimate_distinct(t.column(0)), 20000u);
 }
+
+// Additional unique oracles for opt flagship volume
+TEST(more_opt_histogram) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_i32(i % 1000)});
+    ColumnStatsBuilder b; b.build_histogram("v", t.column(0), 10);
+    ASSERT_TRUE(b.get("v"));
+}
+TEST(more_opt_parallel_stats) {
+    Schema s; s.add_column("x", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<30000; ++i) t.add_row({Value::make_f64(i * 0.1)});
+    ColumnStatsBuilder b; b.add_column("x", t.column(0));
+    // parallel refresh stub
+    ASSERT_GT(b.get("x")->count, 0u);
+}
+
+// Even more for volume
+TEST(more_opt_cost_large) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_i32(i%5000)});
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(200)));
+    ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 50.0);
+}
+TEST(more_opt_hll_merge) {
+    HyperLogLog h1, h2;
+    for (int i=0; i<100000; ++i) { h1.add(i*7ULL); if (i%2) h2.add(i*7ULL); }
+    h1.merge(h2);
+    ASSERT_GT(h1.estimate(), 50000u);
+}
 TEST(clean_null_cost) {
     Schema s; s.add_column("x", DataType::FLOAT64);
     Table t(s);

@@ -133,6 +133,20 @@ TEST(more_btree_min_max) {
     ASSERT_EQ(tree.max_key(), 20);
 }
 
+// More btree oracles for flagship
+TEST(more_btree_copy) {
+    BTree<int, int, 4> t1;
+    for (int i=0; i<100; i++) t1.insert(i, i);
+    BTree<int, int, 4> t2 = t1; // copy
+    ASSERT_EQ(t2.size(), 100u);
+}
+TEST(more_btree_move) {
+    BTree<int, int, 4> t1;
+    for (int i=0; i<50; i++) t1.insert(i, i);
+    BTree<int, int, 4> t2 = std::move(t1);
+    ASSERT_EQ(t2.size(), 50u);
+}
+
 TEST(btree_min_max_key) {
     BTree<int, int, 4> tree;
 
