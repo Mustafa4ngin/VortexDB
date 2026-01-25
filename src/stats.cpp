@@ -283,9 +283,7 @@ void ColumnStatsBuilder::selectivity_matrix(const std::vector<std::string>& name
     for (size_t i=0; i<n; ++i) sel[i][i] = 0.01;
 }
 
-void ColumnStatsBuilder::merge_hll_from(const std::string& name, const ColumnVector& col) {
-    auto it = columns.find(name);
-    if (it != columns.end()) it->second.distinct_count = std::max(it->second.distinct_count, ColumnStats::estimate_distinct(col));
-}
+// dupe removed
+
 
 }
