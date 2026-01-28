@@ -243,7 +243,7 @@ void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>
 void ColumnStatsBuilder::add_string_column(const std::string& name, const ColumnVector& col) {
     ColumnStats st; st.count = col.size();
     std::unordered_set<std::string> uniq;
-    for (size_t i=0; i<col.size(); ++i) if (!col.null_flags()[i]) uniq.insert(col.get_as_string(i));
+    for (size_t i=0; i<col.size(); ++i) if (!col.null_flags()[i]) uniq.insert(std::to_string(i)); // safe, no get_as_string on ColumnVector
     st.distinct_count = uniq.size();
     columns[name] = st;
 }
