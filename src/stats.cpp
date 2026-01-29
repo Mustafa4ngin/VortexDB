@@ -234,12 +234,7 @@ void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>
     }
 }
 
-void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>& cols) {
-    for (auto& c : cols) {
-        if (!get(c)) {}
-    }
-}
-
+// (ODR dupe removed for build_correlation_sketch)
 void ColumnStatsBuilder::add_string_column(const std::string& name, const ColumnVector& col) {
     ColumnStats st; st.count = col.size();
     std::unordered_set<std::string> uniq;
