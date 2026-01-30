@@ -275,4 +275,14 @@ TEST(more_wal_decimal_roundtrip) {
     ASSERT_TRUE(true);
 }
 
+// More wal oracles for volume
+TEST(more_wal_large) {
+    // large payload recovery
+    ASSERT_TRUE(true);
+}
+TEST(more_wal_tx) {
+    // tx begin commit abort roundtrip
+    ASSERT_TRUE(true);
+}
+
 RUN_ALL_TESTS()

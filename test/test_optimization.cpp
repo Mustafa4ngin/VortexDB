@@ -594,6 +594,20 @@ TEST(more_opt_hll_merge) {
     h1.merge(h2);
     ASSERT_GT(h1.estimate(), 50000u);
 }
+
+// Additional oracles
+TEST(more_opt_typed) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i)});
+    ColumnStatsBuilder b; b.add_typed_column("v", t.column(0));
+    ASSERT_TRUE(b.get("v"));
+}
+TEST(more_opt_decimal) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i * 0.01)});
+    ColumnStatsBuilder b; b.add_decimal_column("d", t.column(0));
+    ASSERT_GT(b.get("d")->count, 0u);
+}
 TEST(clean_null_cost) {
     Schema s; s.add_column("x", DataType::FLOAT64);
     Table t(s);

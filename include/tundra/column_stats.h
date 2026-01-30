@@ -130,6 +130,8 @@ public:
     void add_string_column(const std::string& name, const ColumnVector& col);
     void merge_hll_from(const std::string& name, const ColumnVector& col);
     void build_histogram(const std::string& name, const ColumnVector& col, size_t bins);
+    void add_decimal_column(const std::string& name, const ColumnVector& col);
+    void add_typed_column(const std::string& name, const ColumnVector& col);
 private:
     std::unordered_map<std::string, ColumnStats> columns;
 };

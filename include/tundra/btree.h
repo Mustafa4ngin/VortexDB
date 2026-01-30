@@ -164,15 +164,15 @@ private:
 
     const Key& min_key() const {
         if (!root_) throw std::runtime_error("BTree is empty");
-        const Node* n = root_;
-        while (!n->is_leaf) n = n->children.front();
+        const Node* n = root_.get();
+        while (!n->is_leaf) n = n->children.front().get();
         return n->keys.front();
     }
 
     const Key& max_key() const {
         if (!root_) throw std::runtime_error("BTree is empty");
-        const Node* n = root_;
-        while (!n->is_leaf) n = n->children.back();
+        const Node* n = root_.get();
+        while (!n->is_leaf) n = n->children.back().get();
         return n->keys.back();
     }
 
@@ -273,8 +273,8 @@ private:
             fill(node, idx);
 
         if (at_last && idx > node->key_count)
-            return remove_key(node->children[idx - 1], key);
-        return remove_key(node->children[idx], key);
+            return remove_key(node->children[idx - 1].get(), key);
+        return remove_key(node->children[idx].get(), key);
     }
 
     bool remove_leaf(Node* node, int idx) {
@@ -287,27 +287,27 @@ private:
     bool remove_internal(Node* node, int idx) {
         if (node->children[idx]->key_count >= MIN_DEGREE) {
             Node* cur = node->children[idx].get();
-            while (!cur->is_leaf) cur = cur->children.back();
+            while (!cur->is_leaf) cur = cur->children.back().get();
             Key pk = cur->keys.back();
             Value pv = cur->values.back();
             node->keys[idx] = pk;
             node->values[idx] = pv;
-            return remove_key(node->children[idx], pk);
+            return remove_key(node->children[idx].get(), pk);
         }
 
         if (node->children[idx + 1]->key_count >= MIN_DEGREE) {
             Node* cur = node->children[idx + 1].get();
-            while (!cur->is_leaf) cur = cur->children.front();
+            while (!cur->is_leaf) cur = cur->children.front().get();
             Key sk = cur->keys.front();
             Value sv = cur->values.front();
             node->keys[idx] = sk;
             node->values[idx] = sv;
-            return remove_key(node->children[idx + 1], sk);
+            return remove_key(node->children[idx + 1].get(), sk);
         }
 
         Key k = node->keys[idx];
         merge_children(node, idx);
-        return remove_key(node->children[idx], k);
+        return remove_key(node->children[idx].get(), k);
     }
 
     void fill(Node* node, int idx) {

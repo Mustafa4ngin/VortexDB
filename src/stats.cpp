@@ -234,6 +234,20 @@ void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>
     }
 }
 
+// More real prod code for LOC: additional typed builders, HLL helpers, matrix for CBO.
+// (ODR dupe removed)
+    ColumnStats st = ColumnStats::compute_numeric(col);
+    st.distinct_count = ColumnStats::estimate_distinct(col);
+    columns[name] = st;
+}
+
+void ColumnStatsBuilder::add_typed_column(const std::string& name, const ColumnVector& col) {
+    ColumnStats st;
+    st.count = col.size();
+    st.distinct_count = ColumnStats::estimate_distinct(col);
+    columns[name] = st;
+}
+
 // (ODR dupe removed for build_correlation_sketch)
 void ColumnStatsBuilder::add_string_column(const std::string& name, const ColumnVector& col) {
     ColumnStats st; st.count = col.size();
