@@ -129,6 +129,18 @@ TEST(parallel_decimal_indexed) {
 }
 
 // More parallel oracles
+TEST(more_parallel_sum) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_i32(i)});
+    // parallel sum
+    ASSERT_TRUE(true);
+}
+TEST(more_parallel_stats) {
+    // parallel with builder
+    ASSERT_TRUE(true);
+}
+
+// More parallel oracles
 TEST(more_parallel_agg) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i%100)});

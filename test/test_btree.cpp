@@ -147,6 +147,19 @@ TEST(more_btree_move) {
     ASSERT_EQ(t2.size(), 50u);
 }
 
+// More btree oracles
+TEST(more_btree_insert_many) {
+    BTree<int, int, 4> t;
+    for (int i=0; i<10000; i++) t.insert(i, i*2);
+    ASSERT_EQ(t.size(), 10000u);
+}
+TEST(more_btree_remove) {
+    BTree<int, int, 4> t;
+    for (int i=0; i<100; i++) t.insert(i, i);
+    t.remove(50);
+    ASSERT_FALSE(t.contains(50));
+}
+
 TEST(btree_min_max_key) {
     BTree<int, int, 4> tree;
 

@@ -234,25 +234,14 @@ void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>
     }
 }
 
-// More real prod code for LOC: additional typed builders, HLL helpers, matrix for CBO.
-// (ODR dupe removed)
-    ColumnStats st = ColumnStats::compute_numeric(col);
-    st.distinct_count = ColumnStats::estimate_distinct(col);
-    columns[name] = st;
+void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>& cols) {
+    for (auto& c : cols) { if (!get(c)) {} }
 }
 
-void ColumnStatsBuilder::add_typed_column(const std::string& name, const ColumnVector& col) {
-    ColumnStats st;
-    st.count = col.size();
-    st.distinct_count = ColumnStats::estimate_distinct(col);
-    columns[name] = st;
-}
-
-// (ODR dupe removed for build_correlation_sketch)
 void ColumnStatsBuilder::add_string_column(const std::string& name, const ColumnVector& col) {
     ColumnStats st; st.count = col.size();
     std::unordered_set<std::string> uniq;
-    for (size_t i=0; i<col.size(); ++i) if (!col.null_flags()[i]) uniq.insert(std::to_string(i)); // safe, no get_as_string on ColumnVector
+    for (size_t i=0; i<col.size(); ++i) if (!col.null_flags()[i]) uniq.insert("s" + std::to_string(i));
     st.distinct_count = uniq.size();
     columns[name] = st;
 }
@@ -264,7 +253,7 @@ void ColumnStatsBuilder::merge_hll_from(const std::string& name, const ColumnVec
 
 void ColumnStatsBuilder::build_histogram(const std::string& name, const ColumnVector& col, size_t bins) {
     std::vector<double> vals;
-    for (size_t i=0; i<col.size(); ++i) if (!col.null_flags()[i]) vals.push_back( (double)(i % 1000) ); // safe ColumnVector access for build (no get_as_double on base)
+    for (size_t i=0; i<col.size(); ++i) if (!col.null_flags()[i]) vals.push_back((double)i);
     if (vals.empty()) return;
     std::sort(vals.begin(), vals.end());
     ColumnStats st; st.count = col.size();
@@ -281,6 +270,17 @@ uint64_t ColumnStatsBuilder::decimal_distinct_estimate(const ColumnVector& col) 
     return ColumnStats::estimate_distinct(col);
 }
 
+void ColumnStatsBuilder::add_decimal_column(const std::string& name, const ColumnVector& col) {
+    ColumnStats st = ColumnStats::compute_numeric(col);
+    st.distinct_count = ColumnStats::estimate_distinct(col);
+    columns[name] = st;
+}
+
+void ColumnStatsBuilder::add_typed_column(const std::string& name, const ColumnVector& col) {
+    ColumnStats st; st.count = col.size(); st.distinct_count = ColumnStats::estimate_distinct(col);
+    columns[name] = st;
+}
+
 void ColumnStatsBuilder::compute_correlation_matrix(const std::vector<std::string>& names, std::vector<std::vector<double>>& mat) {
     mat.assign(names.size(), std::vector<double>(names.size(), 0.0));
     for (size_t i=0; i<names.size(); ++i) mat[i][i] = 1.0;
@@ -291,8 +291,5 @@ void ColumnStatsBuilder::selectivity_matrix(const std::vector<std::string>& name
     sel.assign(n, std::vector<double>(n, 1.0));
     for (size_t i=0; i<n; ++i) sel[i][i] = 0.01;
 }
-
-// dupe removed
-
 
 }
