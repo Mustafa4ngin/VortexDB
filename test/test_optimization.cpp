@@ -608,6 +608,21 @@ TEST(more_opt_decimal) {
     ColumnStatsBuilder b; b.add_decimal_column("d", t.column(0));
     ASSERT_GT(b.get("d")->count, 0u);
 }
+
+// More opt oracles
+TEST(more_opt_string) {
+    Schema s; s.add_column("s", DataType::STRING);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_str("s" + std::to_string(i))});
+    ColumnStatsBuilder b; b.add_string_column("s", t.column(0));
+    ASSERT_GT(b.get("s")->count, 0u);
+}
+TEST(more_opt_merge) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<20000; ++i) t.add_row({Value::make_i32(i%100)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    b.merge_hll_from("v", t.column(0));
+    ASSERT_TRUE(b.get("v"));
+}
 TEST(clean_null_cost) {
     Schema s; s.add_column("x", DataType::FLOAT64);
     Table t(s);
