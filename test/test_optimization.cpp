@@ -623,6 +623,25 @@ TEST(more_opt_merge) {
     b.merge_hll_from("v", t.column(0));
     ASSERT_TRUE(b.get("v"));
 }
+
+// More opt oracles
+TEST(more_opt_matrix) {
+    Schema s; s.add_column("a", DataType::INT32); s.add_column("b", DataType::INT32);
+    Table t(s); for (int i=0; i<1000; ++i) t.add_row({Value::make_i32(i), Value::make_i32(i*2)});
+    ColumnStatsBuilder b; b.add_column("a", t.column(0)); b.add_column("b", t.column(1));
+    std::vector<std::string> n = {"a", "b"};
+    std::vector<std::vector<double>> m;
+    b.compute_correlation_matrix(n, m);
+    ASSERT_EQ(m.size(), 2u);
+}
+TEST(more_opt_select) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    std::vector<std::vector<double>> s el;
+    b.selectivity_matrix({"v"}, sel);
+    ASSERT_EQ(sel.size(), 1u);
+}
 TEST(clean_null_cost) {
     Schema s; s.add_column("x", DataType::FLOAT64);
     Table t(s);
