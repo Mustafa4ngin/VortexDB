@@ -638,7 +638,7 @@ TEST(more_opt_select) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i)});
     ColumnStatsBuilder b; b.add_column("v", t.column(0));
-    std::vector<std::vector<double>> s el;
+    std::vector<std::vector<double>> sel;
     b.selectivity_matrix({"v"}, sel);
     ASSERT_EQ(sel.size(), 1u);
 }
