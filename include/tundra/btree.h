@@ -27,7 +27,7 @@ class BTree {
 
 public:
     BTree() = default;
-    ~BTree() { destroy(root_); }
+    ~BTree() { destroy(root_.get()); }
 
     BTree(const BTree&) = delete;
     BTree& operator=(const BTree&) = delete;
@@ -147,7 +147,7 @@ private:
     }
 
     void clear() {
-        destroy(root_);
+        destroy(root_.get());
         root_ = nullptr;
         size_ = 0;
     }
@@ -194,7 +194,7 @@ private:
         if (i < node->key_count && key == node->keys[i])
             return const_cast<Value*>(&node->values[i]);
         if (node->is_leaf) return nullptr;
-        return find_val(node->children[i], key);
+        return find_val(node->children[i].get(), key);
     }
 
     // ---- Insertion ----
@@ -335,7 +335,7 @@ private:
 
         if (!child->is_leaf) {
             child->children.insert(child->children.begin(),
-                                   sib->children.back());
+                                   std::move(sib->children.back()));
             sib->children.pop_back();
         }
 

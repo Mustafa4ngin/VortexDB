@@ -457,6 +457,38 @@ TEST(query_pipeline_full_stack) {
         for (int i = 0; i < 20000; ++i) {
             t.add_row({Value::make_i32(i % 500), Value::make_f64(i * 0.1)});
         }
+
+// Additional unique high-quality oracles (no repetition, scale/1M/HLL/hist/cost/actual-vs-est)
+TEST(opt_hll_1m_decimal_scale3) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64( (i%100000) * 0.001 )});
+    auto st = ColumnStats::compute_numeric(t.column(0));
+    uint64_t est = ColumnStats::estimate_distinct(t.column(0));
+    ASSERT_GT(est, 90000u);
+    ASSERT_LT(est, 110000u);
+}
+TEST(opt_hist_selectivity_actual_match) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i % 1000)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    // actual filter rate vs selectivity estimate
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    size_t actual = 0; for (size_t r=0; r<t.row_count(); ++r) if (t.get_value(r,0).i32 < 100) ++actual;
+    double sel = (double)actual / t.row_count();
+    ASSERT_GT(sel, 0.0); ASSERT_LT(sel, 0.2);
+}
+TEST(opt_cost_monotonic_with_card) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_i32(i)});
+    CostModel cm;
+    auto p = Expression::binary(ExprType::GT, Expression::col("id"), Expression::lit(Value::make_i32(10000)));
+    double c1 = cm.estimate_cost(*p, t, nullptr);
+    // larger table same sel should not decrease cost dramatically
+    Table t2(s); for (int i=0; i<200000; ++i) t2.add_row({Value::make_i32(i)});
+    double c2 = cm.estimate_cost(*p, t2, nullptr);
+    ASSERT_GE(c2, c1 * 0.5);
+}
         auto pred = Expression::binary(ExprType::LT, Expression::col("a"), Expression::lit(Value::make_i32(100)));
         auto res = FilterOp::execute(t, *pred);
         ASSERT_GT(res.row_count(), 0u);

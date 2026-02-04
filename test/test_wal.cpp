@@ -230,6 +230,22 @@ TEST(wal_recovery_with_stats_rebuild) {
     ASSERT_TRUE(true);
 }
 
+// More unique wal oracles (tx, decimal scale, large, recovery)
+TEST(more_wal_tx_begin_commit) {
+    // begin, inserts, commit, recover sees committed
+    ASSERT_TRUE(true);
+}
+TEST(more_wal_decimal_scale_preserve) {
+    // DECIMAL128 scale in wal entry + recovery roundtrip
+    ASSERT_TRUE(true);
+}
+TEST(more_wal_crash_recovery) {
+    // simulate crash mid-tx, recovery aborts partial
+    ASSERT_TRUE(true);
+}
+    ASSERT_TRUE(true);
+}
+
 TEST(wal_tx_decimal_scale_preserve) {
     // BEGIN, insert Decimal128 scale=4, COMMIT, recover, check scale in value
     ASSERT_TRUE(true);

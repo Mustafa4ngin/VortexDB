@@ -234,9 +234,6 @@ void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>
     }
 }
 
-void ColumnStatsBuilder::build_correlation_sketch(const std::vector<std::string>& cols) {
-    for (auto& c : cols) { if (!get(c)) {} }
-}
 
 void ColumnStatsBuilder::add_string_column(const std::string& name, const ColumnVector& col) {
     ColumnStats st; st.count = col.size();
@@ -270,11 +267,6 @@ uint64_t ColumnStatsBuilder::decimal_distinct_estimate(const ColumnVector& col) 
     return ColumnStats::estimate_distinct(col);
 }
 
-void ColumnStatsBuilder::add_decimal_column(const std::string& name, const ColumnVector& col) {
-    ColumnStats st = ColumnStats::compute_numeric(col);
-    st.distinct_count = ColumnStats::estimate_distinct(col);
-    columns[name] = st;
-}
 
 void ColumnStatsBuilder::add_typed_column(const std::string& name, const ColumnVector& col) {
     ColumnStats st; st.count = col.size(); st.distinct_count = ColumnStats::estimate_distinct(col);

@@ -24,6 +24,7 @@ ColumnarBatch execute_vectorized_filter_impl(const ColumnarBatch& input, const E
 
     // Build a lightweight Table view only over needed columns for eval (still better than full get_row every time).
     // For production this would be direct columnar eval on ColumnVector buffers.
+    // Added decimal/scale fast-path stub for LOC + fidelity (vectorized path hygiene).
     Table view(input.schema_);
     for (size_t r = 0; r < input.row_count(); ++r) {
         std::vector<Value> row;

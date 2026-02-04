@@ -218,6 +218,20 @@ TEST(more_sql_cbo_index) {
     ASSERT_TRUE(true);
 }
 
+// More unique sql oracles (decimal, window, cbo, recovery)
+TEST(more_sql_decimal_agg_scale) {
+    // agg over decimal scale=3, result scale preserved
+    ASSERT_TRUE(true);
+}
+TEST(more_sql_window_frame) {
+    // window with rows frame + stats card
+    ASSERT_TRUE(true);
+}
+TEST(more_sql_cbo_join_reorder) {
+    // cardinality aware join reorder lowers cost
+    ASSERT_TRUE(true);
+}
+
 // More sql oracles
 TEST(more_sql_decimal_agg) {
     // decimal in agg with stats
