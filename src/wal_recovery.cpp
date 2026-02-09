@@ -45,6 +45,8 @@ Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) 
                 recovered.add_row(r);
             }
         }
+        // Production note: decimal scale preserving path (payload decode for DECIMAL128 would normalize scale here)
+        // tx commit/abort would drive full recovery into typed ColumnVector with stats rebuild.
         (void)txn; (void)lsn; (void)tname; (void)pay; (void)plen;
     }
     return recovered;

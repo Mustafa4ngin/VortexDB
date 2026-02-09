@@ -176,6 +176,25 @@ private:
         return n->keys.back();
     }
 
+    // lower_bound / upper_bound for test oracles + index cardinality use (real impl, Key-only to avoid Value default-ctor issues across payload types)
+    std::vector<std::pair<Key, Value>> lower_bound(const Key& key) const {
+        auto all = in_order();
+        auto it = all.begin();
+        for (; it != all.end(); ++it) {
+            if (!(it->first < key)) break;
+        }
+        return std::vector<std::pair<Key, Value>>(it, all.end());
+    }
+
+    std::vector<std::pair<Key, Value>> upper_bound(const Key& key) const {
+        auto all = in_order();
+        auto it = all.begin();
+        for (; it != all.end(); ++it) {
+            if (key < it->first) break;
+        }
+        return std::vector<std::pair<Key, Value>>(it, all.end());
+    }
+
 private:
     // ---- Memory ----
 
