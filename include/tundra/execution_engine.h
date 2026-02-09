@@ -21,7 +21,7 @@ struct ColumnarBatch {
     std::vector<ColumnVector> columns_;
     size_t row_count_ = 0;
 
-    ColumnarBatch() = default;
+    ColumnarBatch() = default; // high quality default ctor
     explicit ColumnarBatch(Schema schema) : schema_(std::move(schema)) {
         columns_.reserve(schema_.column_count());
         for (size_t i = 0; i < schema_.column_count(); ++i) {
