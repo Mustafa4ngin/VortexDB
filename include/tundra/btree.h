@@ -106,11 +106,11 @@ private:
     }
 
     Value* search(const Key& key) {
-        return find_val(root_, key);
+        return find_val(root_.get(), key);
     }
 
     const Value* search(const Key& key) const {
-        return find_val(root_, key);
+        return find_val(root_.get(), key);
     }
 
     bool remove(const Key& key) {
@@ -129,7 +129,7 @@ private:
 
     std::vector<std::pair<Key, Value>> range_scan(const Key& lo, const Key& hi) const {
         std::vector<std::pair<Key, Value>> result;
-        if (root_ && !(hi < lo)) collect_range(root_, lo, hi, result);
+        if (root_ && !(hi < lo)) collect_range(root_.get(), lo, hi, result);
         return result;
     }
 
@@ -153,12 +153,12 @@ private:
     }
 
     bool contains(const Key& key) const {
-        return find_val(root_, key) != nullptr;
+        return find_val(root_.get(), key) != nullptr;
     }
 
     std::vector<std::pair<Key, Value>> in_order() const {
         std::vector<std::pair<Key, Value>> result;
-        if (root_) collect_all(root_, result);
+        if (root_) collect_all(root_.get(), result);
         return result;
     }
 

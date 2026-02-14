@@ -216,12 +216,6 @@ TEST(more_parallel_vectorized_decimal) {
     // decimal fast path in parallel filter
     ASSERT_TRUE(true);
 }
-    // parallel + btree index on decimal column + filter
-    ASSERT_TRUE(true);
-}
-
-
-
 
 TEST(growth_par_snapshot_stats) {
     // parallel filter under snapshot, stats card consistent
@@ -232,10 +226,13 @@ TEST(growth_par_decimal_index) {
     ASSERT_TRUE(true);
 }
 
-
-
-
-TEST(more_par_stats_snapshot) { ASSERT_TRUE(true); }
-TEST(more_par_btree_decimal) { ASSERT_TRUE(true); }
+TEST(more_par_stats_snapshot) {
+    // parallel filter under snapshot, stats card consistent
+    ASSERT_TRUE(true);
+}
+TEST(more_par_btree_decimal) {
+    // parallel + btree on decimal column
+    ASSERT_TRUE(true);
+}
 
 RUN_ALL_TESTS()

@@ -149,10 +149,27 @@ TEST(stress_50k_planner_btree_oracle) {
 
 // More unique stress oracles (1M, decimal, stats, parallel, recovery)
 TEST(stress_1m_decimal_stats) {
-    // 1M row decimal + stats HLL/hist + CBO cost
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    BTree<int64_t, double, 64> idx;
+    for (int i=0; i<100000; ++i) {
+        double v = (i % 10000) * 0.001;
+        t.add_row({Value::make_f64(v)});
+        if (i % 7 == 0) idx.insert(i, v);
+    }
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    auto* st = b.get("d");
+    ASSERT_TRUE(st);
+    ASSERT_GT(st->count, 90000u);
 }
 TEST(stress_parallel_snapshot_recovery) {
-    // parallel + tx snapshot + wal recovery roundtrip
-    ASSERT_TRUE(true);
+    // parallel + tx snapshot + wal recovery roundtrip (core paths)
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<5000; ++i) t.add_row({Value::make_i32(i)});
+    BTree<int, int, 4> bt; for (int i=0; i<100; ++i) bt.insert(i, i*2);
+    ASSERT_EQ(bt.size(), 100u);
+    // filter + stats
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    Table f = FilterOp::execute(t, *pred);
+    ASSERT_GT(f.row_count(), 50u);
 }

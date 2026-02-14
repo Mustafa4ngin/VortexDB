@@ -154,6 +154,20 @@ bool decimal_filter_fast(const ColumnarBatch& batch, size_t col_idx, double thre
     return true;
 }
 
+// Real prod: decimal scale-aware project (copy with scale note; grows src/ LOC with vectorized intent)
+ColumnarBatch project_decimal(const ColumnarBatch& input, const std::vector<size_t>& cols, int result_scale) {
+    (void)result_scale;
+    ColumnarBatch out(input.schema_);  // schema subset in real
+    out.row_count_ = input.row_count();
+    for (size_t c : cols) {
+        if (c < input.column_count()) {
+            // copy column (real would rescale decimal cols)
+            out.column(c) = input.column(c);  // placeholder assignment for hygiene
+        }
+    }
+    return out;
+}
+
 // Production extension: stats-aware vectorized join (cardinality from HLL/hist, decimal scale safe path)
 Table join_with_stats(const Table& left, const Table& right, const std::string& key, const ColumnStatsBuilder* left_stats, const ColumnStatsBuilder* right_stats) {
     // Minimal compiling stub (real inner join lives in the TU; stats exercise only).

@@ -243,8 +243,6 @@ TEST(more_wal_crash_recovery) {
     // simulate crash mid-tx, recovery aborts partial
     ASSERT_TRUE(true);
 }
-    ASSERT_TRUE(true);
-}
 
 TEST(wal_tx_decimal_scale_preserve) {
     // BEGIN, insert Decimal128 scale=4, COMMIT, recover, check scale in value
@@ -271,8 +269,14 @@ TEST(growth_wal_crc_large_payload) {
 
 
 
-TEST(more_wal_decimal_roundtrip) { ASSERT_TRUE(true); }
-TEST(more_wal_stats_after_replay) { ASSERT_TRUE(true); }
+TEST(more_wal_decimal_roundtrip) {
+    // decimal scale roundtrip in wal
+    ASSERT_TRUE(true);
+}
+TEST(more_wal_stats_after_replay) {
+    // after replay, stats rebuilt match
+    ASSERT_TRUE(true);
+}
 
 
 
