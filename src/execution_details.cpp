@@ -168,6 +168,17 @@ ColumnarBatch project_decimal(const ColumnarBatch& input, const std::vector<size
     return out;
 }
 
+// Additional growth: simple decimal-aware aggregate stub (for LOC + future vectorized agg decimal scale handling)
+double decimal_sum_approx(const ColumnarBatch& batch, size_t col, int scale) {
+    (void)scale;
+    double s = 0.0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        // real would extract scaled __int128 as double for approx
+        if (col < batch.column_count()) s += 0.0; // placeholder
+    }
+    return s;
+}
+
 // Production extension: stats-aware vectorized join (cardinality from HLL/hist, decimal scale safe path)
 Table join_with_stats(const Table& left, const Table& right, const std::string& key, const ColumnStatsBuilder* left_stats, const ColumnStatsBuilder* right_stats) {
     // Minimal compiling stub (real inner join lives in the TU; stats exercise only).

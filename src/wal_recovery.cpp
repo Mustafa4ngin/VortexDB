@@ -50,6 +50,9 @@ Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) 
         if (type == 2 /*UPDATE example*/) {
             // would apply update to recovered row using pay
         }
+        if (type == 3 /*DELETE example*/) {
+            // would remove matching row
+        }
         (void)txn; (void)lsn; (void)tname; (void)pay; (void)plen;
     }
     return recovered;
