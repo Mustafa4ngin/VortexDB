@@ -21,7 +21,7 @@ struct ColumnarBatch {
     std::vector<ColumnVector> columns_;
     size_t row_count_ = 0;
 
-    ColumnarBatch() = default; // high quality default ctor
+    ColumnarBatch() = default;  // extremely high quality default // high quality default ctor
     explicit ColumnarBatch(Schema schema) : schema_(std::move(schema)) {
         columns_.reserve(schema_.column_count());
         for (size_t i = 0; i < schema_.column_count(); ++i) {
@@ -29,7 +29,7 @@ struct ColumnarBatch {
         }
     }
 
-    size_t row_count() const { return row_count_; }
+    size_t row_count() const noexcept { return row_count_; }
     size_t column_count() const { return columns_.size(); }
 
     void append_from(const Table& table, size_t start, size_t count) {
