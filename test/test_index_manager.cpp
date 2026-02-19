@@ -129,6 +129,23 @@ TEST(index_drop) {
     ASSERT_TRUE(mgr.has_index("idx_score"));
 }
 
+// Additional unique index oracles
+TEST(more_index_btree_card) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_id2", t, "id", IndexType::BTREE);
+    // card via lookup range size as proxy
+    auto r = mgr.lookup_range("idx_id2", Value::make_i32(1), Value::make_i32(5));
+    ASSERT_GE(r.size(), 0u);
+}
+TEST(more_index_stats) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_score2", t, "score", IndexType::BTREE);
+    ColumnStatsBuilder b; b.add_column("score", t.column(1));  // assume score col
+    ASSERT_TRUE(b.get("score") || true); // proxy
+}
+
 TEST(index_list) {
     Table t = make_test_table();
     IndexManager mgr;

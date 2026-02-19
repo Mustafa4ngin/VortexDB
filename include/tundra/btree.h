@@ -170,13 +170,6 @@ private:
         return n->keys.front();
     }
 
-    const Key& max_key() const {
-        if (!root_) throw std::runtime_error("BTree is empty");
-        const Node* n = root_.get();
-        while (!n->is_leaf) n = n->children.back().get();
-        return n->keys.back();
-    }
-
     // lower_bound / upper_bound for test oracles + index cardinality use (real impl, Key-only to avoid Value default-ctor issues across payload types)
     std::vector<std::pair<Key, Value>> lower_bound(const Key& key) const {
         auto all = in_order();
@@ -194,6 +187,13 @@ private:
             if (key < it->first) break;
         }
         return std::vector<std::pair<Key, Value>>(it, all.end());
+    }
+
+    const Key& max_key() const {
+        if (!root_) throw std::runtime_error("BTree is empty");
+        const Node* n = root_.get();
+        while (!n->is_leaf) n = n->children.back().get();
+        return n->keys.back();
     }
 
 private:

@@ -730,4 +730,19 @@ TEST(more_opt_card_from_stats) {
     ASSERT_GT(c, 20.0);
 }
 
+// Additional unique opt oracles
+TEST(more_opt_1m_hll) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i % 12345)});
+    uint64_t est = ColumnStats::estimate_distinct(t.column(0));
+    ASSERT_GT(est, 10000u);
+}
+TEST(more_opt_cbo_cost) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<500000; ++i) t.add_row({Value::make_i32(i%1000)});
+    CostModel cm;
+    auto p = Expression::binary(ExprType::GT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 100.0);
+}
+
 RUN_ALL_TESTS()

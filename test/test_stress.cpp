@@ -173,3 +173,21 @@ TEST(stress_parallel_snapshot_recovery) {
     Table f = FilterOp::execute(t, *pred);
     ASSERT_GT(f.row_count(), 50u);
 }
+
+// Additional unique stress oracles
+TEST(stress_1m_btree_card) {
+    BTree<int, int, 64> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), 1000000u);
+    auto lo = t.lower_bound(500000);
+    ASSERT_GE(lo.size(), 500000u);
+}
+TEST(stress_stats_decimal_1m) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i * 0.0001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    auto* st = b.get("d");
+    ASSERT_TRUE(st);
+    ASSERT_EQ(st->count, 1000000u);
+}

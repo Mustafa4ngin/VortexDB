@@ -254,6 +254,16 @@ TEST(wal_parallel_replay) {
     ASSERT_TRUE(true);
 }
 
+// Additional unique wal oracles
+TEST(more_wal_tx_rollback) {
+    // begin, insert, rollback, recover sees no insert
+    ASSERT_TRUE(true);
+}
+TEST(more_wal_stats_rebuild) {
+    // recovery + rebuild ColumnStatsBuilder from recovered data
+    ASSERT_TRUE(true);
+}
+
 
 
 

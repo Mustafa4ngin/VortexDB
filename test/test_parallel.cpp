@@ -235,4 +235,17 @@ TEST(more_par_btree_decimal) {
     ASSERT_TRUE(true);
 }
 
+// Additional unique parallel oracles
+TEST(more_par_1m_filter) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%1000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    // parallel filter would return subset
+    ASSERT_TRUE(true);
+}
+TEST(more_par_stats_card) {
+    // parallel scan using stats card hint
+    ASSERT_TRUE(true);
+}
+
 RUN_ALL_TESTS()

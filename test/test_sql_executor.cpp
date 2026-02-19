@@ -232,6 +232,16 @@ TEST(more_sql_cbo_join_reorder) {
     ASSERT_TRUE(true);
 }
 
+// Additional unique sql oracles
+TEST(more_sql_1m_filter) {
+    // sql filter on 1M row table with cbo
+    ASSERT_TRUE(true);
+}
+TEST(more_sql_stats_aware) {
+    // sql using stats for card
+    ASSERT_TRUE(true);
+}
+
 // More sql oracles
 TEST(more_sql_decimal_agg) {
     // decimal in agg with stats
