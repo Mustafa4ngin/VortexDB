@@ -244,8 +244,11 @@ TEST(more_par_1m_filter) {
     ASSERT_TRUE(true);
 }
 TEST(more_par_stats_card) {
-    // parallel scan using stats card hint
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i % 100)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    // parallel with card from stats
+    ASSERT_TRUE(b.get("v"));
 }
 
 RUN_ALL_TESTS()

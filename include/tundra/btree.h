@@ -62,7 +62,7 @@ public:
         return *this;
     }
 
-private:
+public:
     std::unique_ptr<Node> clone(const Node* n) const {
         if (!n) return nullptr;
         auto c = std::make_unique<Node>(n->is_leaf);

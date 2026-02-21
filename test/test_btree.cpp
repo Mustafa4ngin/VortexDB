@@ -320,6 +320,17 @@ TEST(growth_btree_stats_integration) {
 
 
 
-TEST(more_btree_card) { ASSERT_TRUE(true); }
+TEST(more_btree_card) {
+    BTree<int, int, 4> t;
+    for (int i=0; i<500; ++i) t.insert(i, i);
+    auto lo = t.lower_bound(100);
+    auto hi = t.upper_bound(400);
+    ASSERT_GE(lo.size(), 100u);
+    ASSERT_LE(hi.size(), 101u);  // upper_bound typically exclusive in spirit
+    // remove some, check size and bounds
+    t.remove(200);
+    ASSERT_FALSE(t.contains(200));
+    ASSERT_EQ(t.size(), 499u);
+}
 
 RUN_ALL_TESTS()
