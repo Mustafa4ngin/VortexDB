@@ -514,7 +514,7 @@ void decimal_rescale_batch(ColumnarBatch& batch, size_t col_idx, int from_scale,
 
 // Vectorized decimal filter count (for CBO cardinality without full materialization)
 
-// (bad Decimal128 block excised for compile; ColumnarBatch versions below provide growth) // density chore 2026-05
+// (bad Decimal128 block excised for compile; ColumnarBatch versions below provide growth) // density chore 2026-04
 
 double decimal_running_sum(const ColumnarBatch& batch, size_t col_idx, size_t up_to) {
     double s=0;
