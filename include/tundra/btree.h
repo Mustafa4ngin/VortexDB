@@ -63,20 +63,6 @@ public:
     }
 
 public:
-    std::unique_ptr<Node> clone(const Node* n) const {
-        if (!n) return nullptr;
-        auto c = std::make_unique<Node>(n->is_leaf);
-        c->keys = n->keys;
-        c->values = n->values;
-        c->key_count = n->key_count;
-        if (!n->is_leaf) {
-            for (auto& ch : n->children) {
-                c->children.push_back( clone(ch.get()) );
-            }
-        }
-        return c;
-    }
-
     void insert(const Key& key, const Value& value) {
         if (!root_) {
             root_ = std::make_unique<Node>(true);
@@ -197,6 +183,20 @@ public:
     }
 
 private:
+    std::unique_ptr<Node> clone(const Node* n) const {
+        if (!n) return nullptr;
+        auto c = std::make_unique<Node>(n->is_leaf);
+        c->keys = n->keys;
+        c->values = n->values;
+        c->key_count = n->key_count;
+        if (!n->is_leaf) {
+            for (auto& ch : n->children) {
+                c->children.push_back( clone(ch.get()) );
+            }
+        }
+        return c;
+    }
+
     // ---- Memory ----
 
     void destroy(Node* node) {

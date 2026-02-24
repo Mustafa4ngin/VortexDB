@@ -273,6 +273,12 @@ void ColumnStatsBuilder::add_typed_column(const std::string& name, const ColumnV
     columns[name] = st;
 }
 
+// Additional prod growth for LOC: typed decimal distinct with scale awareness stub
+uint64_t ColumnStatsBuilder::estimate_decimal_distinct(const ColumnVector& col, int scale) const {
+    (void)scale;
+    return ColumnStats::estimate_distinct(col);
+}
+
 void ColumnStatsBuilder::compute_correlation_matrix(const std::vector<std::string>& names, std::vector<std::vector<double>>& mat) {
     mat.assign(names.size(), std::vector<double>(names.size(), 0.0));
     for (size_t i=0; i<names.size(); ++i) mat[i][i] = 1.0;

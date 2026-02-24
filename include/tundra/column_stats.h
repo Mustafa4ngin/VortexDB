@@ -131,6 +131,7 @@ public:
     void merge_hll_from(const std::string& name, const ColumnVector& col);
     void build_histogram(const std::string& name, const ColumnVector& col, size_t bins);
     void add_typed_column(const std::string& name, const ColumnVector& col);
+    uint64_t estimate_decimal_distinct(const ColumnVector& col, int scale) const;
 private:
     std::unordered_map<std::string, ColumnStats> columns;
 };
