@@ -22,7 +22,7 @@ public:
     explicit Schema(std::vector<ColumnDef> cols);
 
     void add_column(const std::string& name, DataType type, bool nullable = false);
-    size_t column_count() const { return columns_.size(); }
+    size_t column_count() const noexcept { return columns_.size(); }
     const ColumnDef& column(size_t idx) const { return columns_[idx]; }
     int find_column(const std::string& name) const;
     const std::vector<ColumnDef>& columns() const { return columns_; }

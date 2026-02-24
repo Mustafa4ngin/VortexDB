@@ -166,7 +166,7 @@ public:
 
     const Schema& schema() const { return schema_; }
     size_t row_count() const;
-    size_t column_count() const { return columns_.size(); }
+    size_t column_count() const noexcept { return columns_.size(); }
     bool empty() const noexcept { return row_count() == 0; }
 
     void add_row(const std::vector<Value>& values);

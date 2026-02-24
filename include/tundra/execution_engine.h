@@ -30,7 +30,7 @@ struct ColumnarBatch {
     }
 
     size_t row_count() const noexcept { return row_count_; }
-    size_t column_count() const { return columns_.size(); }
+    size_t column_count() const noexcept { return columns_.size(); }
 
     void append_from(const Table& table, size_t start, size_t count) {
         if (count == 0) return;
