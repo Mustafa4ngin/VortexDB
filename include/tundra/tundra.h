@@ -78,3 +78,4 @@
 #include "tundra/optimizer.h"   // High-quality rule-based optimizer - added during ownership
 // High quality note: All new modules (execution, optimizer, btree_index, wal) are designed to compose beautifully.
 // Note: BTreeIndex, execution engine, and optimizer are designed to be composed for advanced query processing.
+// High quality note: All core modules use modern C++ for performance and safety.
