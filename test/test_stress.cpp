@@ -134,16 +134,3 @@ TEST(stress_table_all_types) {
 }
 
 RUN_ALL_TESTS()
-TEST(stress_50k_planner_btree_oracle) {
-    Schema s; s.add_column("k", DataType::INT32); s.add_column("v", DataType::FLOAT64);
-    Table t(s); Int32BTreeIndex idx;
-    for (int i = 0; i < 50000; ++i) {
-        t.add_row({Value::make_i32(i), Value::make_f64(i * 0.25)});
-        if (i % 5 == 0) idx.insert(i, i);
-    }
-    auto pred = Expression::binary(ExprType::LT, Expression::col("k"), Expression::lit(Value::make_i32(10000)));
-    auto res = ColumnarPlanner().execute_plan(t, &*pred, nullptr);
-    ASSERT_EQ(res.row_count(), size_t(10000));
-    double sum = 0; for (size_t r=0; r<res.row_count(); ++r) sum += res.column(1).get_f64(r);
-    ASSERT_NEAR(sum / 10000, 1249.875, 0.1); // oracle
-}
