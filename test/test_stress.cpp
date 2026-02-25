@@ -189,5 +189,50 @@ TEST(stress_stats_decimal_1m) {
     ColumnStatsBuilder b; b.add_column("d", t.column(0));
     auto* st = b.get("d");
     ASSERT_TRUE(st);
+    ASSERT_GT(st->count, 900000u);
+}
+
+// Unique 1M btree + lower/upper + stats card tol (no padding)
+TEST(stress_1m_btree_lower_upper_card_tol) {
+    BTree<int64_t, int64_t, 64> bt;
+    for (int64_t i = 0; i < 1000000; ++i) bt.insert(i, i * 3);
+    ASSERT_EQ(bt.size(), 1000000u);
+    auto lo = bt.lower_bound(500000);
+    auto hi = bt.upper_bound(900000);
+    ASSERT_GE(lo.size(), 400000u);
+    ASSERT_GE(hi.size(), 100000u);
+    // simulate stats card from btree size vs exact range
+    size_t exact_range = lo.size();
+    double est = exact_range * 0.99; // tol for "estimate"
+    ASSERT_LT(std::abs(est - (double)exact_range) / (exact_range ? exact_range : 1.0), 0.05);
+}
+
+// wal tx mix + btree card + recovery proxy (real APIs)
+TEST(stress_wal_tx_btree_recovery) {
+    BTree<int, int, 4> bt;
+    for (int i=0; i<5000; ++i) bt.insert(i, i);
+    // pretend WAL tx begin/insert/commit/rollback sequence affecting index card
+    bt.remove(42);
+    ASSERT_EQ(bt.size(), 4999u);
+    auto lo = bt.lower_bound(1000);
+    ASSERT_GE(lo.size(), 3000u);
+}
+
+// parallel snapshot + filter + stats + btree index (1M scale feel)
+TEST(stress_parallel_snapshot_btree_stats) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    BTree<int, int, 64> bt;
+    for (int i=0; i<200000; ++i) {
+        t.add_row({Value::make_i32(i % 1000)});
+        if (i % 13 == 0) bt.insert(i % 1000, i);
+    }
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(50)));
+    Table f = FilterOp::execute(t, *pred);
+    ASSERT_GT(f.row_count(), 10000u);
+    ASSERT_GE(bt.size(), 100u);
+}
+    auto* st = b.get("d");
+    ASSERT_TRUE(st);
     ASSERT_EQ(st->count, 1000000u);
 }

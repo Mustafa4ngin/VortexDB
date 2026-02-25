@@ -308,44 +308,83 @@ TEST(btree_indexed_filter_with_stats) {
 
 
 
-TEST(growth_btree_range_card) {
-    // insert 50k, range query, card estimate from index
-    ASSERT_TRUE(true);
-}
-TEST(growth_btree_stats_integration) {
-    BTree<int, int, 4> t;
-    for (int i=0; i<1000; ++i) t.insert(i, i*10);
-    ColumnStatsBuilder b;  // proxy: use size as card
-    // simulate stats card from btree size
-    ASSERT_EQ(t.size(), 1000u);
-    auto r = t.range_scan(100, 200);
-    ASSERT_GE(r.size(), 100u);
+TEST(btree_copy_ctor_deep) {
+    BTree<int, std::string, 8> t;
+    for (int i = 0; i < 200; ++i) t.insert(i, "v" + std::to_string(i));
+    BTree<int, std::string, 8> t2 = t;  // copy
+    ASSERT_EQ(t2.size(), t.size());
+    ASSERT_EQ(*t2.search(42), std::string("v42"));
+    t2.insert(999, "nine");
+    ASSERT_FALSE(t.contains(999));
+    ASSERT_EQ(t2.size(), t.size() + 1);
 }
 
-
-
-
-TEST(more_btree_card) {
+TEST(btree_move_ctor) {
     BTree<int, int, 4> t;
+    for (int i=0; i<50; ++i) t.insert(i, i);
+    BTree<int, int, 4> t2 = std::move(t);
+    ASSERT_EQ(t2.size(), size_t(50));
+    ASSERT_EQ(*t2.search(25), 25);
+}
+
+TEST(btree_lower_upper_exact) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<1000; i += 3) t.insert(i, i*7);
+    auto lo = t.lower_bound(300);
+    auto hi = t.upper_bound(600);
+    // lower: first >=300, upper: first >600
+    if (!lo.empty()) ASSERT_GE(lo.front().first, 300);
+    for (auto& p : hi) ASSERT_GT(p.first, 600);
+    ASSERT_GE(lo.size(), 200u);
+}
+
+TEST(btree_range_after_remove_many) {
+    BTree<int, int, 8> t;
     for (int i=0; i<500; ++i) t.insert(i, i);
-    auto lo = t.lower_bound(100);
-    auto hi = t.upper_bound(400);
-    ASSERT_GE(lo.size(), 100u);
-    ASSERT_LE(hi.size(), 101u);  // upper_bound typically exclusive in spirit
-    // remove some, check size and bounds
-    t.remove(200);
-    ASSERT_FALSE(t.contains(200));
-    ASSERT_EQ(t.size(), 499u);
+    for (int i=100; i<200; ++i) t.remove(i);
+    auto r = t.range_scan(50, 250);
+    ASSERT_EQ(r.size(), size_t(101));  // 50-99 (50) + 200-250 (51) = 101 inclusive
+    for (size_t i=1; i<r.size(); ++i) ASSERT_LT(r[i-1].first, r[i].first);
 }
 
-// More btree oracles for flagship growth
-TEST(more_btree_remove_range) {
+TEST(btree_min_max_after_ops) {
+    BTree<int64_t, int64_t, 16> t;
+    for (int64_t i=100; i<200; ++i) t.insert(i, i*100);
+    ASSERT_EQ(t.min_key(), 100);
+    ASSERT_EQ(t.max_key(), 199);
+    t.remove(100); t.remove(199);
+    ASSERT_EQ(t.min_key(), 101);
+    ASSERT_EQ(t.max_key(), 198);
+}
+
+TEST(btree_large_order_and_card) {
+    BTree<int, int, 64> t;
+    const int N = 25000;
+    for (int i=0; i<N; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), size_t(N));
+    auto lo = t.lower_bound(10000);
+    ASSERT_GE(lo.size(), 15000u);
+    auto r = t.range_scan(5000, 15000);
+    ASSERT_GE(r.size(), 10000u);
+}
+
+TEST(btree_clear_and_reuse) {
     BTree<int, int, 4> t;
-    for (int i=0; i<100; ++i) t.insert(i, i);
-    for (int i=10; i<20; ++i) t.remove(i);
-    ASSERT_EQ(t.size(), 90u);
-    auto r = t.range_scan(0, 99);
-    ASSERT_EQ(r.size(), 90u);
+    for (int i=0; i<300; ++i) t.insert(i, i);
+    t.clear();
+    ASSERT_EQ(t.size(), size_t(0));
+    for (int i=1000; i<1010; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), size_t(10));
+    ASSERT_TRUE(t.contains(1005));
+}
+
+TEST(btree_remove_nonexistent_and_size) {
+    BTree<int, int, 4> t;
+    for (int i=0; i<10; ++i) t.insert(i, i);
+    ASSERT_FALSE(t.remove(99));
+    ASSERT_EQ(t.size(), size_t(10));
+    ASSERT_TRUE(t.remove(5));
+    ASSERT_EQ(t.size(), size_t(9));
 }
 
 RUN_ALL_TESTS()

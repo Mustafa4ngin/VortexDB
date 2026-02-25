@@ -31,7 +31,7 @@ public:
 
     // Copy provided for test compatibility (deep clone via unique_ptr)
     // BTree(const BTree&) = delete;  // removed to allow test copies
-    BTree& operator=(const BTree&) = delete;
+    // Note: copy assign provided below (after copy ctor) for test compatibility; do not delete here.
 
     BTree(BTree&& o) noexcept : root_(std::move(o.root_)), size_(o.size_) {
         o.root_ = nullptr;

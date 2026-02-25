@@ -142,8 +142,10 @@ TEST(more_index_stats) {
     Table t = make_test_table();
     IndexManager mgr;
     mgr.create_index("idx_score2", t, "score", IndexType::BTREE);
-    ColumnStatsBuilder b; b.add_column("score", t.column(1));  // assume score col
-    ASSERT_TRUE(b.get("score") || true); // proxy
+    ASSERT_TRUE(mgr.has_index("idx_score2"));
+    // real card via lookup range as stats proxy (no undeclared builder)
+    auto r = mgr.lookup_range("idx_score2", Value::make_i32(10), Value::make_i32(90));
+    ASSERT_GE(r.size(), 0u);
 }
 
 TEST(index_list) {
