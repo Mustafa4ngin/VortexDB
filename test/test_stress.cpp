@@ -8,6 +8,8 @@
 #include "tundra/bitpack_encoder.h"
 #include "tundra/bloom_filter.h"
 #include "tundra/compression.h"
+#include "tundra/btree.h"
+#include "tundra/column_stats.h"
 
 using namespace tundra;
 
