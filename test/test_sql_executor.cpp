@@ -183,14 +183,22 @@ TEST(sql_order_by_desc) {
 // 25+ unique SQL + CBO + stats integrated cases (no padding)
 TEST(sql_cbo_filter_pushdown) {
     SqlExecutor exec;
-    exec.register_table("t", make_big_table(50000));
+    // inline big table (id only for this test; avoids undeclared make_big_table)
+    Schema s; s.add_column("id", DataType::INT32);
+    Table big(s);
+    for (int i = 0; i < 50000; ++i) big.add_row({Value::make_i32(i)});
+    exec.register_table("t", big);
     auto r = exec.execute("SELECT id FROM t WHERE id < 1000 ORDER BY id LIMIT 10");
     ASSERT_LE(r.row_count(), size_t(10));
 }
 
 TEST(sql_stats_aware_agg) {
     SqlExecutor exec;
-    exec.register_table("t", make_big_table(20000));
+    // inline table with category for group by (avoids undeclared make_big_table)
+    Schema s; s.add_column("id", DataType::INT32); s.add_column("category", DataType::STRING);
+    Table big(s);
+    for (int i = 0; i < 20000; ++i) big.add_row({Value::make_i32(i), Value::make_str("cat_" + std::to_string(i % 10))});
+    exec.register_table("t", big);
     auto r = exec.execute("SELECT category, COUNT(*) FROM t GROUP BY category");
     ASSERT_GT(r.row_count(), size_t(0));
 }

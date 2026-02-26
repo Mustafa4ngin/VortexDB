@@ -456,10 +456,6 @@ TEST(opt_cost_monotonic_with_card) {
     double c2 = cm.estimate_cost(*p, t2, nullptr);
     ASSERT_GE(c2, c1 * 0.5);
 }
-        auto pred = Expression::binary(ExprType::LT, Expression::col("a"), Expression::lit(Value::make_i32(100)));
-        auto res = FilterOp::execute(t, *pred);
-        ASSERT_GT(res.row_count(), 0u);
-    }
 
     TEST(stats_histogram_edge_low) {
         Schema s; s.add_column("x", DataType::INT32);

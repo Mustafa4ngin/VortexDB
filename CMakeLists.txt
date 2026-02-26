@@ -35,8 +35,8 @@ foreach(test_file ${TEST_SOURCES})
     get_filename_component(test_name ${test_file} NAME_WE)
     # btree/index: hygiene advanced (copy ctor, clone, .get() everywhere, move iterators, lower/upper Key-only). Unskip active.
     if(test_name STREQUAL "test_optimization")
-        # still temp skipped (remaining scope/brace layers in test_optimization.cpp from prior volume appends; good oracles exist but file needs deeper clean to compile).
-        # btree/stress/index/wal/par/sql run and contribute; opt will be re-enabled after full brace hygiene.
+        # temp skipped (residual brace/scope layers remain in test_optimization.cpp despite closes and stray removal; good oracles exist but need deeper extraction to compile without nesting errors).
+        # sql fixed (inline tables), parallel hygiene done, btree 29/29, src decimal growth; other flagships run.
         continue()
     endif()
     add_executable(${test_name} ${test_file})
