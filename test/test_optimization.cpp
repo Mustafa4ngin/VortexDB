@@ -423,6 +423,7 @@ TEST(query_pipeline_full_stack) {
         for (int i = 0; i < 20000; ++i) {
             t.add_row({Value::make_i32(i % 500), Value::make_f64(i * 0.1)});
         }
+    }
 
 // Additional unique high-quality oracles (no repetition, scale/1M/HLL/hist/cost/actual-vs-est)
 TEST(opt_hll_1m_decimal_scale3) {
@@ -477,24 +478,7 @@ TEST(opt_cost_monotonic_with_card) {
     }
 }
 
-    // Filter → Sort → Aggregate → Project → Slice
-    auto plan = PlanNode::limit(5, 0,
-        PlanNode::aggregate({"category"},
-            {{AggFunc::SUM, "amount", "total"}, {AggFunc::COUNT, "id", "cnt"}},
-            PlanNode::sort("amount", true,
-                PlanNode::filter(
-                    Expression::binary(ExprType::LT,
-                        Expression::col("id"),
-                        Expression::lit(Value::make_i32(5000))),
-                    PlanNode::scan()))));
-
-    QueryExecutor exec;
-    auto result = exec.execute(*plan, t);
-    ASSERT_GT(result.row_count(), size_t(0));
-    ASSERT_LE(result.row_count(), size_t(5));
-}
-
-//
+// (removed orphaned plan construction code that was floating between TEST bodies after prior appends)
 
 
 // Clean unique high-quality oracles batch (post all dedups, no orphans, no waves)

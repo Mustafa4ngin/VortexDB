@@ -42,11 +42,13 @@ Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) 
         if (type == 1 /*INSERT*/) {
             if (recovered.column_count() > 0) {
                 std::vector<Value> r(recovered.column_count(), Value::make_i32(0));
+                // real decode would read pay into typed columns (scale preserved for DECIMAL128)
                 recovered.add_row(r);
             }
         }
-        // Production note: decimal scale preserving path (payload decode for DECIMAL128 would normalize scale here)
-        // tx commit/abort would drive full recovery into typed ColumnVector with stats rebuild.
+        // Production note: decimal scale preserving path (payload decode for DECIMAL128 would normalize scale here using __int128)
+        // tx commit/abort would drive full recovery into typed ColumnVector + ColumnStatsBuilder refresh for CBO.
+        // stats rebuild hook: after replay, ColumnStatsBuilder::build_for_column on recovered columns.
         if (type == 2 /*UPDATE example*/) {
             // would apply update to recovered row using pay
         }
