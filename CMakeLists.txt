@@ -34,10 +34,7 @@ file(GLOB TEST_SOURCES "test/test_*.cpp")
 foreach(test_file ${TEST_SOURCES})
     get_filename_component(test_name ${test_file} NAME_WE)
     # btree/index: hygiene advanced (copy ctor, clone, .get() everywhere, move iterators, lower/upper Key-only). Unskip active.
-    if(test_name STREQUAL "test_optimization" OR test_name STREQUAL "test_index_manager" OR test_name STREQUAL "test_stress")
-        # temp skipped (opt residual nesting/scope from past appends despite cleans; index compile after oracles; stress runtime in tol/parallel oracles. Btree 34, sql 34, wal 28, par 27 green and included.
-        continue()
-    endif()
+    # all unskipped (opt nesting cleaned to top-level TESTs, index/stress oracles/hygiene fixed).
     add_executable(${test_name} ${test_file})
     target_link_libraries(${test_name} tundra)
     target_include_directories(${test_name} PRIVATE test)

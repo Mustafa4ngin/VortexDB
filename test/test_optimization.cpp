@@ -556,7 +556,11 @@ TEST(clean_hll_merge) {
 }
 TEST(clean_zero_row) {
     Schema s; s.add_column("k", DataType::INT32);
-    Table t(s); 
+    Table t(s);
+    CostModel cm;
+    auto p = Expression::binary(ExprType::EQ, Expression::col("k"), Expression::lit(Value::make_i32(5)));
+    ASSERT_GE(cm.estimate_cost(*p, t, nullptr), 0.0);
+}
 
 // 4 more opt oracles for flagship (hll, cost, folding, stats)
 TEST(more_opt_hll_large) {
@@ -587,13 +591,6 @@ TEST(more_opt_stats_matrix) {
     b.compute_correlation_matrix(n, m);
     ASSERT_EQ(m.size(), 2u);
 }
-    CostModel cm;
-    auto p = Expression::binary(ExprType::EQ, Expression::col("k"), Expression::lit(Value::make_i32(5)));
-    ASSERT_GE(cm.estimate_cost(*p, t, nullptr), 0.0);
-}
-
-
-
 
 TEST(growth_opt_cost_large) {
     Schema s; s.add_column("v", DataType::INT32);
@@ -609,9 +606,6 @@ TEST(growth_opt_hll_500k) {
     ASSERT_GT(ColumnStats::estimate_distinct(t.column(0)), 100000u);
 }
 
-
-
-
 TEST(more_opt_card_cost) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s); for (int i=0; i<90000; ++i) t.add_row({Value::make_i32(i % 3000)});
@@ -626,7 +620,7 @@ TEST(more_opt_card_from_stats) {
     ColumnStatsBuilder b; b.add_column("v", t.column(0));
     CostModel cm;
     auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
-    double c = cm.estimate_cost(*p, t, nullptr);  // use nullptr path that works in other oracles
+    double c = cm.estimate_cost(*p, t, nullptr);
     ASSERT_GT(c, 20.0);
 }
 
