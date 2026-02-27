@@ -305,7 +305,6 @@ TEST(stress_parallel_1m_filter_tol) {
 TEST(stress_wal_1m_recovery_stats) {
     BTree<int64_t, int64_t, 64> bt;
     for (int64_t i=0; i<100000; ++i) bt.insert(i, i*10);
-    ColumnStatsBuilder b;
     // proxy stats from btree size
     ASSERT_GE(bt.size(), 100000u);
 }

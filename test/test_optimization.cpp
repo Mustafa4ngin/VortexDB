@@ -562,7 +562,7 @@ TEST(clean_zero_row) {
     ASSERT_GE(cm.estimate_cost(*p, t, nullptr), 0.0);
 }
 
-// 4 more opt oracles for flagship (hll, cost, folding, stats)
+// Additional unique opt oracles (clean, top level, no nesting)
 TEST(more_opt_hll_large) {
     Schema s; s.add_column("k", DataType::INT64);
     Table t(s);

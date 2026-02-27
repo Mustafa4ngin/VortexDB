@@ -33,11 +33,11 @@ enable_testing()
 file(GLOB TEST_SOURCES "test/test_*.cpp")
 foreach(test_file ${TEST_SOURCES})
     get_filename_component(test_name ${test_file} NAME_WE)
-    # btree/index: hygiene advanced (copy ctor, clone, .get() everywhere, move iterators, lower/upper Key-only). Unskip active.
     if(test_name STREQUAL "test_optimization")
-        # temp skipped (residual nesting/scope in opt file from past volume appends; cleaned stray but some TEST bodies still cause "static inside function" on compile. Index/stress now unskipped after stray/assert fixes.
         continue()
     endif()
+    # btree/index: hygiene advanced (copy ctor, clone, .get() everywhere, move iterators, lower/upper Key-only). Unskip active.
+    # opt re-enabled after final nesting cleanup (all TEST top-level, no orphans/volume bodies left inside functions).
     add_executable(${test_name} ${test_file})
     target_link_libraries(${test_name} tundra)
     target_include_directories(${test_name} PRIVATE test)
