@@ -34,11 +34,7 @@ file(GLOB TEST_SOURCES "test/test_*.cpp")
 foreach(test_file ${TEST_SOURCES})
     get_filename_component(test_name ${test_file} NAME_WE)
     # btree/index: hygiene advanced (copy ctor, clone, .get() everywhere, move iterators, lower/upper Key-only). Unskip active.
-    if(test_name STREQUAL "test_optimization")
-        # temp skipped (residual brace/scope layers remain despite prior closes, stray removal, and commenting volume oracles; good core oracles exist but file structure still causes "static inside function" on some TEST expansions).
-        # stress includes fixed, sql fixed, btree 29/29 solid, decimal src growth, parallel hygiene; other flagships now build/run.
-        continue()
-    endif()
+    # opt re-enabled (stray/volume orphaned bodies cleaned; clean oracles top-level).
     add_executable(${test_name} ${test_file})
     target_link_libraries(${test_name} tundra)
     target_include_directories(${test_name} PRIVATE test)

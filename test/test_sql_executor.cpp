@@ -252,22 +252,36 @@ TEST(more_sql_stats_aware) {
 
 // More sql oracles
 TEST(more_sql_decimal_agg) {
-    // decimal in agg with stats
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<5000; ++i) t.add_row({Value::make_f64(i*0.01)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT SUM(d) FROM t");
+    ASSERT_GT(r.row_count(), 0u);
 }
 TEST(more_sql_cbo_limit_push) {
-    // limit pushdown with filter
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<30000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id < 1000 ORDER BY id LIMIT 10");
+    ASSERT_LE(r.row_count(), size_t(10));
 }
 
 // More sql oracles
 TEST(more_sql_select) {
-    // basic select with where
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<1000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id > 500");
+    ASSERT_GT(r.row_count(), 400u);
 }
 TEST(more_sql_join) {
-    // join with cbo
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("id", DataType::INT32);
+    Table l(s), r(s);
+    for (int i=0; i<2000; ++i) l.add_row({Value::make_i32(i)});
+    for (int i=0; i<500; ++i) r.add_row({Value::make_i32(i%100)});
+    SqlExecutor exec; exec.register_table("l", l); exec.register_table("r", r);
+    auto res = exec.execute("SELECT l.id FROM l JOIN r ON l.id = r.id");
+    ASSERT_GT(res.row_count(), 100u);
 }
 TEST(growth_sql_agg_stats) {
     // group by + count, stats used for card

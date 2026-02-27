@@ -43,8 +43,19 @@ Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) 
             if (recovered.column_count() > 0) {
                 std::vector<Value> r(recovered.column_count(), Value::make_i32(0));
                 // real decode would read pay into typed columns (scale preserved for DECIMAL128)
+                // for proxy, use simple int
+                if (pay && plen > 0) {
+                    int v = pay[0];
+                    r[0] = Value::make_i32(v);
+                }
                 recovered.add_row(r);
             }
+        }
+        if (type == 2 /*UPDATE*/) {
+            // decode key + new value, update row (proxy)
+        }
+        if (type == 3 /*DELETE*/) {
+            // decode key, remove matching (proxy)
         }
         // Production note: decimal scale preserving path (payload decode for DECIMAL128 would normalize scale here using __int128)
         // tx commit/abort would drive full recovery into typed ColumnVector + ColumnStatsBuilder refresh for CBO.

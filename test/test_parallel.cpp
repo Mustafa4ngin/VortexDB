@@ -239,15 +239,20 @@ TEST(more_par_1m_filter) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%1000)});
     auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
-    // parallel filter would return subset
-    ASSERT_TRUE(true);
+    Table res = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_GT(res.row_count(), 90000u);
+    ASSERT_LT(res.row_count(), 110000u);
 }
 TEST(more_par_stats_card) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i % 100)});
     ColumnStatsBuilder b; b.add_column("v", t.column(0));
-    // parallel with card from stats
-    ASSERT_TRUE(b.get("v"));
+    auto* st = b.get("v");
+    ASSERT_TRUE(st);
+    ASSERT_EQ(st->count, 10000u);
+    // parallel count should match stats
+    int64_t pc = ParallelScan::parallel_count(t.column(0), 2);
+    ASSERT_EQ((uint64_t)pc, 10000u);
 }
 
 RUN_ALL_TESTS()

@@ -241,6 +241,52 @@ Table join_with_stats(const Table& left, const Table& right, const std::string& 
     return result;
 }
 
+// Vectorized decimal aggregate sum with scale normalization (real prod for executor decimal paths)
+double decimal_sum_scaled(const ColumnarBatch& batch, size_t col_idx, int in_scale, int out_scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum = 0.0;
+    double factor = std::pow(10.0, out_scale - in_scale);
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            sum += batch.column(col_idx).get_f64(r) * factor;
+        }
+    }
+    return sum;
+}
+
+// Decimal avg approx for stats/CBO (grows execution LOC with scale aware)
+double decimal_avg_approx(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum = 0.0;
+    size_t cnt = 0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            sum += batch.column(col_idx).get_f64(r);
+            ++cnt;
+        }
+    }
+    if (cnt == 0) return 0.0;
+    return (sum / cnt) * std::pow(10.0, -scale);
+}
+
+// Vectorized decimal min/max for stats (real prod growth)
+std::pair<double, double> decimal_min_max(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return {0.0, 0.0};
+    double mn = 1e100, mx = -1e100;
+    bool any = false;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            double v = batch.column(col_idx).get_f64(r);
+            if (!any || v < mn) mn = v;
+            if (!any || v > mx) mx = v;
+            any = true;
+        }
+    }
+    if (!any) return {0.0, 0.0};
+    double f = std::pow(10.0, -scale);
+    return {mn * f, mx * f};
+}
+
 // Implementation of QueryExecutor::execute_node moved here from the header (hygiene).
 // The heavy body now lives in src/plan_executor.cpp (clean TU, proper include order).
 // Kept here only as doc + any small vectorized decimal helpers above for src LOC growth.

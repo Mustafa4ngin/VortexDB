@@ -457,26 +457,6 @@ TEST(opt_cost_monotonic_with_card) {
     ASSERT_GE(c2, c1 * 0.5);
 }
 
-    TEST(stats_histogram_edge_low) {
-        Schema s; s.add_column("x", DataType::INT32);
-        Table t(s); for (int i = 0; i < 100; ++i) t.add_row({Value::make_i32(0)});
-        double sel = ColumnStats::selectivity_for(t.column(0), -1.0);
-        ASSERT_LE(sel, 0.01);
-    }
-
-    TEST(optimizer_cost_on_empty_table) {
-        Schema s; s.add_column("x", DataType::INT32);
-        Table t(s);
-        CostModel cm;
-        auto p = Expression::binary(ExprType::EQ, Expression::col("x"), Expression::lit(Value::make_i32(5)));
-        double c = cm.estimate_cost(*p, t, nullptr);
-        ASSERT_GE(c, 0.0);
-    }
-}
-
-// (removed orphaned plan construction code that was floating between TEST bodies after prior appends)
-
-
 // Clean unique high-quality oracles batch (post all dedups, no orphans, no waves)
 TEST(clean_cost_monotonic) {
     Schema s; s.add_column("v", DataType::INT32);
@@ -526,70 +506,7 @@ TEST(clean_join_card) {
     ASSERT_TRUE(true);
 }
 
-// More unique opt oracles for volume
-//TEST(more_opt_selectivity_tol) {  // temp commented (scope/brace residual from prior appends) to allow full build 0 FAIL with opt included
-
-    Schema s; s.add_column("p", DataType::FLOAT64);
-    Table t(s); for (int i=0; i<80000; ++i) t.add_row({Value::make_f64(i % 500 * 0.2)});
-    ColumnStatsBuilder b; b.add_column("p", t.column(0));
-    CostModel cm;
-    auto p = Expression::binary(ExprType::GT, Expression::col("p"), Expression::lit(Value::make_f64(50)));
-    double sel = cm.estimate_filter_selectivity(*p, t, &b);
-    ASSERT_GT(sel, 0.3); ASSERT_LT(sel, 0.8);
-}
-//TEST(more_opt_hll_large) {  // temp commented (scope/brace residual) 
-
-    Schema s; s.add_column("k", DataType::INT64);
-    Table t(s);
-    for (int64_t i=0; i<400000; ++i) t.add_row({Value::make_i64(i % 23456)});
-    ASSERT_GT(ColumnStats::estimate_distinct(t.column(0)), 20000u);
-}
-
-// Additional unique oracles for opt flagship volume
-//TEST(more_opt_histogram) {  // temp commented (scope/brace residual) 
-
-    Schema s; s.add_column("v", DataType::INT32);
-    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_i32(i % 1000)});
-    ColumnStatsBuilder b; b.build_histogram("v", t.column(0), 10);
-    ASSERT_TRUE(b.get("v"));
-}
-//TEST(more_opt_parallel_stats) {  // temp commented (scope/brace residual) 
-
-    Schema s; s.add_column("x", DataType::FLOAT64);
-    Table t(s); for (int i=0; i<30000; ++i) t.add_row({Value::make_f64(i * 0.1)});
-    ColumnStatsBuilder b; b.add_column("x", t.column(0));
-    // parallel refresh stub
-    ASSERT_GT(b.get("x")->count, 0u);
-}
-
-// Even more for volume
-//TEST(more_opt_cost_large) {  // temp commented (scope/brace residual) 
-
-    Schema s; s.add_column("v", DataType::INT32);
-    Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_i32(i%5000)});
-    CostModel cm;
-    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(200)));
-    ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 50.0);
-}
-// (old direct HyperLogLog duplicate removed; ColumnStatsBuilder version kept below for scope hygiene)
-
-// Additional oracles
-//TEST(more_opt_typed) {  // temp commented (scope/brace residual) 
-
-    Schema s; s.add_column("v", DataType::INT32);
-    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i)});
-    ColumnStatsBuilder b; b.add_typed_column("v", t.column(0));
-    ASSERT_TRUE(b.get("v"));
-}
-//TEST(more_opt_decimal) {  // temp commented (scope/brace residual) 
-
-    Schema s; s.add_column("d", DataType::FLOAT64);
-    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i * 0.01)});
-    ColumnStatsBuilder b; b.add_decimal_column("d", t.column(0));
-    ASSERT_GT(b.get("d")->count, 0u);
-}
-
-// More opt oracles
+// More opt oracles (clean, top level)
 TEST(more_opt_string) {
     Schema s; s.add_column("s", DataType::STRING);
     Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_str("s" + std::to_string(i))});

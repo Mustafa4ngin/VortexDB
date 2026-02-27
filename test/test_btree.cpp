@@ -357,6 +357,26 @@ TEST(btree_min_max_after_ops) {
     ASSERT_EQ(t.max_key(), 198);
 }
 
+// 2 more btree for growth
+TEST(btree_lower_upper_after_remove) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<1000; ++i) t.insert(i, i);
+    for (int i=200; i<300; ++i) t.remove(i);
+    auto lo = t.lower_bound(150);
+    auto hi = t.upper_bound(350);
+    ASSERT_GE(lo.size(), 100u);
+    ASSERT_GE(hi.size(), 50u);
+}
+TEST(btree_copy_after_large_remove) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<5000; ++i) t.insert(i, i);
+    for (int i=1000; i<2000; ++i) t.remove(i);
+    BTree<int, int, 8> t2 = t;
+    ASSERT_EQ(t2.size(), 4000u);
+    auto lo = t2.lower_bound(500);
+    ASSERT_GE(lo.size(), 3000u);
+}
+
 TEST(btree_large_order_and_card) {
     BTree<int, int, 64> t;
     const int N = 25000;
