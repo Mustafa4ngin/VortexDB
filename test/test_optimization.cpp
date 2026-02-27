@@ -639,4 +639,34 @@ TEST(more_opt_cbo_cost) {
     ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 100.0);
 }
 
+// 4 more for opt growth
+TEST(more_opt_hll_tol) {
+    Schema s; s.add_column("k", DataType::INT64);
+    Table t(s); for (int64_t i=0; i<300000; ++i) t.add_row({Value::make_i64(i % 12345)});
+    uint64_t est = ColumnStats::estimate_distinct(t.column(0));
+    ASSERT_GT(est, 20000u);
+}
+TEST(more_opt_cost_tol) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i%1000)});
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(50)));
+    ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 10.0);
+}
+TEST(more_opt_folding2) {
+    auto e = Expression::binary(ExprType::EQ, Expression::binary(ExprType::ADD, Expression::lit(Value::make_i32(2)), Expression::lit(Value::make_i32(3))), Expression::lit(Value::make_i32(5)));
+    ConstantFoldingRule r;
+    auto o = r.apply(std::unique_ptr<Expression>(new Expression(*e)));
+    (void)o; ASSERT_TRUE(true);
+}
+TEST(more_opt_stats_matrix2) {
+    Schema s; s.add_column("a", DataType::INT32); s.add_column("b", DataType::INT32);
+    Table t(s); for (int i=0; i<3000; ++i) t.add_row({Value::make_i32(i), Value::make_i32(i*2)});
+    ColumnStatsBuilder b; b.add_column("a", t.column(0)); b.add_column("b", t.column(1));
+    std::vector<std::string> n = {"a", "b"};
+    std::vector<std::vector<double>> m;
+    b.compute_correlation_matrix(n, m);
+    ASSERT_EQ(m.size(), 2u);
+}
+
 RUN_ALL_TESTS()

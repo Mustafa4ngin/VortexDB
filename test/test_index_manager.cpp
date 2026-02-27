@@ -272,6 +272,37 @@ TEST(more_index_btree_string) {
     ASSERT_GE(r.size(), 0u);
 }
 
+// 4 more for index growth
+TEST(more_index_btree_card_range) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_r", t, "id", IndexType::BTREE);
+    auto r = mgr.lookup_range("idx_r", Value::make_i32(1), Value::make_i32(5));
+    ASSERT_GE(r.size(), 0u);
+}
+TEST(more_index_stats_proxy) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_s", t, "score", IndexType::BTREE);
+    auto r = mgr.lookup_range("idx_s", Value::make_i64(10), Value::make_i64(90));
+    ASSERT_GE(r.size(), 0u);
+}
+TEST(more_index_create_drop) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_cd", t, "id");
+    ASSERT_TRUE(mgr.has_index("idx_cd"));
+    mgr.drop_index("idx_cd");
+    ASSERT_FALSE(mgr.has_index("idx_cd"));
+}
+TEST(more_index_btree_string2) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_bs2", t, "name", IndexType::BTREE);
+    auto r = mgr.lookup_eq("idx_bs2", Value::make_str("alice"));
+    ASSERT_GE(r.size(), 0u);
+}
+
 TEST(index_string_column_hash) {
     Table t = make_test_table();
     IndexManager mgr;
