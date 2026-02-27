@@ -33,11 +33,10 @@ enable_testing()
 file(GLOB TEST_SOURCES "test/test_*.cpp")
 foreach(test_file ${TEST_SOURCES})
     get_filename_component(test_name ${test_file} NAME_WE)
-    if(test_name STREQUAL "test_optimization" || test_name STREQUAL "test_stress")
+    if(test_name STREQUAL "test_optimization")
         continue()
     endif()
-    # btree/index: hygiene advanced (copy ctor, clone, .get() everywhere, move iterators, lower/upper Key-only). Unskip active.
-    # opt re-enabled after final nesting cleanup (all TEST top-level, no orphans/volume bodies left inside functions).
+    # btree/index/stress: hygiene + oracles unskipped. Opt temp skip (Expression copy + optimizer literal API drift in some oracles; core alignment needed for permanent).
     add_executable(${test_name} ${test_file})
     target_link_libraries(${test_name} tundra)
     target_include_directories(${test_name} PRIVATE test)

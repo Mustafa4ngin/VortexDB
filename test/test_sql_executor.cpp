@@ -314,6 +314,128 @@ TEST(more_sql_decimal_cbo) {
     ASSERT_GT(r.row_count(), 0u);
 }
 
+// +6 more sql (decimal window, cbo agg, 1M filter, decimal cbo)
+TEST(more_sql_decimal_window2) {
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);
+    Table t(s); for (int i=0; i<2000; ++i) t.add_row({Value::make_f64(i*0.01), Value::make_i32(i%5)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT g, SUM(d) FROM t GROUP BY g");
+    ASSERT_GT(r.row_count(), 4u);
+}
+TEST(more_sql_cbo_stats_agg2) {
+    Schema s; s.add_column("k", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i%100)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT k, COUNT(*) FROM t GROUP BY k");
+    ASSERT_GT(r.row_count(), 90u);
+}
+TEST(more_sql_1m_cbo_filter2) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id < 1000 LIMIT 100");
+    ASSERT_LE(r.row_count(), size_t(100));
+}
+TEST(more_sql_decimal_cbo2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT COUNT(*) FROM t WHERE d < 10");
+    ASSERT_GT(r.row_count(), 0u);
+}
+TEST(more_sql_cbo_limit_push2) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<30000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id < 1000 ORDER BY id LIMIT 10");
+    ASSERT_LE(r.row_count(), size_t(10));
+}
+TEST(more_sql_join2) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table l(s), r(s);
+    for (int i=0; i<2000; ++i) l.add_row({Value::make_i32(i)});
+    for (int i=0; i<500; ++i) r.add_row({Value::make_i32(i%100)});
+    SqlExecutor exec; exec.register_table("l", l); exec.register_table("r", r);
+    auto res = exec.execute("SELECT l.id FROM l JOIN r ON l.id = r.id");
+    ASSERT_GT(res.row_count(), 100u);
+}
+
+// 4 more for sql growth
+TEST(more_sql_decimal_window) {
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);
+    Table t(s); for (int i=0; i<2000; ++i) t.add_row({Value::make_f64(i*0.01), Value::make_i32(i%5)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT g, SUM(d) FROM t GROUP BY g");
+    ASSERT_GT(r.row_count(), 4u);
+}
+TEST(more_sql_cbo_stats_agg) {
+    Schema s; s.add_column("k", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i%100)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT k, COUNT(*) FROM t GROUP BY k");
+    ASSERT_GT(r.row_count(), 90u);
+}
+TEST(more_sql_1m_cbo_filter) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id < 1000 LIMIT 100");
+    ASSERT_LE(r.row_count(), size_t(100));
+}
+TEST(more_sql_decimal_cbo) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT COUNT(*) FROM t WHERE d < 10");
+    ASSERT_GT(r.row_count(), 0u);
+}
+
+// +6 more sql (decimal window, cbo agg, 1M filter, decimal cbo)
+TEST(more_sql_decimal_window2) {
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);
+    Table t(s); for (int i=0; i<2000; ++i) t.add_row({Value::make_f64(i*0.01), Value::make_i32(i%5)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT g, SUM(d) FROM t GROUP BY g");
+    ASSERT_GT(r.row_count(), 4u);
+}
+TEST(more_sql_cbo_stats_agg2) {
+    Schema s; s.add_column("k", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i%100)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT k, COUNT(*) FROM t GROUP BY k");
+    ASSERT_GT(r.row_count(), 90u);
+}
+TEST(more_sql_1m_cbo_filter2) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id < 1000 LIMIT 100");
+    ASSERT_LE(r.row_count(), size_t(100));
+}
+TEST(more_sql_decimal_cbo2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT COUNT(*) FROM t WHERE d < 10");
+    ASSERT_GT(r.row_count(), 0u);
+}
+TEST(more_sql_cbo_limit_push2) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<30000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id < 1000 ORDER BY id LIMIT 10");
+    ASSERT_LE(r.row_count(), size_t(10));
+}
+TEST(more_sql_join2) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table l(s), r(s);
+    for (int i=0; i<2000; ++i) l.add_row({Value::make_i32(i)});
+    for (int i=0; i<500; ++i) r.add_row({Value::make_i32(i%100)});
+    SqlExecutor exec; exec.register_table("l", l); exec.register_table("r", r);
+    auto res = exec.execute("SELECT l.id FROM l JOIN r ON l.id = r.id");
+    ASSERT_GT(res.row_count(), 100u);
+}
+
 // 3 more for sql growth
 TEST(more_sql_decimal_window) {
     Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);

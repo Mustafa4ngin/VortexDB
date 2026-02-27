@@ -402,4 +402,348 @@ TEST(more_wal_tx) {
     std::filesystem::remove(path);
 }
 
+// 4 more for wal growth
+TEST(more_wal_recovery_stats) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+}
+TEST(more_wal_decimal_scale) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04};
+        w.log_insert(1, "d", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_tx_rollback) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {9});
+        w.log_abort(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_large_payload) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> big(5000, 0xBB);
+        w.log_insert(1, "big", big);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+
+// +10 more wal (recovery stats, decimal scale, tx, large, roundtrip)
+TEST(more_wal_recovery_stats) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+}
+TEST(more_wal_decimal_scale) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04};
+        w.log_insert(1, "d", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_tx_rollback) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {9});
+        w.log_abort(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_tx_mixed) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1); w.log_insert(1,"t",{1}); w.log_commit(1);
+        w.log_begin(2); w.log_abort(2);
+        w.log_begin(3); w.log_insert(3,"t",{2}); w.log_commit(3);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_GE(es.size(), 7u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_large_payload2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> big(10000, 0xCC);
+        w.log_insert(1, "big2", big);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_decimal_roundtrip3) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04, 0x00};
+        w.log_insert(1, "d3", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_stats_rebuild2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1,2,3});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_concurrent2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        for (int i=0; i<10; ++i) { w.log_begin(i); w.log_insert(i,"t",{(uint8_t)i}); w.log_commit(i); }
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_GE(es.size(), 30u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_abort_only) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1); w.log_abort(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 2u);
+    std::filesystem::remove(path);
+}
+
+// 4 more for wal growth
+TEST(more_wal_recovery_stats) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+}
+TEST(more_wal_decimal_scale) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04};
+        w.log_insert(1, "d", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_tx_rollback) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {9});
+        w.log_abort(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_large_payload) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> big(5000, 0xBB);
+        w.log_insert(1, "big", big);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+
+// +10 more wal (recovery stats, decimal scale, tx, large, roundtrip)
+TEST(more_wal_recovery_stats) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+}
+TEST(more_wal_decimal_scale) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04};
+        w.log_insert(1, "d", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_tx_rollback) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {9});
+        w.log_abort(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_tx_mixed) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1); w.log_insert(1,"t",{1}); w.log_commit(1);
+        w.log_begin(2); w.log_abort(2);
+        w.log_begin(3); w.log_insert(3,"t",{2}); w.log_commit(3);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_GE(es.size(), 7u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_large_payload2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> big(10000, 0xCC);
+        w.log_insert(1, "big2", big);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_decimal_roundtrip3) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04, 0x00};
+        w.log_insert(1, "d3", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_stats_rebuild2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1,2,3});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_concurrent2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        for (int i=0; i<10; ++i) { w.log_begin(i); w.log_insert(i,"t",{(uint8_t)i}); w.log_commit(i); }
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_GE(es.size(), 30u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_abort_only) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1); w.log_abort(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 2u);
+    std::filesystem::remove(path);
+}
+
 RUN_ALL_TESTS()

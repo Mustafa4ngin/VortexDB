@@ -376,6 +376,89 @@ TEST(stress_btree_1m_remove_card) {
     for (int i=0; i<100000; ++i) bt.remove(i*10);
     ASSERT_EQ(bt.size(), 900000u);
 }
+
+// +12 more stress oracles (1M, tol, lower/upper, parallel, wal recovery, stats decimal)
+TEST(stress_1m_btree_lower_upper_tol) {
+    BTree<int64_t, int64_t, 64> bt;
+    for (int64_t i=0; i<1000000; ++i) bt.insert(i, i*2);
+    auto lo = bt.lower_bound(400000);
+    auto hi = bt.upper_bound(600000);
+    ASSERT_GE(lo.size(), 199000u);
+    ASSERT_GE(hi.size(), 199000u);
+}
+TEST(stress_parallel_1m_filter_card_tol) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    size_t c = f.row_count();
+    ASSERT_GT(c, 90000u); ASSERT_LT(c, 110000u);
+}
+TEST(stress_wal_tx_1m_btree) {
+    BTree<int, int, 4> bt;
+    for (int i=0; i<100000; ++i) bt.insert(i, i);
+    bt.remove(42);
+    ASSERT_EQ(bt.size(), 99999u);
+}
+TEST(stress_stats_1m_decimal_tol) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    auto* st = b.get("d");
+    ASSERT_TRUE(st);
+    ASSERT_GT(st->count, 900000u);
+}
+TEST(stress_parallel_snapshot_1m) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%1000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_GT(f.row_count(), 90000u);
+}
+TEST(stress_btree_1m_remove_card2) {
+    BTree<int, int, 64> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    for (int i=0; i<100000; ++i) bt.remove(i*10);
+    ASSERT_EQ(bt.size(), 900000u);
+}
+TEST(stress_1m_par_sum_exact) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%777)});
+    int64_t s1 = ParallelScan::parallel_sum(t.column(0), 4)[0];
+    int64_t s2 = 0; for (int i=0; i<1000000; ++i) s2 += (i%777);
+    ASSERT_EQ(s1, s2);
+}
+TEST(stress_btree_range_card_1m) {
+    BTree<int, int, 32> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    auto r = bt.range_scan(100000, 200000);
+    ASSERT_GE(r.size(), 100000u);
+}
+TEST(stress_wal_recovery_stats_proxy) {
+    BTree<int, int, 8> bt;
+    for (int i=0; i<100000; ++i) bt.insert(i, i);
+    ASSERT_GE(bt.size(), 100000u);
+}
+TEST(stress_par_filter_1m_decimal) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.00001)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(5.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_GT(f.row_count(), 400000u);
+}
+TEST(stress_index_card_1m_proxy) {
+    // proxy via btree large card
+    BTree<int, int, 64> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(500000);
+    ASSERT_GE(lo.size(), 500000u);
+}
+TEST(stress_stats_hll_1m) {
+    Schema s; s.add_column("k", DataType::INT64);
+    Table t(s); for (int64_t i=0; i<1000000; ++i) t.add_row({Value::make_i64(i % 123456)});
+    uint64_t e = ColumnStats::estimate_distinct(t.column(0));
+    ASSERT_GT(e, 100000u);
+}
 TEST(stress_parallel_1m_filter_tol) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i % 5000)});

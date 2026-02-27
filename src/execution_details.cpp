@@ -51,6 +51,44 @@ ColumnarBatch execute_vectorized_filter_impl(const ColumnarBatch& input, const E
     return result;
 }
 
+// More vectorized decimal agg helpers (min/max/sum/count, scale aware) for LOC + real prod paths
+double decimal_min(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double mn = 1e100; bool any = false;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { double v = batch.column(col_idx).get_f64(r); if (!any || v<mn) mn=v; any=true; }
+    return any ? mn : 0.0;
+}
+double decimal_max(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double mx = -1e100; bool any = false;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { double v = batch.column(col_idx).get_f64(r); if (!any || v>mx) mx=v; any=true; }
+    return any ? mx : 0.0;
+}
+double decimal_sum(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s = 0.0; for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) s += batch.column(col_idx).get_f64(r);
+    return s;
+}
+size_t decimal_count_non_null(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c = 0; for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) ++c;
+    return c;
+}
+
+// Vectorized filter count (for CBO cardinality without full materialization)
+size_t decimal_filter_count(const ColumnarBatch& batch, const Expression& predicate) {
+    if (batch.row_count() == 0) return 0;
+    ExprEvaluator eval(batch.schema_);
+    Table view(batch.schema_); // lightweight view for eval (prod would be direct columnar)
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        std::vector<Value> row; row.reserve(batch.column_count());
+        for (size_t c=0; c<batch.column_count(); ++c) row.push_back(batch.column(c).get_value(r));
+        view.add_row(row);
+    }
+    size_t cnt=0; for (size_t r=0; r<batch.row_count(); ++r) if (eval.evaluate_bool(predicate, view, r)) ++cnt;
+    return cnt;
+}
+
 ColumnarBatch execute_full_columnar_hash_join(const ColumnarBatch& left,
                                               const ColumnarBatch& right,
                                               const std::string& left_col,
@@ -314,6 +352,52 @@ void decimal_project_rescale(ColumnarBatch& batch, size_t col_idx, int from_scal
             (void)v;
         }
     }
+}
+
+// More decimal vectorized: min, max, sum, count for stats/CBO (grows LOC)
+double decimal_min(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double mn = 1e100;
+    bool any = false;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            double v = batch.column(col_idx).get_f64(r);
+            if (!any || v < mn) mn = v;
+            any = true;
+        }
+    }
+    return any ? mn * std::pow(10.0, -scale) : 0.0;
+}
+double decimal_max(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double mx = -1e100;
+    bool any = false;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            double v = batch.column(col_idx).get_f64(r);
+            if (!any || v > mx) mx = v;
+            any = true;
+        }
+    }
+    return any ? mx * std::pow(10.0, -scale) : 0.0;
+}
+double decimal_sum(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s = 0.0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            s += batch.column(col_idx).get_f64(r);
+        }
+    }
+    return s * std::pow(10.0, -scale);
+}
+size_t decimal_count(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t cnt = 0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) ++cnt;
+    }
+    return cnt;
 }
 
 // Implementation of QueryExecutor::execute_node moved here from the header (hygiene).

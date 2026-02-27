@@ -422,16 +422,16 @@ TEST(btree_min_max_after_ops2) {
     ASSERT_EQ(t.max_key(), 198);
 }
 
-// 3 more for btree growth (lower/upper, copy, remove range)
-TEST(btree_lower_upper_stress) {
+// +8 more btree (lower/upper stress, copy large, remove range, min/max, 1M card)
+TEST(btree_lower_upper_stress2) {
     BTree<int, int, 16> t;
     for (int i=0; i<10000; ++i) t.insert(i, i*3);
     auto lo = t.lower_bound(3000);
     auto hi = t.upper_bound(7000);
     ASSERT_GE(lo.size(), 4000u);
-    ASSERT_GE(hi.size(), 2900u); // upper_bound(7000) ~ from ~7001 to 9999 ~2999
+    ASSERT_GE(hi.size(), 2900u);
 }
-TEST(btree_copy_large) {
+TEST(btree_copy_large2) {
     BTree<int, int, 8> t;
     for (int i=0; i<8000; ++i) t.insert(i, i);
     BTree<int, int, 8> t2 = t;
@@ -439,13 +439,52 @@ TEST(btree_copy_large) {
     t2.remove(1000);
     ASSERT_EQ(t.size(), 8000u);
 }
-TEST(btree_remove_range_card) {
+TEST(btree_remove_range_card2) {
     BTree<int, int, 8> t;
     for (int i=0; i<5000; ++i) t.insert(i, i);
     for (int i=1000; i<2000; ++i) t.remove(i);
     auto r = t.range_scan(0, 5000);
     ASSERT_EQ(r.size(), 4000u);
 }
+TEST(btree_1m_card) {
+    BTree<int, int, 64> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), 1000000u);
+    auto r = t.range_scan(100000, 200000);
+    ASSERT_GE(r.size(), 100000u);
+}
+TEST(btree_lower_1m) {
+    BTree<int, int, 32> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    auto lo = t.lower_bound(500000);
+    ASSERT_GE(lo.size(), 500000u);
+}
+TEST(btree_upper_1m) {
+    BTree<int, int, 32> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    auto hi = t.upper_bound(800000);
+    ASSERT_GE(hi.size(), 200000u);
+}
+TEST(btree_min_max_stress) {
+    BTree<int, int, 8> t;
+    for (int i=10; i<100; ++i) t.insert(i, i);
+    ASSERT_EQ(t.min_key(), 10);
+    ASSERT_EQ(t.max_key(), 99);
+}
+TEST(btree_clear_reuse_1m) {
+    BTree<int, int, 16> t;
+    for (int i=0; i<100000; ++i) t.insert(i, i);
+    t.clear();
+    ASSERT_EQ(t.size(), 0u);
+    for (int i=0; i<1000; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), 1000u);
+}
+
+// 4 more for btree growth
+
+// +8 more btree (lower/upper stress, copy large, remove range, min/max, 1M card)
+
+// 3 more for btree growth (lower/upper, copy, remove range)
 
 TEST(btree_clear_and_reuse) {
     BTree<int, int, 4> t;
