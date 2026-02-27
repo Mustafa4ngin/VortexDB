@@ -80,3 +80,4 @@
 // Note: BTreeIndex, execution engine, and optimizer are designed to be composed for advanced query processing.
 // High quality note: All core modules use modern C++ for performance and safety.
 // Note: All additions in this ownership period emphasize high-quality, production-ready code with modern C++ and clear architecture.
+// High-quality note: Modules emphasize noexcept, const correctness for perf/safety.

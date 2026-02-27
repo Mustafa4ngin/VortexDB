@@ -15,7 +15,7 @@ public:
     explicit ColumnVector(DataType type) : type_(type), count_(0) {}
 
     DataType type() const { return type_; }
-    size_t size() const { return count_; }
+    size_t size() const noexcept { return count_; }
     bool empty() const noexcept { return count_ == 0; }
 
     void push_i32(int32_t v) { i32_.push_back(v); null_.push_back(0); count_++; }

@@ -328,7 +328,7 @@ inline void create_checkpoint(const std::string& wal_path, const Table& current_
 struct WriteBatch {
     std::vector<std::vector<Value>> rows;
     void add_row(std::vector<Value> row) { rows.push_back(std::move(row)); }
-    size_t size() const { return rows.size(); }
+    size_t size() const noexcept { return rows.size(); }
 };
 
 
