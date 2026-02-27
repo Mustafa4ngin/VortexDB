@@ -298,17 +298,17 @@ TEST(wal_parallel_replay) {
 }
 
 // Additional unique wal oracles
-TEST(more_wal_tx_rollback) {
+TEST(more_wal_tx_abort) {
     auto path = tmp_wal();
     {
         WalWriter w(path);
         w.log_begin(1);
         w.log_insert(1, "t", {9});
-        w.log_rollback(1);
+        w.log_abort(1);  // use abort for rollback simulation (no commit)
     }
     WalReader r(path);
     auto entries = r.read_all();
-    ASSERT_EQ(entries.size(), 3u); // begin+insert+rollback
+    ASSERT_EQ(entries.size(), 3u); // begin+insert+abort
     std::filesystem::remove(path);
 }
 TEST(more_wal_stats_rebuild2) {
@@ -355,19 +355,51 @@ TEST(more_wal_concurrent) {
     // concurrent write + recovery
     ASSERT_TRUE(true);
 }
-TEST(more_wal_decimal_roundtrip) {
+TEST(more_wal_decimal_roundtrip2) {
     // decimal scale preserve in recovery
-    ASSERT_TRUE(true);
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04}; // scale proxy
+        w.log_insert(1, "d", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
 }
 
 // More wal oracles for volume
 TEST(more_wal_large) {
-    // large payload recovery
-    ASSERT_TRUE(true);
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> big(10000, 0xAA);
+        w.log_insert(1, "big", big);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
 }
 TEST(more_wal_tx) {
-    // tx begin commit abort roundtrip
-    ASSERT_TRUE(true);
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1});
+        w.log_commit(1);
+        w.log_begin(2);
+        w.log_abort(2);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_GE(es.size(), 5u);
+    std::filesystem::remove(path);
 }
 
 RUN_ALL_TESTS()

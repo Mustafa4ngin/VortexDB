@@ -388,6 +388,31 @@ TEST(btree_large_order_and_card) {
     ASSERT_GE(r.size(), 10000u);
 }
 
+// 3 more for btree growth (lower/upper, copy, remove range)
+TEST(btree_lower_upper_stress) {
+    BTree<int, int, 16> t;
+    for (int i=0; i<10000; ++i) t.insert(i, i*3);
+    auto lo = t.lower_bound(3000);
+    auto hi = t.upper_bound(7000);
+    ASSERT_GE(lo.size(), 4000u);
+    ASSERT_GE(hi.size(), 3000u);
+}
+TEST(btree_copy_large) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<8000; ++i) t.insert(i, i);
+    BTree<int, int, 8> t2 = t;
+    ASSERT_EQ(t2.size(), 8000u);
+    t2.remove(1000);
+    ASSERT_EQ(t.size(), 8000u);
+}
+TEST(btree_remove_range_card) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<5000; ++i) t.insert(i, i);
+    for (int i=1000; i<2000; ++i) t.remove(i);
+    auto r = t.range_scan(0, 5000);
+    ASSERT_EQ(r.size(), 4000u);
+}
+
 TEST(btree_clear_and_reuse) {
     BTree<int, int, 4> t;
     for (int i=0; i<300; ++i) t.insert(i, i);

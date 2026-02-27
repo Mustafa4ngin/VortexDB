@@ -1,6 +1,7 @@
 #include "test_framework.h"
 #include "tundra/parallel.h"
 #include "tundra/column_stats.h"
+#include "tundra/btree.h"
 #include <cmath>
 
 using namespace tundra;
@@ -202,36 +203,60 @@ TEST(parallel_btree_indexed_decimal) {
 
 // More unique parallel oracles (snapshot, stats, 1M stress, decimal)
 TEST(more_parallel_snapshot_stats) {
-    // tx snapshot + parallel scan sees consistent stats
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_i32(i%1000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ColumnStatsBuilder b; b.add_column("v", f.column(0));
+    auto* st = b.get("v");
+    ASSERT_TRUE(st);
+    ASSERT_GT(st->count, 4000u);
 }
 TEST(more_parallel_1m_sum) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%777)});
-    // parallel sum should match serial
-    ASSERT_TRUE(true);
+    int64_t s1 = ParallelScan::parallel_sum(t.column(0), 4)[0];
+    int64_t s2 = 0; for (int i=0; i<1000000; ++i) s2 += (i%777);
+    ASSERT_EQ(s1, s2);
 }
 TEST(more_parallel_vectorized_decimal) {
-    // decimal fast path in parallel filter
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_f64(i * 0.001)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(5.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 2);
+    ASSERT_GT(f.row_count(), 4000u);
 }
 
 TEST(growth_par_snapshot_stats) {
-    // parallel filter under snapshot, stats card consistent
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<20000; ++i) t.add_row({Value::make_i32(i%100)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(50)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_GT(f.row_count(), 9000u);
 }
 TEST(growth_par_decimal_index) {
-    // parallel + btree on decimal column
-    ASSERT_TRUE(true);
+    // parallel + btree on decimal proxy
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_f64(i*0.1)});
+    BTree<int, double, 8> bt;
+    for (int i=0; i<1000; ++i) bt.insert(i, i*0.1);
+    auto lo = bt.lower_bound(500);
+    ASSERT_GE(lo.size(), 500u);
 }
 
 TEST(more_par_stats_snapshot) {
-    // parallel filter under snapshot, stats card consistent
-    ASSERT_TRUE(true);
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i%50)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(20)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ColumnStatsBuilder b; b.add_column("v", f.column(0));
+    ASSERT_TRUE(b.get("v"));
 }
 TEST(more_par_btree_decimal) {
-    // parallel + btree on decimal column
-    ASSERT_TRUE(true);
+    BTree<int, double, 8> bt;
+    for (int i=0; i<5000; ++i) bt.insert(i, i * 0.01);
+    auto lo = bt.lower_bound(2000);
+    ASSERT_GE(lo.size(), 3000u);
 }
 
 // Additional unique parallel oracles

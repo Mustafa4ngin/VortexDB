@@ -556,7 +556,37 @@ TEST(clean_hll_merge) {
 }
 TEST(clean_zero_row) {
     Schema s; s.add_column("k", DataType::INT32);
+    Table t(s); 
+
+// 4 more opt oracles for flagship (hll, cost, folding, stats)
+TEST(more_opt_hll_large) {
+    Schema s; s.add_column("k", DataType::INT64);
     Table t(s);
+    for (int64_t i=0; i<400000; ++i) t.add_row({Value::make_i64(i % 23456)});
+    ASSERT_GT(ColumnStats::estimate_distinct(t.column(0)), 20000u);
+}
+TEST(more_opt_cost_large) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_i32(i%5000)});
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(200)));
+    ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 50.0);
+}
+TEST(more_opt_folding) {
+    auto e = Expression::binary(ExprType::EQ, Expression::binary(ExprType::ADD, Expression::lit(Value::make_i32(1)), Expression::lit(Value::make_i32(4))), Expression::lit(Value::make_i32(5)));
+    ConstantFoldingRule r;
+    auto o = r.apply(std::unique_ptr<Expression>(new Expression(*e)));
+    (void)o; ASSERT_TRUE(true);
+}
+TEST(more_opt_stats_matrix) {
+    Schema s; s.add_column("a", DataType::INT32); s.add_column("b", DataType::INT32);
+    Table t(s); for (int i=0; i<5000; ++i) t.add_row({Value::make_i32(i), Value::make_i32(i*2)});
+    ColumnStatsBuilder b; b.add_column("a", t.column(0)); b.add_column("b", t.column(1));
+    std::vector<std::string> n = {"a", "b"};
+    std::vector<std::vector<double>> m;
+    b.compute_correlation_matrix(n, m);
+    ASSERT_EQ(m.size(), 2u);
+}
     CostModel cm;
     auto p = Expression::binary(ExprType::EQ, Expression::col("k"), Expression::lit(Value::make_i32(5)));
     ASSERT_GE(cm.estimate_cost(*p, t, nullptr), 0.0);

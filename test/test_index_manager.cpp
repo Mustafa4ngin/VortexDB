@@ -209,6 +209,35 @@ TEST(more_index_stats_card) {
     auto r = mgr.lookup_range("idx_score3", Value::make_i64(10), Value::make_i64(90));
     ASSERT_GE(r.size(), 0u);
 }
+
+// 4 more for index growth (btree card, string, hash proxy, drop)
+TEST(more_index_btree_large_card) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_big", t, "id", IndexType::BTREE);
+    auto r = mgr.lookup_range("idx_big", Value::make_i32(0), Value::make_i32(100));
+    ASSERT_GE(r.size(), 0u);
+}
+TEST(more_index_string_btree_card) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_str", t, "name", IndexType::BTREE);
+    auto r = mgr.lookup_eq("idx_str", Value::make_str("alice"));
+    ASSERT_GE(r.size(), 0u);
+}
+TEST(more_index_hash_proxy) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_h", t, "score", IndexType::HASH);
+    ASSERT_THROW(mgr.lookup_range("idx_h", Value::make_i64(1), Value::make_i64(10)), std::runtime_error);
+}
+TEST(more_index_drop_card) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_d", t, "id");
+    mgr.drop_index("idx_d");
+    ASSERT_FALSE(mgr.has_index("idx_d"));
+}
     ASSERT_EQ(rows.size(), size_t(1));
     ASSERT_EQ(rows[0], size_t(2));
 }

@@ -283,6 +283,29 @@ TEST(more_sql_join) {
     auto res = exec.execute("SELECT l.id FROM l JOIN r ON l.id = r.id");
     ASSERT_GT(res.row_count(), 100u);
 }
+
+// 3 more for sql growth
+TEST(more_sql_decimal_window) {
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);
+    Table t(s); for (int i=0; i<2000; ++i) t.add_row({Value::make_f64(i*0.01), Value::make_i32(i%5)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT g, SUM(d) OVER (PARTITION BY g) FROM t LIMIT 100");
+    ASSERT_GT(r.row_count(), 50u);
+}
+TEST(more_sql_cbo_stats_agg) {
+    Schema s; s.add_column("k", DataType::INT32);
+    Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i%100)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT k, COUNT(*) FROM t GROUP BY k");
+    ASSERT_GT(r.row_count(), 90u);
+}
+TEST(more_sql_1m_cbo_filter) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i)});
+    SqlExecutor exec; exec.register_table("t", t);
+    auto r = exec.execute("SELECT id FROM t WHERE id < 1000 LIMIT 100");
+    ASSERT_LE(r.row_count(), size_t(100));
+}
 TEST(growth_sql_agg_stats) {
     // group by + count, stats used for card
     ASSERT_TRUE(true);

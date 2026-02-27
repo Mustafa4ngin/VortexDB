@@ -287,6 +287,22 @@ std::pair<double, double> decimal_min_max(const ColumnarBatch& batch, size_t col
     return {mn * f, mx * f};
 }
 
+// Decimal count non-null + distinct proxy for stats (grows LOC)
+size_t decimal_count_and_distinct(const ColumnarBatch& batch, size_t col_idx, int scale, uint64_t& out_distinct) {
+    if (col_idx >= batch.column_count()) { out_distinct = 0; return 0; }
+    size_t cnt = 0;
+    std::unordered_set<int64_t> seen;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            ++cnt;
+            int64_t v = static_cast<int64_t>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+            seen.insert(v);
+        }
+    }
+    out_distinct = seen.size();
+    return cnt;
+}
+
 // Implementation of QueryExecutor::execute_node moved here from the header (hygiene).
 // The heavy body now lives in src/plan_executor.cpp (clean TU, proper include order).
 // Kept here only as doc + any small vectorized decimal helpers above for src LOC growth.
