@@ -395,7 +395,7 @@ TEST(btree_lower_upper_stress) {
     auto lo = t.lower_bound(3000);
     auto hi = t.upper_bound(7000);
     ASSERT_GE(lo.size(), 4000u);
-    ASSERT_GE(hi.size(), 3000u);
+    ASSERT_GE(hi.size(), 2900u); // upper_bound(7000) ~ from ~7001 to 9999 ~2999
 }
 TEST(btree_copy_large) {
     BTree<int, int, 8> t;

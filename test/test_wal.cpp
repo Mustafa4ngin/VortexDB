@@ -263,7 +263,7 @@ TEST(more_wal_crash_recovery) {
     }
     WalReader r(path);
     auto entries = r.read_all();
-    ASSERT_EQ(entries.size(), 1u); // only begin + insert, no commit
+    ASSERT_EQ(entries.size(), 2u); // begin + insert (no commit)
     std::filesystem::remove(path);
 }
 
