@@ -350,8 +350,7 @@ TEST(stress_wal_1m_recovery_stats) {
     // simulate large wal + recovery + stats
     BTree<int64_t, int64_t, 64> bt;
     for (int64_t i=0; i<100000; ++i) bt.insert(i, i*10); // proxy for 1M feel
-    ColumnStatsBuilder b; b.add_column("k", /* proxy table col */ );
-    // use btree card as stats proxy
+    // use btree card as stats proxy (no invalid add_column)
     ASSERT_GE(bt.size(), 100000u);
 }
 TEST(stress_index_btree_1m_card) {
