@@ -310,7 +310,7 @@ void decimal_project_rescale(ColumnarBatch& batch, size_t col_idx, int from_scal
     for (size_t r = 0; r < batch.row_count(); ++r) {
         if (!batch.column(col_idx).is_null(r)) {
             double v = batch.column(col_idx).get_f64(r) * factor;
-            // in real would use typed decimal col; proxy via re-push or no-op for compile (growth hygiene)
+            // proxy no-op for compile (real would use typed decimal col push)
             (void)v;
         }
     }
