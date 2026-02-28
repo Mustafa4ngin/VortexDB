@@ -142,15 +142,15 @@ inline std::unique_ptr<Expression> PredicateSimplificationRule::apply(std::uniqu
 
     // AND false -> false, OR true -> true, NOT NOT x -> x, etc.
     if (expr->type == ExprType::AND) {
-        if (expr->left && expr->left->type == ExprType::LITERAL && !expr->left->literal.to_bool())
+        if (expr->left && expr->left->type == ExprType::LITERAL && !expr->left->literal.b)
             return Expression::lit(Value::make_bool(false));
-        if (expr->right && expr->right->type == ExprType::LITERAL && !expr->right->literal.to_bool())
+        if (expr->right && expr->right->type == ExprType::LITERAL && !expr->right->literal.b)
             return Expression::lit(Value::make_bool(false));
     }
     if (expr->type == ExprType::OR) {
-        if (expr->left && expr->left->type == ExprType::LITERAL && expr->left->literal.to_bool())
+        if (expr->left && expr->left->type == ExprType::LITERAL && expr->left->literal.b)
             return Expression::lit(Value::make_bool(true));
-        if (expr->right && expr->right->type == ExprType::LITERAL && expr->right->literal.to_bool())
+        if (expr->right && expr->right->type == ExprType::LITERAL && expr->right->literal.b)
             return Expression::lit(Value::make_bool(true));
     }
     if (expr->type == ExprType::NOT && expr->left && expr->left->type == ExprType::NOT && expr->left->left)
