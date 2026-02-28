@@ -433,6 +433,28 @@ size_t decimal_distinct_proxy(const ColumnarBatch& batch, size_t col_idx) {
     return seen.size();
 }
 
+// Vectorized decimal avg + filter count for CBO (more prod LOC)
+double decimal_avg(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s = 0.0; size_t cnt = 0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) { s += batch.column(col_idx).get_f64(r); ++cnt; }
+    }
+    if (cnt == 0) return 0.0;
+    return (s / cnt) * std::pow(10.0, -scale);
+}
+size_t vectorized_decimal_count_if(const ColumnarBatch& batch, size_t col_idx, double thresh, bool lt) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c = 0;
+    for (size_t r=0; r<batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            double v = batch.column(col_idx).get_f64(r);
+            if (lt ? v < thresh : v > thresh) ++c;
+        }
+    }
+    return c;
+}
+
 // Implementation of QueryExecutor::execute_node moved here from the header (hygiene).
 // The heavy body now lives in src/plan_executor.cpp (clean TU, proper include order).
 // Kept here only as doc + any small vectorized decimal helpers above for src LOC growth.

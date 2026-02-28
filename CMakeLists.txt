@@ -33,10 +33,7 @@ enable_testing()
 file(GLOB TEST_SOURCES "test/test_*.cpp")
 foreach(test_file ${TEST_SOURCES})
     get_filename_component(test_name ${test_file} NAME_WE)
-    if(test_name STREQUAL "test_stress")
-        continue()
-    endif()
-    # btree/index/opt: hygiene + oracles unskipped (opt now active after .b core patch + safe oracles). Stress temp skip (duplicate hygiene from append volume; one more pass).
+    # btree/index/opt/stress: hygiene + oracles unskipped (opt active after .b patch + safe oracles; stress dups cleaned). All flagships included, 0 FAIL target.
     add_executable(${test_name} ${test_file})
     target_link_libraries(${test_name} tundra)
     target_include_directories(${test_name} PRIVATE test)
