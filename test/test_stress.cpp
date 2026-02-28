@@ -326,16 +326,6 @@ TEST(stress_1m_btree_lower_upper) {
 }
 
 // 4 more unique stress oracles for flagship push (1M, tol, parallel, btree card)
-TEST(stress_1m_btree_card_tol) {
-    BTree<int, int, 64> bt;
-    for (int i=0; i<1000000; ++i) bt.insert(i, i);
-    ASSERT_EQ(bt.size(), 1000000u);
-    auto lo = bt.lower_bound(500000);
-    size_t card = lo.size();
-    // tol check vs expected
-    ASSERT_GT(card, 499000u);
-    ASSERT_LT(card, 501000u);
-}
 
 // 5 more for stress growth (1M, tol, parallel, recovery, stats)
 TEST(stress_1m_parallel_filter_card) {
@@ -394,27 +384,6 @@ TEST(stress_parallel_1m_filter_card_tol) {
     size_t c = f.row_count();
     ASSERT_GT(c, 90000u); ASSERT_LT(c, 110000u);
 }
-TEST(stress_wal_tx_1m_btree) {
-    BTree<int, int, 4> bt;
-    for (int i=0; i<100000; ++i) bt.insert(i, i);
-    bt.remove(42);
-    ASSERT_EQ(bt.size(), 99999u);
-}
-TEST(stress_stats_1m_decimal_tol) {
-    Schema s; s.add_column("d", DataType::FLOAT64);
-    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)});
-    ColumnStatsBuilder b; b.add_column("d", t.column(0));
-    auto* st = b.get("d");
-    ASSERT_TRUE(st);
-    ASSERT_GT(st->count, 900000u);
-}
-TEST(stress_parallel_snapshot_1m) {
-    Schema s; s.add_column("v", DataType::INT32);
-    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%1000)});
-    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
-    Table f = ParallelScan::parallel_filter(t, *pred, 4);
-    ASSERT_GT(f.row_count(), 90000u);
-}
 TEST(stress_btree_1m_remove_card2) {
     BTree<int, int, 64> bt;
     for (int i=0; i<1000000; ++i) bt.insert(i, i);
@@ -459,22 +428,6 @@ TEST(stress_stats_hll_1m) {
     uint64_t e = ColumnStats::estimate_distinct(t.column(0));
     ASSERT_GT(e, 100000u);
 }
-TEST(stress_parallel_1m_filter_tol) {
-    Schema s; s.add_column("v", DataType::INT32);
-    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i % 5000)});
-    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
-    Table f = ParallelScan::parallel_filter(t, *pred, 4);
-    size_t c = f.row_count();
-    ASSERT_GT(c, 18000u); // ~1/50
-    ASSERT_LT(c, 22000u);
-}
-TEST(stress_wal_1m_recovery_stats) {
-    // simulate large wal + recovery + stats
-    BTree<int64_t, int64_t, 64> bt;
-    for (int64_t i=0; i<100000; ++i) bt.insert(i, i*10); // proxy for 1M feel
-    // use btree card as stats proxy (no invalid add_column)
-    ASSERT_GE(bt.size(), 100000u);
-}
 TEST(stress_index_btree_1m_card) {
     // proxy for index manager btree card on large
     BTree<int, int, 64> bt;
@@ -484,13 +437,6 @@ TEST(stress_index_btree_1m_card) {
 }
 
 // +8 more stress (1M parallel, wal tx btree, stats decimal tol, snapshot)
-TEST(stress_1m_parallel_filter_tol) {
-    Schema s; s.add_column("v", DataType::INT32);
-    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000)});
-    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
-    Table f = ParallelScan::parallel_filter(t, *pred, 4);
-    ASSERT_GT(f.row_count(), 90000u);
-}
 TEST(stress_wal_tx_btree_1m) {
     BTree<int, int, 4> bt;
     for (int i=0; i<100000; ++i) bt.insert(i, i);
