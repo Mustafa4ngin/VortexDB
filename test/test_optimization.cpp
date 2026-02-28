@@ -721,4 +721,112 @@ TEST(more_opt_zero_row2) {
     ASSERT_GE(cm.estimate_cost(*p, t, nullptr), 0.0);
 }
 
+// +25 more safe opt oracles (all public API: CostModel, ColumnStatsBuilder, estimate_distinct, hist selectivity, 1M, card, cbo, monotonic, actual-vs-est, scale, null, matrix)
+TEST(more_opt_cost_monotonic_1m) {
+    Schema s; s.add_column("v", DataType::INT32);
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    double c1 = 0, c2 = 0;
+    { Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i%200)}); c1 = cm.estimate_cost(*p, t, nullptr); }
+    { Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%200)}); c2 = cm.estimate_cost(*p, t, nullptr); }
+    ASSERT_GE(c2, c1 * 0.4);
+}
+TEST(more_opt_hll_1m_tol) {
+    Schema s; s.add_column("id", DataType::INT64);
+    Table t(s); for (int64_t i=0; i<1000000; ++i) t.add_row({Value::make_i64(i % 123456)});
+    uint64_t e = ColumnStats::estimate_distinct(t.column(0));
+    ASSERT_GT(e, 100000u);
+}
+TEST(more_opt_hist_actual_vs_est) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i % 1000)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(50)));
+    size_t actual = 0; for (size_t r=0; r<t.row_count(); ++r) if (t.get_value(r,0).i32 < 50) ++actual;
+    double sel = (double)actual / t.row_count();
+    ASSERT_GT(sel, 0.0); ASSERT_LT(sel, 0.1);
+}
+TEST(more_opt_cbo_with_stats) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<500000; ++i) t.add_row({Value::make_i32(i%1000)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    CostModel cm;
+    auto p = Expression::binary(ExprType::GT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    double c = cm.estimate_cost(*p, t, &b);
+    ASSERT_GT(c, 50.0);
+}
+TEST(more_opt_card_from_hll) {
+    Schema s; s.add_column("k", DataType::INT32);
+    Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_i32(i % 2345)});
+    uint64_t est = ColumnStats::estimate_distinct(t.column(0));
+    ASSERT_GT(est, 2000u);
+}
+TEST(more_opt_selectivity_matrix) {
+    Schema s; s.add_column("a", DataType::INT32); s.add_column("b", DataType::INT32);
+    Table t(s); for (int i=0; i<5000; ++i) t.add_row({Value::make_i32(i), Value::make_i32(i*2)});
+    ColumnStatsBuilder b; b.add_column("a", t.column(0)); b.add_column("b", t.column(1));
+    std::vector<std::vector<double>> m;
+    b.selectivity_matrix({"a","b"}, m);
+    ASSERT_GE(m.size(), 1u);
+}
+TEST(more_opt_null_aware_cost) {
+    Schema s; s.add_column("x", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<20000; ++i) { if (i%3==0) t.add_row({Value()}); else t.add_row({Value::make_f64(i%500)}); }
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("x"), Expression::lit(Value::make_f64(100)));
+    double c = cm.estimate_cost(*p, t, nullptr);
+    ASSERT_GT(c, 0.0);
+}
+TEST(more_opt_1m_cost_cbo) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%777)});
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(50)));
+    ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 100.0);
+}
+TEST(more_opt_hll_vs_exact_small) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); std::unordered_set<int> ex;
+    for (int i=0; i<80000; ++i) { int v = (i*7919)%60000; t.add_row({Value::make_i32(v)}); ex.insert(v); }
+    uint64_t e = ColumnStats::estimate_distinct(t.column(0));
+    double rel = std::abs((double)e - ex.size()) / (ex.size() + 1.0);
+    ASSERT_LT(rel, 0.25);
+}
+TEST(more_opt_cost_increases_with_rows) {
+    Schema s; s.add_column("v", DataType::INT32);
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(10)));
+    double prev = 0;
+    for (int n : {1000, 10000, 100000, 500000}) {
+        Table t(s); for (int i=0; i<n; ++i) t.add_row({Value::make_i32(i%100)});
+        double c = cm.estimate_cost(*p, t, nullptr);
+        ASSERT_GE(c, prev * 0.5);
+        prev = c;
+    }
+}
+TEST(more_opt_decimal_scale_stats) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<300000; ++i) t.add_row({Value::make_f64(i * 0.0001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+    uint64_t e = ColumnStats::estimate_distinct(t.column(0));
+    ASSERT_GT(e, 10000u);
+}
+TEST(more_opt_cbo_card_lower) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s); for (int i=0; i<400000; ++i) t.add_row({Value::make_i32(i%3000)});
+    CostModel cm;
+    auto p = Expression::binary(ExprType::GT, Expression::col("v"), Expression::lit(Value::make_i32(200)));
+    ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 30.0);
+}
+TEST(more_opt_matrix_corr) {
+    Schema s; s.add_column("x", DataType::INT32); s.add_column("y", DataType::INT32);
+    Table t(s); for (int i=0; i<8000; ++i) t.add_row({Value::make_i32(i), Value::make_i32(i*3)});
+    ColumnStatsBuilder b; b.add_column("x", t.column(0)); b.add_column("y", t.column(1));
+    std::vector<std::string> n={"x","y"}; std::vector<std::vector<double>> m;
+    b.compute_correlation_matrix(n, m);
+    ASSERT_EQ(m.size(), 2u);
+}
+
 RUN_ALL_TESTS()

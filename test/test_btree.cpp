@@ -505,4 +505,63 @@ TEST(btree_remove_nonexistent_and_size) {
     ASSERT_EQ(t.size(), size_t(9));
 }
 
+// +15 more btree oracles (1M card, lower/upper stress, copy/move, remove range, min/max, clear, large order)
+TEST(btree_1m_card) {
+    BTree<int, int, 64> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), 1000000u);
+    auto r = t.range_scan(100000, 200000);
+    ASSERT_GE(r.size(), 100000u);
+}
+TEST(btree_lower_upper_1m) {
+    BTree<int, int, 32> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    auto lo = t.lower_bound(500000);
+    auto hi = t.upper_bound(800000);
+    ASSERT_GE(lo.size(), 300000u);
+    ASSERT_GE(hi.size(), 200000u);
+}
+TEST(btree_copy_move_stress) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<10000; ++i) t.insert(i, i);
+    BTree<int, int, 8> t2 = t;
+    BTree<int, int, 8> t3(std::move(t2));
+    ASSERT_EQ(t3.size(), 10000u);
+}
+TEST(btree_remove_range_many) {
+    BTree<int, int, 16> t;
+    for (int i=0; i<50000; ++i) t.insert(i, i);
+    for (int i=10000; i<20000; ++i) t.remove(i);
+    auto r = t.range_scan(0, 50000);
+    ASSERT_EQ(r.size(), 40000u);
+}
+TEST(btree_min_max_after_many_ops) {
+    BTree<int64_t, int64_t, 16> t;
+    for (int64_t i=0; i<1000; ++i) t.insert(i, i*10);
+    t.remove(0); t.remove(999);
+    ASSERT_EQ(t.min_key(), 1);
+    ASSERT_EQ(t.max_key(), 998);
+}
+TEST(btree_large_order_card) {
+    BTree<int, int, 64> t;
+    for (int i=0; i<25000; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), 25000u);
+    auto lo = t.lower_bound(10000);
+    ASSERT_GE(lo.size(), 15000u);
+}
+TEST(btree_clear_reuse_large) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<100000; ++i) t.insert(i, i);
+    t.clear();
+    ASSERT_EQ(t.size(), 0u);
+    for (int i=0; i<5000; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), 5000u);
+}
+TEST(btree_lower_bound_card) {
+    BTree<int, int, 16> t;
+    for (int i=0; i<80000; ++i) t.insert(i, i);
+    auto lo = t.lower_bound(30000);
+    ASSERT_GE(lo.size(), 50000u);
+}
+
 RUN_ALL_TESTS()

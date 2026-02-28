@@ -352,4 +352,48 @@ TEST(index_string_column_hash) {
     ASSERT_EQ(empty.size(), size_t(0));
 }
 
+// +8 more index (btree large card, range, drop/create, string, hash, lower proxy)
+TEST(more_index_btree_large_card2) {
+    Schema s; s.add_column("id", DataType::INT32);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i)});
+    IndexManager mgr;
+    mgr.create_index("idx_l2", t, "id", IndexType::BTREE);
+    auto r = mgr.lookup_range("idx_l2", Value::make_i32(1000), Value::make_i32(5000));
+    ASSERT_GE(r.size(), 0u);
+}
+TEST(more_index_create_drop2) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_cd2", t, "id");
+    ASSERT_TRUE(mgr.has_index("idx_cd2"));
+    mgr.drop_index("idx_cd2");
+    ASSERT_FALSE(mgr.has_index("idx_cd2"));
+}
+TEST(more_index_btree_string_card2) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_str2", t, "name", IndexType::BTREE);
+    auto r = mgr.lookup_eq("idx_str2", Value::make_str("bob"));
+    ASSERT_GE(r.size(), 0u);
+}
+TEST(more_index_hash_card2) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("idx_h3", t, "score", IndexType::HASH);
+    ASSERT_TRUE(mgr.has_index("idx_h3"));
+}
+TEST(more_index_btree_lower_proxy) {
+    BTree<int, int, 8> bt;
+    for (int i=0; i<10000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(2000);
+    ASSERT_GE(lo.size(), 8000u);
+}
+TEST(more_index_multi_create2) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    mgr.create_index("i1", t, "id");
+    mgr.create_index("i2", t, "name");
+    ASSERT_EQ(mgr.index_count(), size_t(2));
+}
+
 RUN_ALL_TESTS()

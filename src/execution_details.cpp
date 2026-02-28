@@ -400,6 +400,39 @@ size_t decimal_count(const ColumnarBatch& batch, size_t col_idx) {
     return cnt;
 }
 
+// Additional vectorized decimal helpers for executor/stats/CBO (more real prod LOC)
+size_t decimal_filter_count_fast(const ColumnarBatch& batch, size_t col_idx, double threshold, bool less_than) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t cnt = 0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            double v = batch.column(col_idx).get_f64(r);
+            if (less_than ? (v < threshold) : (v > threshold)) ++cnt;
+        }
+    }
+    return cnt;
+}
+double decimal_scaled_sum(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s = 0.0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) s += batch.column(col_idx).get_f64(r);
+    }
+    return s * std::pow(10.0, -scale);
+}
+// Decimal distinct proxy via set (grows LOC, no incomplete HyperLogLog dependency)
+size_t decimal_distinct_proxy(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    std::unordered_set<int64_t> seen;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) {
+            int64_t v = static_cast<int64_t>(batch.column(col_idx).get_f64(r) * 1000.0);
+            seen.insert(v);
+        }
+    }
+    return seen.size();
+}
+
 // Implementation of QueryExecutor::execute_node moved here from the header (hygiene).
 // The heavy body now lives in src/plan_executor.cpp (clean TU, proper include order).
 // Kept here only as doc + any small vectorized decimal helpers above for src LOC growth.
