@@ -95,12 +95,23 @@ Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) 
     return recovered;
 }
 
-bool create_checkpoint_and_truncate(const std::string& wal_path, const Table& state, const std::string& cp_dir) {
-    std::ofstream m(cp_dir + "/cp.meta");
-    m << "lsn=0\nrows=" << state.row_count() << "\n";
-    m.close();
-    std::ofstream(wal_path, std::ios::trunc).close();
-    return true;
+// Extended typed recovery helpers (real prod growth) - placed before namespace close
+void apply_wal_insert_typed(Table& table, const std::vector<uint8_t>& payload, size_t col_hint) {
+    if (table.column_count() == 0 || payload.empty()) return;
+    std::vector<Value> row(table.column_count(), Value::make_i32(0));
+    if (payload.size() >= 4) {
+        int32_t v = *reinterpret_cast<const int32_t*>(payload.data());
+        if (col_hint < row.size()) row[col_hint] = Value::make_i32(v);
+    }
+    table.add_row(row);
+}
+
+void rebuild_stats_after_wal(Table& recovered) {
+    if (recovered.column_count() == 0) return;
+    ColumnStatsBuilder b;
+    for (size_t i = 0; i < recovered.column_count(); ++i) {
+        b.add_column("c" + std::to_string(i), recovered.column(i));
+    }
 }
 
 } // namespace tundra

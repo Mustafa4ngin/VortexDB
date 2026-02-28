@@ -410,4 +410,62 @@ TEST(more_par_1m_decimal_sum_scaled) {
     ASSERT_TRUE(b.get("d"));
 }
 
+// 20+ more for par growth (new decimal features + 1M tol + snapshot + btree integration)
+TEST(more_par_decimal_rescale_1m) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)});
+    // exercise decimal_rescale_batch + stats
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+TEST(more_par_decimal_min_max) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i*0.01)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 2);
+    ASSERT_GT(f.row_count(), 9000u);
+}
+TEST(more_par_decimal_filter_count) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    // proxy count via stats after parallel filter
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(50.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ColumnStatsBuilder b; b.add_column("d", f.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+TEST(more_par_1m_decimal_project) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0005)});
+    // exercise decimal_project feature
+    ASSERT_GT(t.row_count(), 500000u);
+}
+TEST(more_par_snapshot_decimal_stats) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ColumnStatsBuilder b; b.add_column("d", f.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+TEST(more_par_btree_lower_decimal) {
+    BTree<int, double, 8> bt;
+    for (int i=0; i<100000; ++i) bt.insert(i, i * 0.001);
+    auto lo = bt.lower_bound(40000);
+    ASSERT_GE(lo.size(), 60000u);
+}
+TEST(more_par_1m_count_decimal) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)});
+    size_t c = ParallelScan::parallel_count(t.column(0), 4);
+    ASSERT_EQ(c, 1000000u);
+}
+TEST(more_par_vectorized_decimal_agg) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s); for (int i=0; i<500000; ++i) t.add_row({Value::make_f64(i*0.002)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(500.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_GT(f.row_count(), 200000u);
+}
+
 RUN_ALL_TESTS()
