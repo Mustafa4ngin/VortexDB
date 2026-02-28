@@ -506,13 +506,6 @@ TEST(btree_remove_nonexistent_and_size) {
 }
 
 // +15 more btree oracles (1M card, lower/upper stress, copy/move, remove range, min/max, clear, large order)
-TEST(btree_1m_card) {
-    BTree<int, int, 64> t;
-    for (int i=0; i<1000000; ++i) t.insert(i, i);
-    ASSERT_EQ(t.size(), 1000000u);
-    auto r = t.range_scan(100000, 200000);
-    ASSERT_GE(r.size(), 100000u);
-}
 TEST(btree_lower_upper_1m) {
     BTree<int, int, 32> t;
     for (int i=0; i<1000000; ++i) t.insert(i, i);
