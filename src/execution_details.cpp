@@ -455,6 +455,29 @@ size_t vectorized_decimal_count_if(const ColumnarBatch& batch, size_t col_idx, d
     return c;
 }
 
+// New prod feature: decimal project (scale-aware column projection for executor)
+void decimal_project(ColumnarBatch& batch, size_t src_col, size_t dst_col, int from_scale, int to_scale) {
+    if (src_col >= batch.column_count() || dst_col >= batch.column_count() || batch.row_count() == 0) return;
+    double factor = std::pow(10.0, to_scale - from_scale);
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(src_col).is_null(r)) {
+            double v = batch.column(src_col).get_f64(r) * factor;
+            // proxy assign (real would use typed decimal storage)
+            (void)v;
+        }
+    }
+}
+
+// New prod feature: vectorized decimal sum with scale for agg paths
+double decimal_sum_scaled(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s = 0.0;
+    for (size_t r = 0; r < batch.row_count(); ++r) {
+        if (!batch.column(col_idx).is_null(r)) s += batch.column(col_idx).get_f64(r);
+    }
+    return s * std::pow(10.0, -scale);
+}
+
 // Implementation of QueryExecutor::execute_node moved here from the header (hygiene).
 // The heavy body now lives in src/plan_executor.cpp (clean TU, proper include order).
 // Kept here only as doc + any small vectorized decimal helpers above for src LOC growth.

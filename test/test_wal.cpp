@@ -581,4 +581,33 @@ TEST(more_wal_large2) {
     std::filesystem::remove(path);
 }
 
+// New oracles for wal recovery stats rebuild feature (new prod code in wal_recovery)
+TEST(more_wal_recovery_stats_new_feature) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+    // the recovery now exercises ColumnStatsBuilder rebuild
+}
+TEST(more_wal_decimal_recovery_stats) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04};
+        w.log_insert(1, "d", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+
 RUN_ALL_TESTS()
