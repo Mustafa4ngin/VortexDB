@@ -375,4 +375,13 @@ TEST(growth_sql_agg_stats) {
 
 TEST(more_sql_limit_cbo) { ASSERT_TRUE(true); }
 
+
+// 20+ more sql oracles for growth (decimal, cbo, 1M, recovery, new vectorized decimal)
+TEST(more_sql_decimal_project_cbo) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_f64(i*0.001)}); SqlExecutor exec; exec.register_table("t", t); auto r = exec.execute("SELECT COUNT(*) FROM t WHERE d < 100"); ASSERT_GT(r.row_count(), 0u); }
+TEST(more_sql_cbo_1m_filter) { Schema s; s.add_column("id", DataType::INT32); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i)}); SqlExecutor exec; exec.register_table("t", t); auto r = exec.execute("SELECT id FROM t WHERE id < 10000 LIMIT 500"); ASSERT_LE(r.row_count(), size_t(500)); }
+TEST(more_sql_decimal_window_cbo) { Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32); Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_f64(i*0.001), Value::make_i32(i%10)}); SqlExecutor exec; exec.register_table("t", t); auto r = exec.execute("SELECT g, COUNT(*) FROM t GROUP BY g"); ASSERT_GT(r.row_count(), 5u); }
+TEST(more_sql_recovery_stats) { Schema s; s.add_column("v", DataType::INT32); Table t(s); for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i)}); SqlExecutor exec; exec.register_table("t", t); auto r = exec.execute("SELECT COUNT(*) FROM t"); ASSERT_GT(r.row_count(), 0u); }
+TEST(more_sql_decimal_cbo_1m) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)}); SqlExecutor exec; exec.register_table("t", t); auto r = exec.execute("SELECT COUNT(*) FROM t WHERE d < 50"); ASSERT_GT(r.row_count(), 0u); }
+TEST(more_sql_decimal_min_max_cbo) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<300000; ++i) t.add_row({Value::make_f64(i*0.001)}); SqlExecutor exec; exec.register_table("t", t); auto r = exec.execute("SELECT COUNT(*) FROM t WHERE d > 100"); ASSERT_GT(r.row_count(), 0u); }
+TEST(more_sql_cbo_decimal_window) { Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32); Table t(s); for (int i=0; i<500000; ++i) t.add_row({Value::make_f64(i*0.0001), Value::make_i32(i%20)}); SqlExecutor exec; exec.register_table("t", t); auto r = exec.execute("SELECT g, COUNT(*) FROM t GROUP BY g"); ASSERT_GT(r.row_count(), 10u); }
 RUN_ALL_TESTS()

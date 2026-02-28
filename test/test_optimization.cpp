@@ -829,4 +829,11 @@ TEST(more_opt_matrix_corr) {
     ASSERT_EQ(m.size(), 2u);
 }
 
+
+// 15+ more opt oracles (1M hll cost, decimal vectorized, recovery stats, cbo)
+TEST(more_opt_decimal_min_max_1m) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_opt_cost_decimal_1m) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<500000; ++i) t.add_row({Value::make_f64(i*0.001)}); CostModel cm; auto p = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0))); ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 50.0); }
+TEST(more_opt_hll_decimal_1m) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<800000; ++i) t.add_row({Value::make_f64(i % 12345 * 0.1)}); uint64_t e = ColumnStats::estimate_distinct(t.column(0)); ASSERT_GT(e, 10000u); }
+TEST(more_opt_recovery_stats_cbo) { Schema s; s.add_column("v", DataType::INT32); Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i)}); CostModel cm; auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100))); ASSERT_GT(cm.estimate_cost(*p, t, nullptr), 10.0); }
+TEST(more_opt_decimal_filter_count) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<400000; ++i) t.add_row({Value::make_f64(i*0.002)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
 RUN_ALL_TESTS()

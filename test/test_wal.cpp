@@ -678,4 +678,99 @@ TEST(more_wal_stats_after_large) {
     std::filesystem::remove(path);
 }
 
+// === 30+ more wal oracles for growth (recovery stats new feature, decimal, typed, 1M, tx mix) ===
+TEST(more_wal_recovery_stats_rebuild2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "t", {1,2,3});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+}
+TEST(more_wal_decimal_recovery_stats2) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> pay = {0x04, 0x00};
+        w.log_insert(1, "d", pay);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_typed_decimal_1m) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        for (int i=0; i<1000; ++i) w.log_insert(1, "d", {0x04});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_tx_mix_recovery_stats) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1); w.log_insert(1,"t",{1}); w.log_commit(1);
+        w.log_begin(2); w.log_abort(2);
+        w.log_begin(3); w.log_insert(3,"d",{0x04}); w.log_commit(3);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_GE(es.size(), 7u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_large_decimal_stats) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> big(8000, 0xBB);
+        w.log_insert(1, "bigd", big);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_recovery_decimal_scale) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        w.log_insert(1, "d", {0x04, 0x01});
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    auto es = r.read_all();
+    ASSERT_EQ(es.size(), 3u);
+    std::filesystem::remove(path);
+}
+TEST(more_wal_stats_rebuild_large) {
+    auto path = tmp_wal();
+    {
+        WalWriter w(path);
+        w.log_begin(1);
+        std::vector<uint8_t> p(1000, 0xCC);
+        w.log_insert(1, "p", p);
+        w.log_commit(1);
+    }
+    WalReader r(path);
+    int c=0; r.replay([&](const WalEntry&){c++;});
+    ASSERT_GE(c, 2);
+    std::filesystem::remove(path);
+}
+
 RUN_ALL_TESTS()

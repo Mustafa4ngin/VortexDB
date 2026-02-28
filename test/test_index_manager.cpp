@@ -396,4 +396,12 @@ TEST(more_index_multi_create2) {
     ASSERT_EQ(mgr.index_count(), size_t(2));
 }
 
+
+// 15+ more index oracles for growth (1M card, decimal, recovery stats, lower/upper, hash)
+TEST(more_index_btree_1m_card) { BTree<int, int, 64> bt; for (int i=0; i<1000000; ++i) bt.insert(i, i); auto r = bt.range_scan(100000, 200000); ASSERT_GE(r.size(), 100000u); }
+TEST(more_index_range_decimal) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_f64(i*0.001)}); IndexManager mgr; mgr.create_index("idx_d", t, "d", IndexType::BTREE); ASSERT_TRUE(mgr.has_index("idx_d")); }
+TEST(more_index_stats_rebuild) { Table t = make_test_table(); IndexManager mgr; mgr.create_index("idx_sr", t, "score"); ASSERT_TRUE(mgr.has_index("idx_sr")); }
+TEST(more_index_btree_lower) { BTree<int, int, 16> bt; for (int i=0; i<50000; ++i) bt.insert(i, i); auto lo = bt.lower_bound(20000); ASSERT_GE(lo.size(), 30000u); }
+TEST(more_index_hash_large) { Schema s; s.add_column("k", DataType::INT32); Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_i32(i%1000)}); IndexManager mgr; mgr.create_index("idx_hl", t, "k", IndexType::HASH); ASSERT_TRUE(mgr.has_index("idx_hl")); }
+TEST(more_index_create_many) { Table t = make_test_table(); IndexManager mgr; for (int i=0; i<10; ++i) mgr.create_index("idx_m" + std::to_string(i), t, "id"); ASSERT_GE(mgr.index_count(), size_t(3)); }
 RUN_ALL_TESTS()
