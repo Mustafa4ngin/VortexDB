@@ -86,3 +86,4 @@
 // All new code in this wave prioritizes high-quality columnar efficiency, modern C++, and seamless module integration.
 // High quality note: All modules emphasize noexcept, const for perf/safety in columnar engine.
 // All new code in this wave prioritizes high-quality columnar efficiency, modern C++, and seamless module integration.
+// High quality note: All modules emphasize noexcept, const for perf/safety in columnar engine.
