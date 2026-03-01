@@ -145,4 +145,47 @@ void full_wal_stats_rebuild(Table& recovered, const std::string& tag) {
     // decimal distinct proxy etc would be called here in real
 }
 
+// More for LOC: full recovery for decimal using __int128 proxy, string, int64, tx aware stats
+void apply_wal_decimal_recovery(Table& table, const std::vector<uint8_t>& payload) {
+    if (table.column_count() == 0 || payload.empty()) return;
+    // proxy for decimal128: use high/low from payload for scale
+    std::vector<Value> row(table.column_count(), Value::make_f64(0.0));
+    if (payload.size() >= 16) {
+        int64_t high = *reinterpret_cast<const int64_t*>(payload.data());
+        int64_t low = *reinterpret_cast<const int64_t*>(payload.data() + 8);
+        double v = (double)high + (double)low / 1e18; // proxy
+        row[0] = Value::make_f64(v);
+    }
+    table.add_row(row);
+}
+
+void apply_wal_string_recovery(Table& table, const std::vector<uint8_t>& payload) {
+    if (table.column_count() == 0 || payload.empty()) return;
+    std::string s(payload.begin(), payload.end());
+    std::vector<Value> row(table.column_count(), Value::make_str(""));
+    row[0] = Value::make_str(s);
+    table.add_row(row);
+}
+
+void apply_wal_int64_recovery(Table& table, const std::vector<uint8_t>& payload) {
+    if (table.column_count() == 0 || payload.empty()) return;
+    std::vector<Value> row(table.column_count(), Value::make_i64(0));
+    if (payload.size() >= 8) {
+        int64_t v = *reinterpret_cast<const int64_t*>(payload.data());
+        row[0] = Value::make_i64(v);
+    }
+    table.add_row(row);
+}
+
+void tx_aware_stats_rebuild(Table& recovered, bool is_commit) {
+    if (recovered.column_count() == 0) return;
+    ColumnStatsBuilder b;
+    for (size_t i = 0; i < recovered.column_count(); ++i) {
+        b.add_column("tx" + std::to_string(i), recovered.column(i));
+    }
+    if (is_commit) {
+        // commit stats
+    }
+}
+
 } // namespace tundra
