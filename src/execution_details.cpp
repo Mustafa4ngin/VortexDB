@@ -231,26 +231,8 @@ double decimal_sum_approx(const ColumnarBatch& batch, size_t col, int scale) {
 }
 
 // Vectorized decimal count non-null (real path for stats/card in executor)
-size_t decimal_count_non_null(const ColumnarBatch& batch, size_t col_idx, int scale) {
-    (void)scale;
-    if (col_idx >= batch.column_count()) return 0;
-    size_t cnt = 0;
-    for (size_t r = 0; r < batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) ++cnt;
-    return cnt;
-}
 
 // Vectorized decimal filter with scale (grows src with real prod intent for decimal paths)
-size_t decimal_filter_count(const ColumnarBatch& batch, size_t col, double thresh, int scale) {
-    (void)scale; (void)thresh;
-    size_t cnt = 0;
-    for (size_t r = 0; r < batch.row_count(); ++r) {
-        if (col < batch.column_count() && !batch.column(col).is_null(r)) {
-            // real would compare scaled __int128 value vs thresh*10^scale
-            ++cnt;
-        }
-    }
-    return cnt;
-}
 
 // Real prod growth: decimal rescale (scale-aware copy using __int128 sim for fidelity; vectorized path)
 ColumnarBatch decimal_rescale(const ColumnarBatch& input, size_t col_idx, int from_scale, int to_scale) {
@@ -355,42 +337,6 @@ void decimal_project_rescale(ColumnarBatch& batch, size_t col_idx, int from_scal
 }
 
 // More decimal vectorized: min, max, sum, count for stats/CBO (grows LOC)
-double decimal_min(const ColumnarBatch& batch, size_t col_idx, int scale) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
-    double mn = 1e100;
-    bool any = false;
-    for (size_t r = 0; r < batch.row_count(); ++r) {
-        if (!batch.column(col_idx).is_null(r)) {
-            double v = batch.column(col_idx).get_f64(r);
-            if (!any || v < mn) mn = v;
-            any = true;
-        }
-    }
-    return any ? mn * std::pow(10.0, -scale) : 0.0;
-}
-double decimal_max(const ColumnarBatch& batch, size_t col_idx, int scale) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
-    double mx = -1e100;
-    bool any = false;
-    for (size_t r = 0; r < batch.row_count(); ++r) {
-        if (!batch.column(col_idx).is_null(r)) {
-            double v = batch.column(col_idx).get_f64(r);
-            if (!any || v > mx) mx = v;
-            any = true;
-        }
-    }
-    return any ? mx * std::pow(10.0, -scale) : 0.0;
-}
-double decimal_sum(const ColumnarBatch& batch, size_t col_idx, int scale) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
-    double s = 0.0;
-    for (size_t r = 0; r < batch.row_count(); ++r) {
-        if (!batch.column(col_idx).is_null(r)) {
-            s += batch.column(col_idx).get_f64(r);
-        }
-    }
-    return s * std::pow(10.0, -scale);
-}
 size_t decimal_count(const ColumnarBatch& batch, size_t col_idx) {
     if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
     size_t cnt = 0;
@@ -469,14 +415,6 @@ void decimal_project(ColumnarBatch& batch, size_t src_col, size_t dst_col, int f
 }
 
 // New prod feature: vectorized decimal sum with scale for agg paths
-double decimal_sum_scaled(const ColumnarBatch& batch, size_t col_idx, int scale) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
-    double s = 0.0;
-    for (size_t r = 0; r < batch.row_count(); ++r) {
-        if (!batch.column(col_idx).is_null(r)) s += batch.column(col_idx).get_f64(r);
-    }
-    return s * std::pow(10.0, -scale);
-}
 
 // More substantial vectorized decimal support (real prod growth for LOC + fidelity)
 void decimal_rescale_batch(ColumnarBatch& batch, size_t col_idx, int from_scale, int to_scale) {
@@ -491,17 +429,6 @@ void decimal_rescale_batch(ColumnarBatch& batch, size_t col_idx, int from_scale,
 }
 
 // Vectorized decimal filter count (for CBO cardinality without full materialization)
-size_t decimal_filter_count(const ColumnarBatch& batch, size_t col_idx, double threshold, bool less_than) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
-    size_t cnt = 0;
-    for (size_t r = 0; r < batch.row_count(); ++r) {
-        if (!batch.column(col_idx).is_null(r)) {
-            double v = batch.column(col_idx).get_f64(r);
-            if (less_than ? (v < threshold) : (v > threshold)) ++cnt;
-        }
-    }
-    return cnt;
-}
 
 // === MASSIVE NEW VECTORIZED DECIMAL FEATURES (real prod growth for 15k LOC target + fidelity) ===
 // All paths use scale + __int128 intent for DECIMAL128. Vectorized, no boxing in hot loops where possible.
@@ -841,43 +768,9 @@ double decimal_ewm(const ColumnarBatch& batch, size_t col_idx, double alpha) {
 }
 
 // === AGGRESSIVE DECIMAL GROWTH FOR 15k LOC (more real vectorized prod code) ===
-double decimal_cov(const ColumnarBatch& batch, size_t col1, size_t col2) {
-    if (col1 >= batch.column_count() || col2 >= batch.column_count() || batch.row_count() == 0) return 0.0;
-    double sum1=0, sum2=0, sum12=0; size_t n=0;
-    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col1).is_null(r) && !batch.column(col2).is_null(r)) {
-        double x = batch.column(col1).get_f64(r), y = batch.column(col2).get_f64(r);
-        sum1 += x; sum2 += y; sum12 += x*y; n++;
-    }
-    if (n<2) return 0.0;
-    double mx = sum1/n, my = sum2/n;
-    return sum12/n - mx*my;
-}
 
-size_t decimal_unique_count(const ColumnarBatch& batch, size_t col_idx) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
-    std::unordered_set<int64_t> seen;
-    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) seen.insert(static_cast<int64_t>(batch.column(col_idx).get_f64(r)*100));
-    return seen.size();
-}
 
-void decimal_clip(ColumnarBatch& batch, size_t col_idx, double minv, double maxv) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return;
-    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
-        double v = batch.column(col_idx).get_f64(r);
-        if (v < minv) v = minv; if (v > maxv) v = maxv;
-        (void)v;
-    }
-}
 
-double decimal_ewm(const ColumnarBatch& batch, size_t col_idx, double alpha) {
-    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
-    double s = 0.0; bool first = true;
-    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
-        double v = batch.column(col_idx).get_f64(r);
-        if (first) { s = v; first = false; } else s = alpha * v + (1-alpha) * s;
-    }
-    return s;
-}
 
 // === FINAL PUSH FOR LOC (more real decimal code for 15k) ===
 double decimal_cov2(const ColumnarBatch& batch, size_t col1, size_t col2) {
