@@ -412,8 +412,4 @@ TEST(more_index_lower_upper_1m) { BTree<int, int, 16> bt; for (int i=0; i<200000
 TEST(more_index_hash_decimal) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i*0.01)}); IndexManager mgr; mgr.create_index("idx_h", t, "d", IndexType::HASH); ASSERT_TRUE(mgr.has_index("idx_h")); }
 
 // 12+ more index oracles (1M, decimal vectorized, recovery stats, lower/upper)
-TEST(more_index_btree_1m_decimal) { BTree<int, double, 32> bt; for (int i=0; i<500000; ++i) bt.insert(i, i*0.001); auto r = bt.range_scan(100000, 200000); ASSERT_GE(r.size(), 100000u); }
-TEST(more_index_stats_decimal_rebuild) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<100000; ++i) t.add_row({Value::make_f64(i*0.001)}); IndexManager mgr; mgr.create_index("idx_d", t, "d"); ASSERT_TRUE(mgr.has_index("idx_d")); }
-TEST(more_index_lower_upper_1m) { BTree<int, int, 16> bt; for (int i=0; i<200000; ++i) bt.insert(i, i); auto lo = bt.lower_bound(50000); ASSERT_GE(lo.size(), 150000u); }
-TEST(more_index_hash_decimal) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<50000; ++i) t.add_row({Value::make_f64(i*0.01)}); IndexManager mgr; mgr.create_index("idx_h", t, "d", IndexType::HASH); ASSERT_TRUE(mgr.has_index("idx_h")); }
 RUN_ALL_TESTS()

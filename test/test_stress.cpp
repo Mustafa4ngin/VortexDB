@@ -152,10 +152,6 @@ TEST(more_stress_wal_decimal_recovery_stats) { BTree<int, int, 8> bt; for (int i
 TEST(more_stress_1m_decimal_hll) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<600000; ++i) t.add_row({Value::make_f64(i % 10000 * 0.1)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
 
 // 15+ more stress oracles (1M decimal vectorized, parallel tol, recovery stats, tolerant)
-TEST(more_stress_1m_decimal_vectorized) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
-TEST(more_stress_parallel_decimal_tol) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<800000; ++i) t.add_row({Value::make_f64(i*0.0005)}); auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0))); Table f = ParallelScan::parallel_filter(t, *pred, 4); ASSERT_GT(f.row_count(), 200000u); }
-TEST(more_stress_wal_decimal_recovery_stats) { BTree<int, int, 8> bt; for (int i=0; i<200000; ++i) bt.insert(i, i); ASSERT_GE(bt.size(), 200000u); }
-TEST(more_stress_1m_decimal_hll) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<600000; ++i) t.add_row({Value::make_f64(i % 10000 * 0.1)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
 RUN_ALL_TESTS()
 
 TEST(stress_50k_planner_btree_oracle) {

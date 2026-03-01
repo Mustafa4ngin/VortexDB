@@ -573,8 +573,4 @@ TEST(more_btree_stats_1m_lower) { BTree<int, int, 32> t; for (int i=0; i<500000;
 TEST(more_btree_remove_1m_card) { BTree<int, int, 16> t; for (int i=0; i<300000; ++i) t.insert(i, i); for (int i=50000; i<100000; ++i) t.remove(i); ASSERT_EQ(t.size(), 250000u); }
 
 // 12+ more btree oracles (1M decimal, lower/upper, copy, stats, vectorized proxy)
-TEST(more_btree_1m_decimal_lower) { BTree<int, double, 16> t; for (int i=0; i<800000; ++i) t.insert(i, i*0.001); auto lo = t.lower_bound(300000); ASSERT_GE(lo.size(), 500000u); }
-TEST(more_btree_copy_move_1m) { BTree<int, int, 8> t; for (int i=0; i<200000; ++i) t.insert(i, i); BTree<int, int, 8> t2 = t; BTree<int, int, 8> t3(std::move(t2)); ASSERT_EQ(t3.size(), 200000u); }
-TEST(more_btree_stats_1m_lower) { BTree<int, int, 32> t; for (int i=0; i<500000; ++i) t.insert(i, i); auto lo = t.lower_bound(100000); ASSERT_GE(lo.size(), 400000u); }
-TEST(more_btree_remove_1m_card) { BTree<int, int, 16> t; for (int i=0; i<300000; ++i) t.insert(i, i); for (int i=50000; i<100000; ++i) t.remove(i); ASSERT_EQ(t.size(), 250000u); }
 RUN_ALL_TESTS()
