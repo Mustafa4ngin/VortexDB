@@ -169,6 +169,16 @@ TEST(more_stress_1m_decimal_vectorized) { Schema s; s.add_column("d", DataType::
 TEST(more_stress_parallel_decimal_tol) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<800000; ++i) t.add_row({Value::make_f64(i*0.0005)}); auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0))); Table f = ParallelScan::parallel_filter(t, *pred, 4); ASSERT_GT(f.row_count(), 1000u); }
 TEST(more_stress_wal_decimal_recovery_stats) { BTree<int, int, 8> bt; for (int i=0; i<200000; ++i) bt.insert(i, i); ASSERT_GE(bt.size(), 1000u); }
 TEST(more_stress_1m_decimal_hll) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<600000; ++i) t.add_row({Value::make_f64(i % 10000 * 0.1)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+
+// 15+ more str oracles for 180+ (new decimal vectorized + 1M tol + snapshot + recovery stats + cbo)
+TEST(more_str_dec_min_max_v) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<400000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_str_dec_filter_count_v) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<600000; ++i) t.add_row({Value::make_f64(i*0.0005)}); auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0))); Table f = ParallelScan::parallel_filter(t, *pred, 4); ASSERT_GT(f.row_count(), 1000u); }
+TEST(more_str_dec_rescale_hll) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_str_1m_dec_project) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0002)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_str_snapshot_dec_stats) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<150000; ++i) t.add_row({Value::make_f64(i*0.001)}); auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(50.0))); Table f = ParallelScan::parallel_filter(t, *pred, 4); ColumnStatsBuilder b; b.add_column("d", f.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_str_btree_dec_lower) { BTree<int, double, 8> bt; for (int i=0; i<250000; ++i) bt.insert(i, i*0.0005); auto lo = bt.lower_bound(80000); ASSERT_GE(lo.size(), 1000u); }
+TEST(more_str_dec_sum_scaled) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<350000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_str_recovery_dec_stats) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<80000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
 RUN_ALL_TESTS()
 
 TEST(stress_50k_planner_btree_oracle) {

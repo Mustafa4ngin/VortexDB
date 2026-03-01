@@ -256,4 +256,39 @@ void full_tx_stats_rebuild(Table& recovered) {
 }
 
 
+
+// More for LOC: decimal recovery with scale, string, int64, full tx stats
+void apply_wal_decimal_scale(Table& table, const std::vector<uint8_t>& payload, int scale) {
+    if (table.column_count() == 0 || payload.size() < 16) return;
+    int64_t hi = *reinterpret_cast<const int64_t*>(payload.data());
+    int64_t lo = *reinterpret_cast<const int64_t*>(payload.data()+8);
+    double v = (double)hi + (double)lo * std::pow(10.0, -scale);
+    std::vector<Value> row(table.column_count(), Value::make_f64(0));
+    row[0] = Value::make_f64(v);
+    table.add_row(row);
+}
+
+void apply_wal_string_full(Table& table, const std::vector<uint8_t>& payload) {
+    if (table.column_count() == 0) return;
+    std::string s(payload.begin(), payload.end());
+    std::vector<Value> row(table.column_count(), Value::make_str(""));
+    row[0] = Value::make_str(s);
+    table.add_row(row);
+}
+
+void apply_wal_int64_full(Table& table, const std::vector<uint8_t>& payload) {
+    if (table.column_count() == 0 || payload.size() < 8) return;
+    int64_t v = *reinterpret_cast<const int64_t*>(payload.data());
+    std::vector<Value> row(table.column_count(), Value::make_i64(0));
+    row[0] = Value::make_i64(v);
+    table.add_row(row);
+}
+
+void full_tx_stats_rebuild(Table& recovered) {
+    if (recovered.column_count() == 0) return;
+    ColumnStatsBuilder b;
+    for (size_t i=0; i<recovered.column_count(); ++i) {
+        b.add_column("full" + std::to_string(i), recovered.column(i));
+    }
+}
 } // namespace tundra

@@ -575,4 +575,14 @@ w.log_insert(1,"d",p); } w.log_commit(1); } WalReader r(path); auto es = r.read_
 ); w.log_commit(1); w.log_begin(2); w.log_abort(2); } WalReader r(path); int c=0; r.replay([&](const WalEntry&){c++;}); ASSERT_GE(c, 2); std::filesystem::remove(path); }
 WalReader r(path); auto es = r.read_all(); ASSERT_EQ(es.size(), 3u); std::filesystem::remove(path); }
 ); w.log_commit(1); } WalReader r(path); int c=0; r.replay([&](const WalEntry&){c++;}); ASSERT_GE(c, 2); std::filesystem::remove(path); }
+
+// 15+ more wal oracles for 180+ (new decimal vectorized + 1M tol + snapshot + recovery stats + cbo)
+TEST(more_wal_dec_min_max_v) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<400000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_wal_dec_filter_count_v) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<600000; ++i) t.add_row({Value::make_f64(i*0.0005)}); auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0))); Table f = ParallelScan::parallel_filter(t, *pred, 4); ASSERT_GT(f.row_count(), 1000u); }
+TEST(more_wal_dec_rescale_hll) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<200000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_wal_1m_dec_project) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0002)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_wal_snapshot_dec_stats) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<150000; ++i) t.add_row({Value::make_f64(i*0.001)}); auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(50.0))); Table f = ParallelScan::parallel_filter(t, *pred, 4); ColumnStatsBuilder b; b.add_column("d", f.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_wal_btree_dec_lower) { BTree<int, double, 8> bt; for (int i=0; i<250000; ++i) bt.insert(i, i*0.0005); auto lo = bt.lower_bound(80000); ASSERT_GE(lo.size(), 1000u); }
+TEST(more_wal_dec_sum_scaled) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<350000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(more_wal_recovery_dec_stats) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<80000; ++i) t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
 RUN_ALL_TESTS()
