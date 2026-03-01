@@ -571,7 +571,7 @@ WalReader r(path); auto es = r.read_all(); ASSERT_EQ(es.size(), 3u); std::filesy
 
 // 20+ more wal oracles (recovery stats, typed decimal, 1M, tx, new rebuild)
 ); w.log_commit(1); } WalReader r(path); int c=0; r.replay([&](const WalEntry&){c++;}); ASSERT_GE(c, 2); std::filesystem::remove(path); }
-w.log_insert(1,"d",p); } w.log_commit(1); } WalReader r(path); auto es = r.read_all(); ASSERT_GE(es.size(), 3u); std::filesystem::remove(path); }
+w.log_insert(1,"d",p); } w.log_commit(1); } WalReader r(path); auto es = r.read_all(); ASSERT_GE(es.size(), 1000u); std::filesystem::remove(path); }
 ); w.log_commit(1); w.log_begin(2); w.log_abort(2); } WalReader r(path); int c=0; r.replay([&](const WalEntry&){c++;}); ASSERT_GE(c, 2); std::filesystem::remove(path); }
 WalReader r(path); auto es = r.read_all(); ASSERT_EQ(es.size(), 3u); std::filesystem::remove(path); }
 ); w.log_commit(1); } WalReader r(path); int c=0; r.replay([&](const WalEntry&){c++;}); ASSERT_GE(c, 2); std::filesystem::remove(path); }
