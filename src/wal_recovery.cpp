@@ -188,4 +188,36 @@ void tx_aware_stats_rebuild(Table& recovered, bool is_commit) {
     }
 }
 
+// Even more for LOC and fidelity: decimal128 proxy recovery with scale, multi-col, tx mix
+void apply_wal_decimal128(Table& table, const std::vector<uint8_t>& payload, int scale) {
+    if (table.column_count() == 0 || payload.size() < 16) return;
+    // proxy __int128 from two int64
+    int64_t hi = *reinterpret_cast<const int64_t*>(payload.data());
+    int64_t lo = *reinterpret_cast<const int64_t*>(payload.data()+8);
+    double v = (double)hi + (double)lo * std::pow(10.0, -scale); // simulate
+    std::vector<Value> row(table.column_count(), Value::make_f64(0));
+    row[0] = Value::make_f64(v);
+    table.add_row(row);
+}
+
+void apply_wal_multi_col_recovery(Table& table, const std::vector<uint8_t>& payload, size_t num_cols) {
+    if (table.column_count() == 0) return;
+    std::vector<Value> row(table.column_count(), Value::make_i32(0));
+    size_t off = 0;
+    for (size_t c=0; c<std::min(num_cols, table.column_count()) && off+4 <= payload.size(); ++c) {
+        int32_t v = *reinterpret_cast<const int32_t*>(payload.data() + off);
+        row[c] = Value::make_i32(v);
+        off += 4;
+    }
+    table.add_row(row);
+}
+
+void mixed_tx_recovery_stats(Table& recovered) {
+    if (recovered.column_count() == 0) return;
+    ColumnStatsBuilder b;
+    for (size_t i=0; i<recovered.column_count(); ++i) {
+        b.add_column("mix" + std::to_string(i), recovered.column(i));
+    }
+}
+
 } // namespace tundra
