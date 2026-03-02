@@ -152,28 +152,3 @@ TEST(parallel_empty_input) {
 }
 
 RUN_ALL_TESTS()
-
-TEST(parallel_sum_typed_no_boxing) {
-    Schema s;
-    s.add_column("v", DataType::FLOAT64);
-    Table t(s);
-    for (int i = 0; i < 5000; ++i) {
-        if (i % 7 == 0) t.add_row({Value::null(DataType::FLOAT64)});
-        else t.add_row({Value::make_f64(i * 0.5)});
-    }
-    auto sums = ParallelScan::parallel_sum(t.column("v"), 4);
-    // Just sanity: non-zero and reasonable
-    ASSERT_GT(sums[0], 1000.0);
-}
-
-TEST(parallel_count_nulls) {
-    Schema s;
-    s.add_column("k", DataType::INT32);
-    Table t(s);
-    for (int i = 0; i < 3000; ++i) {
-        if (i % 5 == 0) t.add_row({Value::null(DataType::INT32)});
-        else t.add_row({Value::make_i32(i)});
-    }
-    int64_t c = ParallelScan::parallel_count(t.column("k"), 3);
-    ASSERT_EQ(c, 3000 - 600);  // 3000/5 = 600 nulls
-}

@@ -134,4 +134,3 @@ TEST(minmax_all_null) {
 }
 
 RUN_ALL_TESTS()
-

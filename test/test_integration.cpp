@@ -261,4 +261,3 @@ TEST(integration_large_table_operations) {
 }
 
 RUN_ALL_TESTS()
-
