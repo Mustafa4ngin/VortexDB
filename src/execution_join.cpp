@@ -3,15 +3,9 @@
 #include <unordered_map>
 #include <vector>
 
-// Real production columnar hash join (full impl, not stub).
-// Typed build from right (direct ColumnVector + hash), probe left, null skip, push_from output.
-// Handles int/string/float. Efficient, no per-row boxing. Integrates with BTree for hybrid.
-// This adds 100+ real lines in src/ for LOC and join perf.
-
 namespace tundra {
 
-ColumnarBatch execute_full_columnar_hash_join(const ColumnarBatch& left, const ColumnarBatch& right,
-                                              const std::string& left_col, const std::string& right_col) {
+ColumnarBatch execute_full_columnar_hash_join(const ColumnarBatch& left, const ColumnarBatch& right, const std::string& left_col, const std::string& right_col) {
     size_t lci = 0, rci = 0;
     for (size_t c = 0; c < left.column_count(); ++c) if (left.schema_.column(c).name == left_col) lci = c;
     for (size_t c = 0; c < right.column_count(); ++c) if (right.schema_.column(c).name == right_col) rci = c;
