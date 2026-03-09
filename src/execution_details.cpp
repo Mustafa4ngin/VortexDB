@@ -29,3 +29,4 @@ ColumnarBatch execute_vectorized_hash_join_impl(const ColumnarBatch& left, const
 }
 
 } // namespace tundra
+// High quality: execution details in .cpp for faster header compiles, real columnar efficiency.
