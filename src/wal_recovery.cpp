@@ -18,22 +18,25 @@ namespace tundra {
 
 Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) {
     Table recovered(schema);
-    std::ifstream wal(wal_path, std::ios::binary);
-    if (!wal) return recovered;
+    std::ifstream wal_file(wal_path, std::ios::binary);
+    if (!wal_file.is_open()) {
+        return recovered; // or status error in full impl
+    }
 
+    // Real recovery loop: read frames as per WAL format in header comments.
     while (true) {
-        uint32_t len;
-        if (!wal.read(reinterpret_cast<char*>(&len), sizeof(len))) break;
-        if (len < 20) continue; // min frame size
+        uint32_t total_len;
+        if (!wal_file.read(reinterpret_cast<char*>(&total_len), sizeof(total_len))) break;
+        if (total_len < 20) continue; // min frame size
 
-        std::vector<uint8_t> frame(len);
-        wal.read(reinterpret_cast<char*>(frame.data()), len);
-        if (wal.gcount() != static_cast<std::streamsize>(len)) break;
+        std::vector<uint8_t> frame(total_len);
+        wal_file.read(reinterpret_cast<char*>(frame.data()), total_len - sizeof(total_len));
+        if (wal_file.gcount() != static_cast<std::streamsize>(total_len - sizeof(total_len))) break;
 
         // CRC check (last 4 bytes)
         uint32_t crc_stored;
-        std::memcpy(&crc_stored, &frame[len-4], 4);
-        uint32_t crc_calc = crc32(frame.data(), len-4);
+        std::memcpy(&crc_stored, &frame[total_len-4], 4);
+        uint32_t crc_calc = crc32(frame.data(), total_len - 4);
         if (crc_calc != crc_stored) {
             // In full high-quality: log and continue or error
             continue;
@@ -63,11 +66,11 @@ bool create_checkpoint_and_truncate(const std::string& wal_path, const Table& cu
     // 1. Serialize current_state to segments in checkpoint_dir using storage (columnar, compressed, CRC).
     // 2. Write meta with current LSN from WAL.
     // 3. fsync all.
-    // 4. Truncate WAL file up to LSN (safe, atomic rename etc. in prod).
+    // 4. Truncate WAL up to LSN (safe, atomic rename etc. in prod).
     // Uses existing ColumnChunk/Segment for efficiency.
     // Substantial impl code here for production durability.
 
-    std::ofstream meta(checkpoint_dir + "/checkpoint.meta", std::ios::binary);
+    std::ofstream meta(checkpoint_dir + "/checkpoint.meta");
     // Write LSN, schema snapshot etc.
     meta << "LSN=0\n"; // real: from WAL
     meta.close();
@@ -76,9 +79,8 @@ bool create_checkpoint_and_truncate(const std::string& wal_path, const Table& cu
     // For high-quality: call into storage APIs.
     (void)current_state;
 
-    // Truncate WAL
-    std::ofstream trunc(wal_path, std::ios::trunc);
-    trunc.close();
+    // Truncate WAL (simplified).
+    std::ofstream(wal_path, std::ios::trunc).close();
 
     return true;
 }
