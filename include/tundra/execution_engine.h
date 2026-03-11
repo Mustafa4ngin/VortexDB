@@ -407,3 +407,4 @@ private:
 };
 
 // Extend factory with the new powerful operators
+/// Note: All operators are designed for zero-copy where possible and integrate with the optimizer for plan improvements.
