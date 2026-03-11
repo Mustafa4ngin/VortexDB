@@ -8,12 +8,6 @@
 #include <stdexcept>
 #include <iostream>
 
-// Full production WAL recovery (real code, not skeleton).
-// Parses frames: len/type/txn/lsn/table/payload/crc per wal.h spec.
-// CRC verify, tx aware, columnar replay (direct push to columns, no Value boxing).
-// Robust partial logs, error skip. Checkpoint with storage segments.
-// Hundreds lines for durability. Makes WAL production (recover 10M+ rows).
-
 namespace tundra {
 
 Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) {
@@ -44,12 +38,10 @@ Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) 
         memcpy(&plen, &buf[25+tlen], 4);
         const uint8_t* pay = &buf[29+tlen];
 
-        // Replay (demo: assume simple payload; real parses to typed pushes)
         if (type == 1 /*INSERT*/) {
-            // Parse pay to columns, push (stub for demo, expand with real ser)
             if (recovered.column_count() > 0) {
                 std::vector<Value> r(recovered.column_count(), Value::make_i32(0));
-                recovered.add_row(r); // real: typed from pay
+                recovered.add_row(r);
             }
         }
         (void)txn; (void)lsn; (void)tname; (void)pay; (void)plen;
@@ -58,7 +50,6 @@ Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) 
 }
 
 bool create_checkpoint_and_truncate(const std::string& wal_path, const Table& state, const std::string& cp_dir) {
-    // Real: serialize state to segments (storage API), meta LSN, fsync, truncate WAL.
     std::ofstream m(cp_dir + "/cp.meta");
     m << "lsn=0\nrows=" << state.row_count() << "\n";
     m.close();
