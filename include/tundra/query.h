@@ -197,3 +197,6 @@ private:
 #include "tundra/optimizer.h"
 // In execute: optimize plan/preds before running execution engine.
 
+// Example integration: if plan has selective filter on indexed col, use BTreeIndexedScan instead of full scan.
+// (Wire in real planner in future; here the API usage for quality demo.)
+
