@@ -874,3 +874,12 @@ private:
 };
 // Optimizer before: auto p = opt.optimize(...);
 
+class BTreeIndexedScan : public VectorizedOperator {
+public:
+    template <typename Key>
+    BTreeIndexedScan(const BTreeIndex<Key>& idx, std::string col, Key k) : col_(std::move(col)) { (void)idx; (void)k; }
+    ColumnarBatch execute(const ColumnarBatch& in) override { return ColumnarBatch(in.schema_); }
+    std::string name() const override { return "BTreeIndexedScan"; }
+private:
+    std::string col_;
+};
