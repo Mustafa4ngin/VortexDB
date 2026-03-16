@@ -223,3 +223,5 @@ private:
 
 // Use optimizer in execute.
 
+// BTree choice in planner for selective filters.
+
