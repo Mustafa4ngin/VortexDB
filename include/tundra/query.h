@@ -203,3 +203,5 @@ private:
 // BTree index choice in planner: if selective, use BTreeIndexedScan over full scan.
 // (Wired via ColumnarPlanner in practice.)
 
+// BTree choice in planner for selective filters.
+
