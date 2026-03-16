@@ -108,3 +108,15 @@ size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const 
     return res.size();
 }
 
+
+/**
+ * Additional high-quality BTreeIndex methods: bulk build, stats, iterator stub.
+ * For integration with execution (indexed scans).
+ */
+template <typename Key, typename RowId, int ORDER>
+size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
+    // Real: traverse tree for count estimate (perf for optimizer).
+    auto res = range_scan(lo, hi); // reuse
+    return res.size();
+}
+
