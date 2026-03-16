@@ -168,3 +168,16 @@ size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const 
 template <typename Key, typename RowId, int ORDER>
 class BTreeIterator {};
 
+template <typename Key, typename RowId, int ORDER>
+void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
+    for (auto& p : data) insert(p.first, p.second);
+}
+
+template <typename Key, typename RowId, int ORDER>
+size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
+    return range_scan(lo, hi).size();
+}
+
+template <typename Key, typename RowId, int ORDER>
+class BTreeIterator {};
+
