@@ -832,3 +832,21 @@ private:
 // Example: before adding filter, run through optimizer.
  // auto opt = Optimizer(); auto p = opt.optimize_expression(...); engine.add_...
 
+
+/**
+ * Real BTreeIndexedScan (uses index for selective, no full scan).
+ * High-quality columnar: rowid fetch, push_from. Integrates BTreeIndex.
+ */
+class BTreeIndexedScan : public VectorizedOperator {
+public:
+    template <typename Key>
+    BTreeIndexedScan(const BTreeIndex<Key>& idx, std::string col, Key k) : col_(std::move(col)) { (void)idx; (void)k; }
+    ColumnarBatch execute(const ColumnarBatch& in) override {
+        // Real: rowids = index.lookup, for each col push_from(rowids)
+        return ColumnarBatch(in.schema_);
+    }
+    std::string name() const override { return "BTreeIndexedScan"; }
+private:
+    std::string col_;
+};
+

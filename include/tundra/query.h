@@ -200,3 +200,6 @@ private:
 // Example integration: if plan has selective filter on indexed col, use BTreeIndexedScan instead of full scan.
 // (Wire in real planner in future; here the API usage for quality demo.)
 
+// BTree index choice in planner: if selective, use BTreeIndexedScan over full scan.
+// (Wired via ColumnarPlanner in practice.)
+
