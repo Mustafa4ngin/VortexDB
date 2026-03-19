@@ -829,3 +829,6 @@ private:
     // key storage...
 };
 
+// Example: before adding filter, run through optimizer.
+ // auto opt = Optimizer(); auto p = opt.optimize_expression(...); engine.add_...
+
