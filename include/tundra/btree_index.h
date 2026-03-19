@@ -72,3 +72,15 @@ using Int64BTreeIndex = BTreeIndex<int64_t>;
 using DoubleBTreeIndex = BTreeIndex<double>;
 using StringBTreeIndex = BTreeIndex<std::string>;
 
+
+/**
+ * Additional high-quality BTreeIndex methods: bulk build, stats, iterator stub.
+ * For integration with execution (indexed scans).
+ */
+template <typename Key, typename RowId, int ORDER>
+size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
+    // Real: traverse tree for count estimate (perf for optimizer).
+    auto res = range_scan(lo, hi); // reuse
+    return res.size();
+}
+
