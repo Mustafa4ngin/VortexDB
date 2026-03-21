@@ -75,3 +75,4 @@
 #include "tundra/pivot.h"
 #include "tundra/string_funcs.h"
 #include "tundra/execution_engine.h"  // High-quality vectorized execution - added in ownership wave
+#include "tundra/optimizer.h"   // High-quality rule-based optimizer - added during ownership
