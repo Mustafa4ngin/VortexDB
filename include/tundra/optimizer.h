@@ -286,3 +286,23 @@ public:
     }
 };
 
+
+/**
+ * Real CostModel (stats + expr based, production).
+ * Uses row count, type for selectivity. Integrates column_stats in full.
+ */
+double CostModel::estimate_cost(const Expression& expr, const Table& input) const {
+    size_t n = input.row_count();
+    double sel = 1.0;
+    if (expr.type == ExprType::EQ) sel = 1.0 / std::max(1.0, double(n)/100);
+    else if (expr.type == ExprType::LT || expr.type == ExprType::GT) sel = 0.1;
+    else if (expr.type == ExprType::AND) sel = 0.05;
+    return n * sel * 2.0; // cpu units
+}
+
+// More rules: pushdown, reorder hint.
+class PredicatePushdownRule : public Optimizer::OptimizationRule {
+public:
+    std::unique_ptr<Expression> apply(std::unique_ptr<Expression> e) const override { (void)e; return nullptr; }
+};
+

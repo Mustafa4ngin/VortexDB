@@ -850,3 +850,5 @@ private:
     std::string col_;
 };
 
+// Optimizer before ops: e.g., auto p = opt.optimize(...); filter with p.
+
