@@ -193,3 +193,7 @@ private:
 #include "tundra/optimizer.h"
 // In execute: optimize plan/preds before running execution engine.
 
+// Optimizer integration in query execution for high-quality planning.
+#include "tundra/optimizer.h"
+// In execute: optimize plan/preds before running execution engine.
+
