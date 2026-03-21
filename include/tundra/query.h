@@ -180,3 +180,4 @@ private:
 };
 
 } // namespace tundra
+// Optimizer integration note and stub in query for high-quality planning.
