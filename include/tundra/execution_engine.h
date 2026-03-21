@@ -971,3 +971,5 @@ public:
 private:
     std::string col_;
 };
+// Optimizer before: auto p = opt.optimize(...);
+
