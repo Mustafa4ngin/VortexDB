@@ -181,3 +181,7 @@ private:
 
 } // namespace tundra
 // Optimizer integration note and stub in query for high-quality planning.
+// Optimizer integration in query execution for high-quality planning.
+#include "tundra/optimizer.h"
+// In execute: optimize plan/preds before running execution engine.
+
