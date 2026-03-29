@@ -261,3 +261,12 @@ TEST(integration_large_table_operations) {
 }
 
 RUN_ALL_TESTS()
+TEST(integration_50k_planner_btree_wal) {
+    Schema s; s.add_column("id", DataType::INT64); s.add_column("val", DataType::FLOAT64);
+    Table t(s); Int64BTreeIndex idx;
+    for (int64_t i=0; i<50000; ++i) { t.add_row({Value::make_i64(i), Value::make_f64(i*0.1)}); if(i%10==0) idx.insert(i,i); }
+    auto pred = Expression::binary(ExprType::GT, Expression::col("id"), Expression::lit(Value::make_i64(25000)));
+    auto res = ColumnarPlanner().execute_plan(t, &*pred, nullptr);
+    ASSERT_GT(res.row_count(), size_t(10000));
+    ASSERT_TRUE(create_checkpoint_and_truncate("/tmp/w50k", res, "/tmp/c50k"));
+}
