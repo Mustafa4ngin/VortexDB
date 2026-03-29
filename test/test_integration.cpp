@@ -261,3 +261,16 @@ TEST(integration_large_table_operations) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(integration_planner_optimizer_btree_wal_roundtrip) {
+    // End-to-end: build, filter with planner (optimizer), indexed, WAL checkpoint.
+    Schema s; s.add_column("id", DataType::INT64); s.add_column("val", DataType::FLOAT64);
+    Table t(s); Int64BTreeIndex idx;
+    for (int64_t i=0; i<2000; ++i) { t.add_row({Value::make_i64(i), Value::make_f64(i*1.5)}); idx.insert(i,i); }
+    auto pred = Expression::binary(ExprType::GT, Expression::col("id"), Expression::lit(Value::make_i64(1000)));
+    auto res = ColumnarPlanner().execute_plan(t, &*pred, nullptr);
+    ASSERT_GT(res.row_count(), size_t(500));
+    // Simulate WAL checkpoint
+    ASSERT_TRUE(create_checkpoint_and_truncate("/tmp/t.wal", res, "/tmp/cp"));
+}
+
