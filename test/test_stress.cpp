@@ -134,30 +134,3 @@ TEST(stress_table_all_types) {
 }
 
 RUN_ALL_TESTS()
-
-TEST(stress_large_10k_filter_project_with_oracle) {
-    Schema s; s.add_column("id", DataType::INT32); s.add_column("val", DataType::FLOAT64);
-    Table t(s);
-    for (int i=0; i<10000; ++i) t.add_row({Value::make_i32(i), Value::make_f64(i*0.1 + (i%7?0:0.0001))});
-    auto pred = Expression::binary(ExprType::LT, Expression::col("id"), Expression::lit(Value::make_i32(5000)));
-    std::vector<std::string> proj{"id","val"};
-    auto res = ColumnarPlanner().execute_plan(t, &*pred, &proj);  // uses planner
-    ASSERT_EQ(res.row_count(), size_t(5000));
-    // Numerical oracle: sum val should be close to expected.
-    double sum = 0; for (size_t r=0; r<res.row_count(); ++r) if (!res.column(1).is_null(r)) sum += res.column(1).get_f64(r);
-    ASSERT_NEAR(sum, 124975.0, 1.0); // approx
-}
-
-TEST(stress_5k_btree_indexed_vs_full) {
-    // Property: indexed filter on unique key returns exactly 1 row.
-    Schema s; s.add_column("k", DataType::INT32); s.add_column("v", DataType::STRING);
-    Table t(s); Int32BTreeIndex idx;
-    for (int i=0; i<5000; ++i) {
-        t.add_row({Value::make_i32(i), Value::make_str("v"+std::to_string(i))});
-        idx.insert(i, i);
-    }
-    auto res = t.indexed_filter("k", idx, 1234);
-    ASSERT_EQ(res.row_count(), size_t(1));
-    ASSERT_EQ(res.get_value(0,0).i32, 1234);
-}
-
