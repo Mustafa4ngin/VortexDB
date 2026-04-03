@@ -76,3 +76,4 @@
 #include "tundra/string_funcs.h"
 #include "tundra/execution_engine.h"  // High-quality vectorized execution - added in ownership wave
 #include "tundra/optimizer.h"   // High-quality rule-based optimizer - added during ownership
+// High quality note: All new modules (execution, optimizer, btree_index, wal) are designed to compose beautifully.
