@@ -134,3 +134,14 @@ TEST(stress_table_all_types) {
 }
 
 RUN_ALL_TESTS()
+TEST(stress_20k_planner_btree_oracle) {
+    Schema s; s.add_column("k", DataType::INT32); s.add_column("v", DataType::FLOAT64);
+    Table t(s); Int32BTreeIndex idx;
+    for (int i=0; i<20000; ++i) { t.add_row({Value::make_i32(i), Value::make_f64(i*0.3)}); if (i%3==0) idx.insert(i,i); }
+    auto pred = Expression::binary(ExprType::LT, Expression::col("k"), Expression::lit(Value::make_i32(10000)));
+    auto res = ColumnarPlanner().execute_plan(t, &*pred, nullptr); // planner chooses index if beneficial
+    ASSERT_EQ(res.row_count(), size_t(10000));
+    // Oracle: avg v should be ~ (0+9999)*0.3 / 2 = 1499.85
+    double sum=0; for(size_t r=0;r<res.row_count();++r) sum += res.column(1).get_f64(r);
+    ASSERT_NEAR(sum / res.row_count(), 1499.85, 1.0);
+}

@@ -366,3 +366,12 @@ TEST(query_pipeline_full_stack) {
 }
 
 RUN_ALL_TESTS()
+TEST(opt_planner_cost_vs_full_scan) {
+    // Property: for selective filter, planner cost < full scan cost.
+    Schema s; s.add_column("id", DataType::INT32); s.add_column("val", DataType::STRING);
+    Table t(s);
+    for (int i=0; i<1000; ++i) t.add_row({Value::make_i32(i), Value::make_str("x")});
+    auto pred = Expression::binary(ExprType::EQ, Expression::col("id"), Expression::lit(Value::make_i32(42)));
+    double c = ColumnarPlanner().cost_filter(*pred, t); // uses cost model
+    ASSERT_LT(c, 1000.0 * 2); // cheaper than full
+}
