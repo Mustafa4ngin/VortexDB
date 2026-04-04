@@ -16,7 +16,7 @@ public:
 
     DataType type() const { return type_; }
     size_t size() const { return count_; }
-    bool empty() const { return count_ == 0; }
+    bool empty() const noexcept { return count_ == 0; }
 
     void push_i32(int32_t v) { i32_.push_back(v); null_.push_back(0); count_++; }
     void push_i64(int64_t v) { i64_.push_back(v); null_.push_back(0); count_++; }
@@ -167,7 +167,7 @@ public:
     const Schema& schema() const { return schema_; }
     size_t row_count() const;
     size_t column_count() const { return columns_.size(); }
-    bool empty() const { return row_count() == 0; }
+    bool empty() const noexcept { return row_count() == 0; }
 
     void add_row(const std::vector<Value>& values);
     Value get_value(size_t row, size_t col) const;
