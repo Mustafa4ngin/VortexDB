@@ -1,6 +1,8 @@
 #pragma once
 #include "tundra/types.h"
 #include "tundra/crc32.h"
+#include "tundra/table.h"
+#include "tundra/schema.h"
 #include <vector>
 #include <string>
 #include <cstdint>
