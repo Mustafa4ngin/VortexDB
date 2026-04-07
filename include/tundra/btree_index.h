@@ -43,7 +43,7 @@ public:
         return tree_.remove(key);
     }
 
-    size_t size() const { return tree_.size(); }
+    size_t size() const noexcept { return tree_.size(); }
 
     // High-quality integration: build index from a ColumnVector (typed, efficient)
     template <typename T>
