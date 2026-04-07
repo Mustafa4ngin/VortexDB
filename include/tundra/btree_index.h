@@ -90,11 +90,6 @@ size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const 
  * For integration with execution (indexed scans).
  */
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    // Real: traverse tree for count estimate (perf for optimizer).
-    auto res = range_scan(lo, hi); // reuse
-    return res.size();
-}
 
 
 /**
@@ -102,11 +97,6 @@ size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const 
  * For integration with execution (indexed scans).
  */
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    // Real: traverse tree for count estimate (perf for optimizer).
-    auto res = range_scan(lo, hi); // reuse
-    return res.size();
-}
 
 
 /**
@@ -114,11 +104,6 @@ size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const 
  * For integration with execution (indexed scans).
  */
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    // Real: traverse tree for count estimate (perf for optimizer).
-    auto res = range_scan(lo, hi); // reuse
-    return res.size();
-}
 
 
 /**
@@ -148,25 +133,11 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size(); // real: tree walk without full material
-}
 
 template <typename Key, typename RowId, int ORDER>
 class BTreeIterator { /* stub for range iter, high-quality API */ };
 
-template <typename Key, typename RowId, int ORDER>
-void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
-    for (auto& p : data) insert(p.first, p.second);
-}
-
-template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
-
-template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
+// (Duplicate BTreeIterator stubs removed for ODR. Single canonical stub retained.)
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -174,12 +145,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -187,12 +154,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -200,12 +163,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -213,12 +172,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -226,12 +181,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -239,12 +190,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -252,12 +199,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -265,12 +208,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -278,12 +217,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -291,12 +226,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -304,12 +235,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -317,12 +244,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -330,12 +253,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -343,12 +262,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -356,12 +271,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -369,12 +280,8 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
-}
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
 
 template <typename Key, typename RowId, int ORDER>
 void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
@@ -382,10 +289,15 @@ void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, R
 }
 
 template <typename Key, typename RowId, int ORDER>
-size_t BTreeIndex<Key, RowId, ORDER>::estimate_cardinality(const Key& lo, const Key& hi) const {
-    return range_scan(lo, hi).size();
+
+template <typename Key, typename RowId, int ORDER>
+
+template <typename Key, typename RowId, int ORDER>
+void BTreeIndex<Key, RowId, ORDER>::bulk_load(const std::vector<std::pair<Key, RowId>>& data) {
+    for (auto& p : data) insert(p.first, p.second);
 }
 
 template <typename Key, typename RowId, int ORDER>
-class BTreeIterator {};
+
+template <typename Key, typename RowId, int ORDER>
 

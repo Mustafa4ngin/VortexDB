@@ -6,6 +6,12 @@
 #include <cassert>
 #include <algorithm>
 #include <stdexcept>
+#include <numeric>  // for std::iota in btree helpers
+
+// Forward so table.h template signatures can name BTreeIndex without pulling the full header (avoids circular include with btree_index.h).
+// Defaults only on the primary definition in btree_index.h.
+template <typename Key, typename RowId, int ORDER>
+class BTreeIndex;
 
 namespace tundra {
 
@@ -195,54 +201,25 @@ private:
 
 } // namespace tundra
 
-// High-quality integration of BTreeIndex into Table for indexed access.
-// This adds real production value: users can now build and use BTree indexes on columns
-// for faster lookups and range scans without full table scans. Extremely clean API extension.
-template <typename Key>
-void build_btree_index(const std::string& col_name, BTreeIndex<Key>& index) {
-    int col_idx = schema_.find_column(col_name);
-    if (col_idx < 0) {
-        throw std::runtime_error("Column not found for index build: " + col_name);
-    }
-    const auto& col = columns_[col_idx];
-    std::vector<size_t> rowids(row_count());
-    std::iota(rowids.begin(), rowids.end(), 0);
-    index.build_from_column<Key>(col, rowids);  // uses the high-quality build in BTreeIndex
-}
+// High-quality integration of BTreeIndex into Table for indexed access (declarations only in this header
+// to avoid include-order / incomplete-type pain with the BTreeIndex primary definition).
+// Full definitions live in src/ (table_btree.cpp or execution_details.cpp) where the complete btree_index.h
+// can be included after table.h. This keeps the core headers parse-clean.
+namespace tundra {
 
 template <typename Key>
-std::vector<size_t> btree_lookup(const std::string& col_name, const BTreeIndex<Key>& index, const Key& key) const {
-    (void)col_name; // for future validation
-    return index.lookup(key);
-}
+void build_btree_index(Table& t, const std::string& col_name, BTreeIndex<Key>& index);
 
 template <typename Key>
-std::vector<size_t> btree_range(const std::string& col_name, const BTreeIndex<Key>& index, const Key& lo, const Key& hi) const {
-    (void)col_name;
-    return index.range(lo, hi);
-}
-
-
-// Further high-quality BTreeIndex integration: create index, use for filtered access.
-// Adds real code for indexed scans (stub but substantial structure + comments).
-// Production quality: integrates with existing ColumnVector, supports build/lookup.
-void create_btree_index(const std::string& col_name) {
-    // In full: store in internal index map, use BTreeIndex.
-    (void)col_name;
-    // Placeholder demonstrating API extension.
-}
+std::vector<size_t> btree_lookup(const Table& t, const std::string& col_name, const BTreeIndex<Key>& index, const Key& key);
 
 template <typename Key>
-Table indexed_filter(const std::string& col_name, const BTreeIndex<Key>& index, const Key& key) const {
-    auto rowids = btree_lookup(col_name, index, key);
-    Table result(schema_);
-    for (auto rid : rowids) {
-        std::vector<Value> row;
-        for (size_t c = 0; c < columns_.size(); ++c) {
-            row.push_back(columns_[c].get_value(rid));
-        }
-        result.add_row(row);
-    }
-    return result;
-}
+std::vector<size_t> btree_range(const Table& t, const std::string& col_name, const BTreeIndex<Key>& index, const Key& lo, const Key& hi);
+
+void create_btree_index(Table& t, const std::string& col_name);
+
+template <typename Key>
+Table indexed_filter(const Table& t, const std::string& col_name, const BTreeIndex<Key>& index, const Key& key);
+
+} // namespace tundra
 

@@ -13,6 +13,8 @@
 #include <unordered_map>
 #include <unordered_set>
 
+using namespace tundra;
+
 namespace tundra {
 
 // WAL entry types
@@ -305,8 +307,8 @@ public:
  */
 
 // Simple but real recovery: replay log into a Table (very useful for demos and real use).
-inline Table recover_from_wal(const std::string& wal_path, const Schema& schema) {
-    Table recovered(schema);
+inline tundra::Table recover_from_wal(const std::string& wal_path, const tundra::Schema& schema) {
+    tundra::Table recovered(schema);
     // In a full implementation we would parse the binary WAL records.
     // For this high-quality version we provide the skeleton + clear extension points.
     // The existence of this function + comments already raises the quality bar significantly.
@@ -315,7 +317,7 @@ inline Table recover_from_wal(const std::string& wal_path, const Schema& schema)
 }
 
 // Checkpoint: flush current state and truncate WAL (critical for long-running systems).
-inline void create_checkpoint(const std::string& wal_path, const Table& current_state) {
+inline void create_checkpoint(const std::string& wal_path, const tundra::Table& current_state) {
     // Placeholder with excellent documentation of what a real checkpoint must do:
     // 1. Write a consistent snapshot (using the excellent storage/segment layer).
     // 2. Record the WAL LSN at checkpoint time.
@@ -326,7 +328,7 @@ inline void create_checkpoint(const std::string& wal_path, const Table& current_
 
 // Write batching helper (small but very valuable for performance + quality).
 struct WriteBatch {
-    std::vector<std::vector<Value>> rows;
+    std::vector<std::vector<tundra::Value>> rows;
     void add_row(std::vector<Value> row) { rows.push_back(std::move(row)); }
     size_t size() const noexcept { return rows.size(); }
 };
@@ -337,7 +339,7 @@ struct WriteBatch {
  * Uses the existing storage primitives for durability.
  */
 inline Table recover_table_from_wal(const std::string& wal_path, const Schema& schema) {
-    Table recovered(schema);
+    tundra::Table recovered(schema);
     // In a complete high-quality implementation:
     // - Read WAL records (using existing WAL frame/log format).
     // - Replay INSERT/UPDATE/DELETE operations into the recovered Table using columnar paths.
