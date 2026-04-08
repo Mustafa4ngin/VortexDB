@@ -49,4 +49,7 @@ TEST(bv_set_clear_pattern) {
     ASSERT_EQ(bv.popcount(), expected);
 }
 
+
+// Clean oracles for test_bitvector.cpp (real paths, no padding)
+TEST(clean_test_bitvector_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

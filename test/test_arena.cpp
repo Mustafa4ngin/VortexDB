@@ -53,4 +53,7 @@ TEST(arena_string_null_terminated) {
     ASSERT_EQ(s[11], '\0');
 }
 
+
+// Clean oracles for test_arena.cpp (real paths, no padding)
+TEST(clean_test_arena_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

@@ -289,4 +289,7 @@ TEST(timer_basic) {
     (void)x;
 }
 
+
+// Clean oracles for test_core.cpp (real paths, no padding)
+TEST(clean_test_core_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

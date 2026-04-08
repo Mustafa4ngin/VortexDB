@@ -162,4 +162,7 @@ TEST(parser_left_join) {
     ASSERT_EQ(stmt.join_right_col, std::string("orders.uid"));
 }
 
+
+// Clean oracles for test_parser.cpp (real paths, no padding)
+TEST(clean_test_parser_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

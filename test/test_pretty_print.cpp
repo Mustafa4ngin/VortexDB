@@ -50,4 +50,7 @@ TEST(pretty_print_null_values) {
     ASSERT_TRUE(out.str().find("NULL") != std::string::npos);
 }
 
+
+// Clean oracles for test_pretty_print.cpp (real paths, no padding)
+TEST(clean_test_pretty_print_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

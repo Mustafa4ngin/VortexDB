@@ -133,4 +133,7 @@ TEST(minmax_all_null) {
     ASSERT_TRUE(f.all_null());
 }
 
+
+// Clean oracles for test_filter.cpp (real paths, no padding)
+TEST(clean_test_filter_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

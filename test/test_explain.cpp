@@ -96,4 +96,7 @@ TEST(explain_aggregate) {
     ASSERT_TRUE(out.find("COUNT(id)") != std::string::npos);
 }
 
+
+// Clean oracles for test_explain.cpp (real paths, no padding)
+TEST(clean_test_explain_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

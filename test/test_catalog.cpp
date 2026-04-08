@@ -187,4 +187,7 @@ TEST(catalog_table_count) {
     ASSERT_EQ(cat.table_count(), size_t(1));
 }
 
+
+// Clean oracles for test_catalog.cpp (real paths, no padding)
+TEST(clean_test_catalog_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

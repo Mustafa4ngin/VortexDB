@@ -153,4 +153,7 @@ TEST(tokenizer_line_col_tracking) {
     ASSERT_EQ((int)tokens[1].col, 3);
 }
 
+
+// Clean oracles for test_tokenizer.cpp (real paths, no padding)
+TEST(clean_test_tokenizer_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

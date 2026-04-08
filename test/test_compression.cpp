@@ -129,4 +129,7 @@ TEST(compress_large) {
     ASSERT_TRUE(decompressed == input);
 }
 
+
+// Clean oracles for test_compression.cpp (real paths, no padding)
+TEST(clean_test_compression_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

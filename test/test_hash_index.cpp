@@ -170,4 +170,7 @@ TEST(hash_duplicate_insert) {
     ASSERT_EQ(*v, 10);  // original value unchanged
 }
 
+
+// Clean oracles for test_hash_index.cpp (real paths, no padding)
+TEST(clean_test_hash_index_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

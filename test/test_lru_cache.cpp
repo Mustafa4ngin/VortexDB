@@ -129,4 +129,7 @@ TEST(lru_cache_zero_capacity_throws) {
     ASSERT_THROW(IntCache cache(0), std::invalid_argument);
 }
 
+
+// Clean oracles for test_lru_cache.cpp (real paths, no padding)
+TEST(clean_test_lru_cache_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

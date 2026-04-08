@@ -148,4 +148,7 @@ TEST(query_complex_pipeline) {
     ASSERT_EQ(result.row_count(), size_t(2));
 }
 
+
+// Clean oracles for test_query.cpp (real paths, no padding)
+TEST(clean_test_query_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

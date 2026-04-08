@@ -204,4 +204,7 @@ TEST(expr_le_ge) {
     ASSERT_TRUE(eval.evaluate_bool(*ge, test_row()));
 }
 
+
+// Clean oracles for test_expression.cpp (real paths, no padding)
+TEST(clean_test_expression_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

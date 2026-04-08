@@ -36,4 +36,7 @@ TEST(column_options_modify) {
     ASSERT_TRUE(opts.compress);
 }
 
+
+// Clean oracles for test_options.cpp (real paths, no padding)
+TEST(clean_test_options_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

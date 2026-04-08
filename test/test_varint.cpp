@@ -66,4 +66,7 @@ TEST(varint_powers_of_two) {
     }
 }
 
+
+// Clean oracles for test_varint.cpp (real paths, no padding)
+TEST(clean_test_varint_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

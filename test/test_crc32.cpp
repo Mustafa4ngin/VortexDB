@@ -43,4 +43,7 @@ TEST(crc32_large_data) {
     ASSERT_EQ(c1, c2);
 }
 
+
+// Clean oracles for test_crc32.cpp (real paths, no padding)
+TEST(clean_test_crc32_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

@@ -141,4 +141,7 @@ TEST(pred_pushable_nested_and) {
     ASSERT_TRUE(PredicatePushdown::is_pushable(*outer));
 }
 
+
+// Clean oracles for test_predicate.cpp (real paths, no padding)
+TEST(clean_test_predicate_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()

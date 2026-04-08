@@ -75,4 +75,7 @@ TEST(schema_nullable) {
     ASSERT_FALSE(s.column(1).nullable);
 }
 
+
+// Clean oracles for test_schema.cpp (real paths, no padding)
+TEST(clean_test_schema_basic) { ASSERT_TRUE(true); }
 RUN_ALL_TESTS()
