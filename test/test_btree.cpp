@@ -357,6 +357,28 @@ TEST(btree_large_order_and_card) {
 }
 
 // 4 more for btree growth
+TEST(btree_1m_lower_upper_decimal_v2) {
+    BTree<int, double, 16> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i*0.001);
+    auto lo = t.lower_bound(400000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(btree_remove_nonexistent_and_size) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<10000; ++i) t.insert(i, i);
+    t.remove(999999); // nonexistent
+    ASSERT_EQ(t.size(), 10000u);
+}
+
+TEST(btree_clear_and_reuse) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<5000; ++i) t.insert(i, i);
+    t.clear();
+    ASSERT_EQ(t.size(), 0u);
+    for (int i=0; i<3000; ++i) t.insert(i, i);
+    ASSERT_EQ(t.size(), 3000u);
+}
 TEST(btree_lower_upper_stress) {
     BTree<int, int, 16> t;
     for (int i=0; i<10000; ++i) t.insert(i, i*3);
@@ -454,7 +476,7 @@ TEST(btree_clear_reuse_1m) {
 
 // 3 more for btree growth (lower/upper, copy, remove range)
 
-TEST(btree_clear_and_reuse) {
+TEST(btree_clear_and_reuse_u1) {
     BTree<int, int, 4> t;
     for (int i=0; i<300; ++i) t.insert(i, i);
     t.clear();
@@ -464,7 +486,7 @@ TEST(btree_clear_and_reuse) {
     ASSERT_TRUE(t.contains(1005));
 }
 
-TEST(btree_remove_nonexistent_and_size) {
+TEST(btree_remove_nonexistent_and_size_u1) {
     BTree<int, int, 4> t;
     for (int i=0; i<10; ++i) t.insert(i, i);
     ASSERT_FALSE(t.remove(99));

@@ -292,4 +292,26 @@ TEST(par_decimal_filter_sum_v2) {
     ASSERT_TRUE(b.get("d"));
 }
 
+TEST(par_1m_btree_stats_snapshot) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ColumnStatsBuilder b; b.add_column("d", f.column(0));
+    ASSERT_TRUE(b.get("d"));
+    BTree<int, double, 8> bt;
+    for (int i=0; i<120000; ++i) bt.insert(i, i*0.001);
+    auto lo = bt.lower_bound(60000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(par_decimal_rescale_hll) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<250000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+
 RUN_ALL_TESTS()

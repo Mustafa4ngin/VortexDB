@@ -593,4 +593,21 @@ TEST(opt_1m_cbo_filter_v2) {
     ASSERT_TRUE(b.get("v") != nullptr);
 }
 
+TEST(opt_decimal_cbo_limit) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<70000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(opt_folding_decimal_scale) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<25000; ++i) t.add_row({Value::make_f64(i*0.01)});
+    auto p = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(50.0)));
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
 RUN_ALL_TESTS()

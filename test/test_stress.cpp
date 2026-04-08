@@ -227,4 +227,43 @@ TEST(stress_1m_decimal_vectorized_v2) {
     ASSERT_TRUE(b.get("d"));
 }
 
+TEST(stress_1m_btree_lower_upper_card_v3) {
+    BTree<int, int, 32> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(300000);
+    ASSERT_GE(lo.size(), 1000u);
+    for (int i=500000; i<600000; ++i) bt.remove(i);
+    ASSERT_EQ(bt.size(), 900000u);
+}
+
+TEST(stress_parallel_snapshot_btree_stats_v3) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<300000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ColumnStatsBuilder b; b.add_column("d", f.column(0));
+    ASSERT_TRUE(b.get("d"));
+    BTree<int, double, 8> bt;
+    for (int i=0; i<90000; ++i) bt.insert(i, i*0.001);
+    auto lo = bt.lower_bound(30000);
+    ASSERT_GE(lo.size(), 100u);
+}
+
+TEST(stress_wal_decimal_recovery_stats_v2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(7);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<40000; ++i) t.add_row({Value::make_f64(i*0.0002)});
+    std::vector<uint8_t> pay(16,3);
+    w.log_insert(7, "s", pay);
+    w.log_commit(7);
+    auto rec = recover_table_from_wal_typed(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d"));
+    std::filesystem::remove(path);
+}
+
 RUN_ALL_TESTS()
