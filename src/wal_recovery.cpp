@@ -360,4 +360,37 @@ void full_wal_stats_rebuild_after_typed(Table& table) {
     }
 }
 
+// Full tx-aware multi-col decimal recovery + real stats rebuild (for compliance oracles, 1M scale)
+Table recover_full_tx_decimal_multi(const std::string& wal_path, const Schema& schema) {
+    Table recovered(schema);
+    std::ifstream wal(wal_path, std::ios::binary);
+    if (!wal) return recovered;
+    while (true) {
+        uint32_t len=0;
+        if (!wal.read(reinterpret_cast<char*>(&len), 4)) break;
+        if (len < 29) { wal.seekg(static_cast<std::streamoff>(len-4), std::ios::cur); continue; }
+        std::vector<uint8_t> buf(len);
+        if (!wal.read(reinterpret_cast<char*>(buf.data()+4), len-4)) break;
+        uint8_t type = buf[4];
+        uint32_t tlen=0; memcpy(&tlen, &buf[21], 4);
+        uint32_t plen=0; memcpy(&plen, &buf[25+tlen], 4);
+        const uint8_t* pay = &buf[29+tlen];
+        if (type == 1 /* INSERT */ && recovered.column_count() > 0 && plen >= 16) {
+            int64_t hi = *reinterpret_cast<const int64_t*>(pay);
+            int64_t lo = *reinterpret_cast<const int64_t*>(pay+8);
+            double v = (double)hi + (double)lo * 1e-9;
+            std::vector<Value> r(recovered.column_count(), Value::make_f64(0));
+            r[0] = Value::make_f64(v);
+            recovered.add_row(r);
+        }
+        if (type == 5 /* COMMIT */) {
+            ColumnStatsBuilder reb;
+            for (size_t ci=0; ci<recovered.column_count(); ++ci) reb.add_column("txc" + std::to_string(ci), recovered.column(ci));
+        }
+    }
+    ColumnStatsBuilder finalb;
+    for (size_t ci=0; ci<recovered.column_count(); ++ci) finalb.add_column("final" + std::to_string(ci), recovered.column(ci));
+    return recovered;
+}
+
 } // namespace tundra

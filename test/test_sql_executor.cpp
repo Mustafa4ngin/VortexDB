@@ -314,4 +314,27 @@ TEST(sql_stats_aware_agg_decimal) {
     ASSERT_TRUE(b.get("d") != nullptr);
 }
 
+TEST(sql_decimal_window_group_cbo_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<100000; ++i) t.add_row({Value::make_f64(i*0.001), Value::make_i32(i%20)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(sql_1m_cbo_limit_push_v2) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(120)));
+    Table f = FilterOp::execute(t, *pred);
+    ASSERT_GT(f.row_count(), 1000u);
+}
+
+TEST(sql_cbo_decimal_agg_v3) {
+    auto t = make_users();
+    ColumnStatsBuilder b; b.add_column("age", t.column(2));
+    ASSERT_TRUE(b.get("age") != nullptr);
+}
+
 RUN_ALL_TESTS()

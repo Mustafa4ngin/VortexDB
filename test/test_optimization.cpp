@@ -610,4 +610,39 @@ TEST(opt_folding_decimal_scale) {
     ASSERT_TRUE(b.get("d") != nullptr);
 }
 
+TEST(opt_cbo_cost_monotonic_hll_hist_v3) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<60000; ++i) t.add_row({Value::make_i32(i%1000)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    auto* st = b.get("v");
+    ASSERT_TRUE(st != nullptr);
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    double c1 = cm.estimate_cost(*p, t, nullptr);
+    auto p2 = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(500)));
+    double c2 = cm.estimate_cost(*p2, t, nullptr);
+    ASSERT_LE(c1, c2 + 1e-9);
+}
+
+TEST(opt_stats_matrix_selectivity_v3) {
+    Schema s; s.add_column("a", DataType::INT32); s.add_column("b", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<40000; ++i) t.add_row({Value::make_i32(i%500), Value::make_i32(i%300)});
+    ColumnStatsBuilder b; b.add_column("a", t.column(0)); b.add_column("b", t.column(1));
+    std::vector<std::vector<double>> mat;
+    b.selectivity_matrix({"a","b"}, mat);
+    ASSERT_GE(mat.size(), 1u);
+}
+
+TEST(opt_1m_cbo_filter_v3) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(1100)));
+    Table f = FilterOp::execute(t, *pred);
+    ColumnStatsBuilder b; b.add_column("v", f.column(0));
+    ASSERT_TRUE(b.get("v") != nullptr);
+}
+
 RUN_ALL_TESTS()

@@ -276,4 +276,28 @@ TEST(index_lower_upper_1m_v3) {
     ASSERT_GE(lo.size(), 1000u);
 }
 
+TEST(index_btree_1m_decimal_card_v2) {
+    BTree<int, double, 32> bt;
+    for (int i=0; i<600000; ++i) bt.insert(i, i*0.001);
+    auto r = bt.range_scan(150000, 250000);
+    ASSERT_GE(r.size(), 1000u);
+}
+
+TEST(index_mgr_stats_rebuild_decimal_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<150000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    IndexManager mgr;
+    mgr.create_index("idx_sd2", t, "d", IndexType::BTREE);
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(index_lower_upper_1m_v4) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<350000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(180000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
 RUN_ALL_TESTS()
