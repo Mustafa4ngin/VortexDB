@@ -258,4 +258,35 @@ TEST(sql_btree_decimal_hll) {
     ASSERT_GE(lo.size(), 1000u);
 }
 
+TEST(sql_cbo_decimal_agg_v2) {
+    auto t = make_users();
+    ColumnStatsBuilder b; b.add_column("age", t.column(2));
+    ASSERT_TRUE(b.get("age") != nullptr);
+}
+
+TEST(sql_1m_cbo_filter_v2) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(5000)));
+    Table f = FilterOp::execute(t, *pred);
+    ASSERT_GT(f.row_count(), 1000u);
+}
+
+TEST(sql_decimal_scale_roundtrip_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<9000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+
+TEST(sql_cbo_stats_agg_v2) {
+    auto t = make_users();
+    auto pred = Expression::binary(ExprType::GE, Expression::col("age"), Expression::lit(Value::make_i32(25)));
+    Table f = FilterOp::execute(t, *pred);
+    ColumnStatsBuilder b; b.add_column("age", f.column(2));
+    ASSERT_TRUE(b.get("age") != nullptr);
+}
+
 RUN_ALL_TESTS()

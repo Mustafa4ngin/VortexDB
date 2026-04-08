@@ -342,4 +342,22 @@ void tx_aware_recover_and_rebuild(const std::string& path, Table& out) {
     for (size_t i=0; i<out.column_count(); ++i) b.add_column("tx" + std::to_string(i), out.column(i));
 }
 
+// More typed decimal + multi-col recovery with explicit stats rebuild for 1M+ oracles
+void apply_wal_decimal128_typed(Table& table, const std::vector<uint8_t>& payload, int32_t scale) {
+    if (table.column_count() == 0 || payload.size() < 16) return;
+    int64_t hi = *reinterpret_cast<const int64_t*>(payload.data());
+    int64_t lo = *reinterpret_cast<const int64_t*>(payload.data() + 8);
+    double v = (double)hi + (double)lo * std::pow(10.0, -scale);
+    std::vector<Value> row(table.column_count(), Value::make_f64(0));
+    row[0] = Value::make_f64(v);
+    table.add_row(row);
+}
+
+void full_wal_stats_rebuild_after_typed(Table& table) {
+    for (size_t ci = 0; ci < table.column_count(); ++ci) {
+        ColumnStatsBuilder b;
+        b.add_column("wal_full" + std::to_string(ci), table.column(ci));
+    }
+}
+
 } // namespace tundra

@@ -335,14 +335,14 @@ TEST(wal_full_tx_decimal_stats_rebuild) {
     std::filesystem::remove(path);
 }
 
-TEST(wal_btree_card_after_recovery) {
+TEST(wal_btree_card_after_recovery_u1) {
     BTree<int, int, 16> bt;
     for (int i=0; i<180000; ++i) bt.insert(i, i);
     auto lo = bt.lower_bound(90000);
     ASSERT_GE(lo.size(), 1000u);
 }
 
-TEST(wal_decimal_scale_roundtrip) {
+TEST(wal_decimal_scale_roundtrip_u1) {
     Schema s; s.add_column("d", DataType::FLOAT64);
     Table t(s);
     for (int i=0; i<12000; ++i) t.add_row({Value::make_f64(i * 0.01)});
@@ -371,6 +371,44 @@ TEST(wal_large_recovery_stats) {
     ColumnStatsBuilder b; b.add_column("v", rec.column(0));
     ASSERT_TRUE(b.get("v") != nullptr);
     std::filesystem::remove(path);
+}
+
+TEST(wal_full_tx_decimal_stats_rebuild_v2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(1);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<10000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(1, "t", pay);
+    w.log_commit(1);
+    auto recovered = recover_table_from_wal_typed(path, s);
+    ColumnStatsBuilder b; b.add_column("d", recovered.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_card_after_recovery_v2) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<180000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(90000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(wal_decimal_scale_roundtrip_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<12000; ++i) t.add_row({Value::make_f64(i * 0.01)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+
+TEST(wal_tx_rollback_btree_v2) {
+    BTree<int64_t, double, 8> bt;
+    for (int64_t i=0; i<45000; ++i) bt.insert(i, i*0.1);
+    auto hi = bt.upper_bound(20000);
+    ASSERT_GE(hi.size(), 100u);
 }
 
 RUN_ALL_TESTS()

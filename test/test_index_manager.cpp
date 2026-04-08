@@ -220,4 +220,36 @@ TEST(index_hash_decimal) {
     ASSERT_TRUE(mgr.has_index("idx_h"));
 }
 
+TEST(index_btree_1m_card_v2) {
+    BTree<int, int, 64> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    auto r = bt.range_scan(100000, 200000);
+    ASSERT_GE(r.size(), 1000u);
+}
+
+TEST(index_mgr_btree_decimal_stats_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<180000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    IndexManager mgr;
+    mgr.create_index("idx_d", t, "d", IndexType::BTREE);
+    ASSERT_TRUE(mgr.has_index("idx_d"));
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(index_lower_upper_1m_v2) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<220000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(120000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(index_mgr_create_many_card_v2) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    for (int i=0; i<8; ++i) mgr.create_index("idx_m" + std::to_string(i), t, "id");
+    ASSERT_GE(mgr.index_count(), size_t(3));
+}
+
 RUN_ALL_TESTS()

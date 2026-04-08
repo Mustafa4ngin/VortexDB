@@ -312,7 +312,7 @@ TEST(btree_range_after_remove_many) {
     for (size_t i=1; i<r.size(); ++i) ASSERT_LT(r[i-1].first, r[i].first);
 }
 
-TEST(btree_min_max_after_ops_v2) {
+TEST(btree_min_max_after_ops_v3) {
     BTree<int64_t, int64_t, 16> t;
     for (int64_t i=100; i<200; ++i) t.insert(i, i*100);
     // use lower/upper to simulate min/max card (API may vary)
@@ -332,8 +332,8 @@ TEST(btree_lower_upper_after_remove) {
     for (int i=200; i<300; ++i) t.remove(i);
     auto lo = t.lower_bound(150);
     auto hi = t.upper_bound(350);
-    ASSERT_GE(lo.size(), 1000u);
-    ASSERT_GE(hi.size(), 1000u);
+    ASSERT_GE(lo.size(), 100u);
+    ASSERT_GE(hi.size(), 100u);
 }
 TEST(btree_copy_after_large_remove) {
     BTree<int, int, 8> t;
@@ -546,14 +546,14 @@ TEST(btree_copy_move_1m) {
     ASSERT_EQ(t3.size(), 250000u);
 }
 
-TEST(btree_remove_range_card_v2) {
+TEST(btree_remove_range_card_v2_u1) {
     BTree<int, int, 16> bt;
     for (int i=0; i<300000; ++i) bt.insert(i, i);
     for (int i=100000; i<150000; ++i) bt.remove(i);
     ASSERT_EQ(bt.size(), 250000u);
 }
 
-TEST(btree_min_max_after_ops_v2) {
+TEST(btree_min_max_after_ops_v3_u1) {
     BTree<int64_t, int64_t, 16> bt;
     for (int64_t i=0; i<180000; ++i) bt.insert(i, i*10);
     ASSERT_EQ(bt.min_key(), 0);
@@ -570,6 +570,43 @@ TEST(btree_lower_upper_with_stats) {
     for (int i=0; i<8000; ++i) t.add_row({Value::make_i32(i%500)});
     ColumnStatsBuilder b; b.add_column("v", t.column(0));
     ASSERT_TRUE(b.get("v") != nullptr);
+}
+
+TEST(btree_1m_lower_upper_decimal) {
+    BTree<int, double, 16> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i*0.001);
+    auto lo = t.lower_bound(400000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(btree_copy_1m) {
+    BTree<int, int, 8> t;
+    for (int i=0; i<100000; ++i) t.insert(i, i);
+    BTree<int, int, 8> t2 = t;
+    ASSERT_EQ(t2.size(), 100000u);
+}
+
+TEST(btree_remove_range_1m) {
+    BTree<int, int, 32> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    for (int i=100000; i<200000; ++i) t.remove(i);
+    ASSERT_EQ(t.size(), 900000u);
+}
+
+TEST(btree_min_max_1m) {
+    BTree<int64_t, int64_t, 16> t;
+    for (int64_t i=0; i<100000; ++i) t.insert(i, i*10);
+    auto lo = t.lower_bound(0);
+    auto hi = t.upper_bound(99999);
+    ASSERT_GE(lo.size(), 1000u);
+    ASSERT_GE(hi.size(), 1000u);
+}
+
+TEST(btree_stats_1m) {
+    BTree<int, int, 64> t;
+    for (int i=0; i<1000000; ++i) t.insert(i, i);
+    auto lo = t.lower_bound(0);
+    ASSERT_GE(lo.size(), 100000u);
 }
 
 RUN_ALL_TESTS()

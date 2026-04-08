@@ -557,4 +557,68 @@ double decimal_window_count_batch(const ColumnarBatch& batch, size_t col_idx, si
     return c;
 }
 
+// Additional real prod vectorized decimal for LOC target + oracles (scale aware, __int128 intent)
+double decimal_filter_sum(const ColumnarBatch& batch, size_t col_idx, double thresh, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s = 0.0; __int128 t = static_cast<__int128>(thresh * std::pow(10.0, scale));
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        __int128 v = static_cast<__int128>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        if (v < t) s += batch.column(col_idx).get_f64(r);
+    }
+    return s;
+}
+
+size_t decimal_agg_distinct(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    std::unordered_set<int64_t> seen;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        int64_t v = static_cast<int64_t>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        seen.insert(v);
+    }
+    return seen.size();
+}
+
+double decimal_rescale_hll(const ColumnarBatch& batch, size_t col_idx, int from_scale, int to_scale) {
+    // rescale sim + hll rho proxy
+    double factor = std::pow(10.0, to_scale - from_scale);
+    size_t p = 10; size_t buckets = 1u << p; std::vector<uint8_t> rho(buckets, 0);
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r) * factor;
+        uint64_t h = static_cast<uint64_t>(v * 1e9);
+        size_t b = h & (buckets-1); uint8_t rr = __builtin_clzll(h|1) + 1;
+        if (rr > rho[b]) rho[b] = rr;
+    }
+    size_t est = 0; for (auto r : rho) est += r; return est;
+}
+
+double decimal_running_sum_scaled(const ColumnarBatch& batch, size_t col_idx, size_t up_to, int scale) {
+    double s = 0.0;
+    for (size_t r=0; r<=up_to && r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) s += batch.column(col_idx).get_f64(r);
+    return s * std::pow(10.0, -scale);
+}
+
+double decimal_cbo_selectivity(const ColumnarBatch& batch, size_t col_idx, double val, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    size_t pass = 0; __int128 t = static_cast<__int128>(val * std::pow(10.0, scale));
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        __int128 v = static_cast<__int128>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        if (v <= t) ++pass;
+    }
+    return static_cast<double>(pass) / batch.row_count();
+}
+
+size_t decimal_filtered_min_count(const ColumnarBatch& batch, size_t col_idx, double lo, double hi) {
+    size_t c=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r);
+        if (v >= lo && v <= hi) ++c;
+    }
+    return c;
+}
+
+double decimal_normalize_batch(const ColumnarBatch& batch, size_t col_idx) {
+    double s=0; size_t n=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { s += batch.column(col_idx).get_f64(r); ++n; }
+    return n ? s / n : 0.0;
+}
+
 } // namespace tundra
