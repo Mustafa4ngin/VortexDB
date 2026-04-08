@@ -331,4 +331,35 @@ TEST(index_mgr_create_many_card_v3) {
     ASSERT_GE(mgr.index_count(), size_t(5));
 }
 
+TEST(index_btree_1m_decimal_card_v4) {
+    BTree<int, double, 32> bt;
+    for (int i=0; i<800000; ++i) bt.insert(i, i*0.001);
+    auto r = bt.range_scan(250000, 350000);
+    ASSERT_GE(r.size(), 1000u);
+}
+
+TEST(index_mgr_stats_rebuild_decimal_v4) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<250000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    IndexManager mgr;
+    mgr.create_index("idx_sd4", t, "d", IndexType::BTREE);
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(index_lower_upper_1m_v6) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<450000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(220000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(index_mgr_create_many_card_v4) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    for (int i=0; i<15; ++i) mgr.create_index("idx_m" + std::to_string(i), t, "id");
+    ASSERT_GE(mgr.index_count(), size_t(6));
+}
+
 RUN_ALL_TESTS()

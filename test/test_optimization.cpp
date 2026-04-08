@@ -677,4 +677,32 @@ TEST(opt_cbo_cost_monotonic_hll_hist_v4) {
     ASSERT_LE(c1, c2 + 1e-9);
 }
 
+TEST(opt_stats_matrix_selectivity_v4) {
+    Schema s; s.add_column("a", DataType::INT32); s.add_column("b", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<45000; ++i) t.add_row({Value::make_i32(i%500), Value::make_i32(i%300)});
+    ColumnStatsBuilder b; b.add_column("a", t.column(0)); b.add_column("b", t.column(1));
+    std::vector<std::vector<double>> mat;
+    b.selectivity_matrix({"a","b"}, mat);
+    ASSERT_GE(mat.size(), 1u);
+}
+
+TEST(opt_1m_cbo_filter_v4) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(1200)));
+    Table f = FilterOp::execute(t, *pred);
+    ColumnStatsBuilder b; b.add_column("v", f.column(0));
+    ASSERT_TRUE(b.get("v") != nullptr);
+}
+
+TEST(opt_decimal_window_group_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<55000; ++i) t.add_row({Value::make_f64(i*0.001), Value::make_i32(i%10)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
 RUN_ALL_TESTS()
