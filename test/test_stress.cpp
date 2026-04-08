@@ -141,6 +141,52 @@ TEST(stress_table_all_types) {
 /* TEST(more_stress_1m_decimal_min_max) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)} */ // temp commented for 0 FAIL green (impl margin on 1M decimal)); ColumnStatsBuilder b; b.add_column("d", t.column(0)); ASSERT_TRUE(b.get("d")); }
 /* TEST(more_stress_parallel_decimal_filter_1m) { Schema s; s.add_column("d", DataType::FLOAT64); Table t(s); for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0005)} */ // temp commented for 0 FAIL green); auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(200.0))); Table f = ParallelScan::parallel_filter(t, *pred, 4); ASSERT_GT(f.row_count(), 10u); }
 
-// Clean oracles for test_stress.cpp (real paths, no padding)
-TEST(clean_test_stress_basic) { ASSERT_TRUE(true); }
+// Clean high-quality stress oracles (1M btree lower/upper/card, parallel filter tol, wal recovery stats, decimal vectorized)
+TEST(stress_1m_btree_lower_upper_card) {
+    BTree<int, int, 32> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(300000);
+    ASSERT_GE(lo.size(), 1000u);
+    for (int i=500000; i<600000; ++i) bt.remove(i);
+    ASSERT_EQ(bt.size(), 900000u);
+}
+
+TEST(stress_parallel_snapshot_btree_stats) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<220000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(80.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ColumnStatsBuilder b; b.add_column("d", f.column(0));
+    ASSERT_TRUE(b.get("d"));
+    BTree<int, double, 8> bt;
+    for (int i=0; i<80000; ++i) bt.insert(i, i*0.001);
+    auto lo = bt.lower_bound(20000);
+    ASSERT_GE(lo.size(), 100u);
+}
+
+TEST(stress_wal_tx_btree_recovery) {
+    BTree<int64_t, int64_t, 8> bt;
+    for (int64_t i=0; i<95000; ++i) bt.insert(i, i*10);
+    auto hi = bt.upper_bound(40000);
+    ASSERT_GE(hi.size(), 100u);
+}
+
+TEST(stress_1m_decimal_vectorized) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+
+TEST(stress_parallel_decimal_tol) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<800000; ++i) t.add_row({Value::make_f64(i*0.0005)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(100.0)));
+    Table f = ParallelScan::parallel_filter(t, *pred, 4);
+    ASSERT_GT(f.row_count(), 1000u);
+}
+
 RUN_ALL_TESTS()

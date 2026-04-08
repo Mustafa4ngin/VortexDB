@@ -178,6 +178,46 @@ TEST(index_string_column_hash) {
 
 // +8 more index (btree large card, range, drop/create, string, hash, lower proxy)
 
-// Clean oracles for test_index_manager.cpp (real paths, no padding)
-TEST(clean_test_index_manager_basic) { ASSERT_TRUE(true); }
+// Clean high-quality index oracles (btree 1M card, decimal stats, lower/upper, mgr create/lookup, hash/string)
+TEST(index_btree_1m_card) {
+    BTree<int, int, 64> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    auto r = bt.range_scan(100000, 200000);
+    ASSERT_GE(r.size(), 1000u);
+}
+
+TEST(index_mgr_btree_decimal_stats) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<180000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    IndexManager mgr;
+    mgr.create_index("idx_d", t, "d", IndexType::BTREE);
+    ASSERT_TRUE(mgr.has_index("idx_d"));
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(index_lower_upper_1m) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<220000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(120000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(index_mgr_create_many_card) {
+    Table t = make_test_table();
+    IndexManager mgr;
+    for (int i=0; i<8; ++i) mgr.create_index("idx_m" + std::to_string(i), t, "id");
+    ASSERT_GE(mgr.index_count(), size_t(3));
+}
+
+TEST(index_hash_decimal) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<90000; ++i) t.add_row({Value::make_f64(i*0.01)});
+    IndexManager mgr;
+    mgr.create_index("idx_h", t, "d", IndexType::HASH);
+    ASSERT_TRUE(mgr.has_index("idx_h"));
+}
+
 RUN_ALL_TESTS()

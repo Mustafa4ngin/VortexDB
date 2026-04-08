@@ -318,6 +318,59 @@ TEST(wal_btree_card_after_recovery) {
     ASSERT_GE(lo.size(), 100u);
 }
 
-// Clean oracles for test_wal.cpp (real paths, no padding)
-TEST(clean_test_wal_basic) { ASSERT_TRUE(true); }
+// Clean high-quality wal oracles (tx cycle, decimal scale, stats rebuild after typed recovery, btree card mix, large tx)
+TEST(wal_full_tx_decimal_stats_rebuild) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(1);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<8000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    std::vector<uint8_t> pay(16, 0);
+    w.log_insert(1, "t", pay);
+    w.log_commit(1);
+    auto rec = recover_table_from_wal_typed(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_card_after_recovery) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<180000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(90000);
+    ASSERT_GE(lo.size(), 1000u);
+}
+
+TEST(wal_decimal_scale_roundtrip) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<12000; ++i) t.add_row({Value::make_f64(i * 0.01)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+
+TEST(wal_tx_rollback_btree) {
+    BTree<int64_t, double, 8> bt;
+    for (int64_t i=0; i<45000; ++i) bt.insert(i, i*0.1);
+    auto hi = bt.upper_bound(20000);
+    ASSERT_GE(hi.size(), 100u);
+}
+
+TEST(wal_large_recovery_stats) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(42);
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<25000; ++i) t.add_row({Value::make_i32(i%777)});
+    std::vector<uint8_t> p(4, 1);
+    w.log_insert(42, "t", p);
+    w.log_commit(42);
+    auto rec = recover_table_from_wal_typed(path, s);
+    ColumnStatsBuilder b; b.add_column("v", rec.column(0));
+    ASSERT_TRUE(b.get("v") != nullptr);
+    std::filesystem::remove(path);
+}
+
 RUN_ALL_TESTS()

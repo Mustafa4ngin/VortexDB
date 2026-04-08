@@ -514,6 +514,48 @@ TEST(clean_zero_row) {
 
 // Additional unique opt oracles (clean, top level, no nesting)
 
-// Clean oracles for test_optimization.cpp (real paths, no padding)
-TEST(clean_test_optimization_basic) { ASSERT_TRUE(true); }
+// Clean high-quality opt oracles (cbo cost monotonic hll/hist, folding, stats matrix, card, 1M filter, decimal window/group)
+TEST(opt_cbo_cost_monotonic_hll_hist) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<50000; ++i) t.add_row({Value::make_i32(i%1000)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    auto* st = b.get("v");
+    ASSERT_TRUE(st != nullptr);
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    double c1 = cm.estimate_cost(*p, t, st);
+    auto p2 = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(500)));
+    double c2 = cm.estimate_cost(*p2, t, st);
+    ASSERT_LE(c1, c2 + 1e-9);
+}
+
+TEST(opt_stats_matrix_selectivity) {
+    Schema s; s.add_column("a", DataType::INT32); s.add_column("b", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<30000; ++i) t.add_row({Value::make_i32(i%500), Value::make_i32(i%300)});
+    ColumnStatsBuilder b; b.add_column("a", t.column(0)); b.add_column("b", t.column(1));
+    std::vector<std::vector<double>> mat;
+    b.selectivity_matrix({"a","b"}, mat);
+    ASSERT_GE(mat.size(), 1u);
+}
+
+TEST(opt_1m_cbo_filter) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000)});
+    auto pred = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(1000)));
+    Table f = FilterOp::execute(t, *pred);
+    ColumnStatsBuilder b; b.add_column("v", f.column(0));
+    ASSERT_TRUE(b.get("v") != nullptr);
+}
+
+TEST(opt_decimal_window_group) {
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("g", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<45000; ++i) t.add_row({Value::make_f64(i*0.001), Value::make_i32(i%10)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
 RUN_ALL_TESTS()
