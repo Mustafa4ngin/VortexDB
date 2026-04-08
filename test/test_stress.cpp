@@ -269,7 +269,7 @@ TEST(stress_wal_decimal_recovery_stats_v2) {
     std::vector<uint8_t> pay(16,3);
     w.log_insert(7, "s", pay);
     w.log_commit(7);
-    auto rec = recover_table_from_wal_typed(path, s);
+    auto rec = recover_table_from_wal(path, s);
     ColumnStatsBuilder b; b.add_column("d", rec.column(0));
     ASSERT_TRUE(b.get("d"));
     std::filesystem::remove(path);
@@ -308,7 +308,7 @@ TEST(stress_wal_decimal_recovery_stats_v3) {
     std::vector<uint8_t> pay(16,3);
     w.log_insert(7, "s", pay);
     w.log_commit(7);
-    auto rec = recover_table_from_wal_typed(path, s);
+    auto rec = recover_table_from_wal(path, s);
     ColumnStatsBuilder b; b.add_column("d", rec.column(0));
     ASSERT_TRUE(b.get("d"));
     std::filesystem::remove(path);
@@ -347,7 +347,7 @@ TEST(stress_wal_decimal_recovery_stats_v4) {
     std::vector<uint8_t> pay(16,3);
     w.log_insert(7, "s", pay);
     w.log_commit(7);
-    auto rec = recover_table_from_wal_typed(path, s);
+    auto rec = recover_table_from_wal(path, s);
     ColumnStatsBuilder b; b.add_column("d", rec.column(0));
     ASSERT_TRUE(b.get("d"));
     std::filesystem::remove(path);
@@ -394,6 +394,7 @@ TEST(stress_parallel_snapshot_btree_stats_v6) {
 }
 
 TEST(stress_wal_decimal_recovery_stats_v5) {
+    // use public recover + stats (typed recover not visible without full include)
     auto path = tmp_wal();
     WalWriter w(path);
     w.log_begin(7);
@@ -403,7 +404,7 @@ TEST(stress_wal_decimal_recovery_stats_v5) {
     std::vector<uint8_t> pay(16,3);
     w.log_insert(7, "s", pay);
     w.log_commit(7);
-    auto rec = recover_table_from_wal_typed(path, s);
+    auto rec = recover_table_from_wal(path, s);
     ColumnStatsBuilder b; b.add_column("d", rec.column(0));
     ASSERT_TRUE(b.get("d"));
     std::filesystem::remove(path);
