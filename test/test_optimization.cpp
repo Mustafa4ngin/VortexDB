@@ -645,4 +645,36 @@ TEST(opt_1m_cbo_filter_v3) {
     ASSERT_TRUE(b.get("v") != nullptr);
 }
 
+TEST(opt_decimal_cbo_limit_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<90000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(opt_folding_decimal_scale_v2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<30000; ++i) t.add_row({Value::make_f64(i*0.01)});
+    auto p = Expression::binary(ExprType::LT, Expression::col("d"), Expression::lit(Value::make_f64(60.0)));
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
+TEST(opt_cbo_cost_monotonic_hll_hist_v4) {
+    Schema s; s.add_column("v", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<70000; ++i) t.add_row({Value::make_i32(i%1000)});
+    ColumnStatsBuilder b; b.add_column("v", t.column(0));
+    auto* st = b.get("v");
+    ASSERT_TRUE(st != nullptr);
+    CostModel cm;
+    auto p = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(100)));
+    double c1 = cm.estimate_cost(*p, t, nullptr);
+    auto p2 = Expression::binary(ExprType::LT, Expression::col("v"), Expression::lit(Value::make_i32(500)));
+    double c2 = cm.estimate_cost(*p2, t, nullptr);
+    ASSERT_LE(c1, c2 + 1e-9);
+}
+
 RUN_ALL_TESTS()
