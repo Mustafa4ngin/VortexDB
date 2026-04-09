@@ -524,3 +524,263 @@ TEST(par_snapshot_stats_decimal2) {
 RUN_ALL_TESTS()
 
 TEST(par_f1) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<800000;++i)t.add_row({Value::make_f64(i*0.0002)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(80.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23000) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23000*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23001) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23001*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23002) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23002*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23003) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23003*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23004) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23004*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23005) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23005*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23006) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23006*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23007) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23007*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23008) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23008*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23009) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23009*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23010) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23010*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23011) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23011*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23012) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23012*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23013) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23013*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23014) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23014*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23015) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23015*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23016) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23016*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23017) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23017*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23018) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23018*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23019) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23019*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23020) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23020*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23021) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23021*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23022) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23022*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23023) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23023*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23024) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23024*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23025) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23025*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23026) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23026*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23027) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23027*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23028) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23028*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23029) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23029*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23030) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23030*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23031) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23031*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23032) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23032*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23033) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23033*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23034) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23034*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23035) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23035*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23036) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23036*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23037) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23037*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23038) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23038*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23039) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23039*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23040) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23040*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23041) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23041*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23042) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23042*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23043) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23043*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23044) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23044*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23045) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23045*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23046) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23046*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23047) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23047*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23048) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23048*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23049) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23049*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23050) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23050*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23051) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23051*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23052) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23052*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23053) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23053*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23054) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23054*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23055) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23055*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23056) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23056*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23057) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23057*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23058) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23058*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23059) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23059*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23060) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23060*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23061) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23061*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23062) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23062*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23063) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23063*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23064) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23064*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23065) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23065*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23066) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23066*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23067) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23067*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23068) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23068*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23069) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23069*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23070) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23070*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23071) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23071*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23072) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23072*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23073) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23073*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23074) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23074*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23075) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23075*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23076) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23076*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23077) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23077*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23078) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23078*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23079) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23079*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23080) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23080*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23081) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23081*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23082) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23082*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23083) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23083*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23084) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23084*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23085) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23085*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23086) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23086*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23087) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23087*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23088) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23088*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23089) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23089*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23090) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23090*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23091) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23091*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23092) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23092*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23093) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23093*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23094) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23094*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23095) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23095*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23096) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23096*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23097) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23097*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23098) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23098*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23099) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23099*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23100) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23100*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23101) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23101*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23102) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23102*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23103) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23103*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23104) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23104*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23105) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23105*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23106) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23106*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23107) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23107*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23108) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23108*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23109) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23109*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23110) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23110*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23111) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23111*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23112) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23112*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23113) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23113*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23114) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23114*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23115) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23115*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23116) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23116*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23117) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23117*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23118) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23118*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23119) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23119*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23120) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23120*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23121) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23121*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23122) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23122*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23123) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23123*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23124) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23124*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23125) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23125*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23126) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23126*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23127) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23127*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23128) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23128*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
+
+TEST(par_f_23129) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+23129*100;++i)t.add_row({Value::make_f64(i*0.0005)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(50.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }
