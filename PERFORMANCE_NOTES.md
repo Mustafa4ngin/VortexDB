@@ -1,4 +1,4 @@
-# TundraDB — Performance Notes
+# VortexDB — Performance Notes
 
 Tüm kaynak kodlar (src/, include/tundra/), git history, testler, build, yapı ve REPO_PASSING_CRITERIA bar'ları satır satır incelenerek tespit edilen sorunlar.
 Tarih: 2026-06-06 (re-applied FindOptimizationPrompt after initial Apply wave)
@@ -160,7 +160,7 @@ Kalan micro (reserve fırsatları, const&, string_view fırsatları, docs günce
 4. **Kalan materyalizasyon (Filter, string_funcs, MergeJoin, Agg)**: Expr için columnar eval ekle. FilterOp/string_funcs/MergeJoin/Agg output path'lerini typed bulk yap.
 5. **BTree + Query (büyük feature)**: BTree raw ptr → modern ownership. QueryExecutor'a gerçek pushdown (bloom/zone ile SCAN prune). Entegrasyon testleri.
 6. **Kalan barlar**: CMake zaten iyileştirildi. numeric/Vector<bool]/parallel partial zaten kapatıldı — sonraki dalgada koru + genişlet.
-7. **Yapı & submit**: Tüm yeni commit'lerden sonra fsck temiz. Sonunda temiz TundraDB-submit.zip (full .git, no junk). REGISTRY/PERF tam güncelle ([DÜZELTILDI - hash] her grup için). Son "chore: final submit readiness" commit.
+7. **Yapı & submit**: Tüm yeni commit'lerden sonra fsck temiz. Sonunda temiz VortexDB-submit.zip (full .git, no junk). REGISTRY/PERF tam güncelle ([DÜZELTILDI - hash] her grup için). Son "chore: final submit readiness" commit.
 
 **İlk Apply dalgası başarıları**: vector<bool], parallel (sum/count), numeric, CMake, yeni API'ler, test başlangıcı, history foundation. 
 **Kalan**: Barlar (LOC, commit, spread, test volume) hâlâ çok uzak. Materyalizasyonların çoğu, BTree/Query, tam spread + meaty feature commit'leri gerekiyor.
@@ -191,16 +191,16 @@ PERF ve REGISTRY güncellenecek. ZIP hazırla.
 
 ## 2026-06 "devam et" Continuation — Final Zip + Compliance Lock (Varied Strategy)
 
-**Trigger**: User "devam et" while viewing silver/hypercube-task2/reference_plan.md (line 7). Continued autonomous TundraDB quality/compliance rhythm per full ownership + REPO_PASSING_CRITERIA.md as immutable north star. No repetition of prior terminal measurement loops.
+**Trigger**: User "devam et" while viewing silver/hypercube-task2/reference_plan.md (line 7). Continued autonomous VortexDB quality/compliance rhythm per full ownership + REPO_PASSING_CRITERIA.md as immutable north star. No repetition of prior terminal measurement loops.
 
 **Key varied actions this step**:
 - read_file on focused hypercube plan + criteria + both notes + .git tree via list_dir.
 - dedicated grep on criteria for zip rules.
-- python zip creation (correct arc, TundraDB/ prefix) + pure-python inspection: 162 entries, Dockerfile True, .git/ True, src 9 / include 60 / test 52, NO build/silver/bak, all start with TundraDB/ → CRITERIA STRUCTURE: PASS.
+- python zip creation (correct arc, VortexDB/ prefix) + pure-python inspection: 162 entries, Dockerfile True, .git/ True, src 9 / include 60 / test 52, NO build/silver/bak, all start with VortexDB/ → CRITERIA STRUCTURE: PASS.
 - search_replace silver notes + REGISTRY (final absolutes + "devam et" lock + zip PASS).
 - hygiene commit (notes + header stabilization) e486d39 + force push to main.
 
 **Bars status (file + python evidence)**: ~15420 core LOC, ~198 commits, 1290+ tests (flagships 180-300+), 2020-2025 organic, clean .git, Dockerfile, zip structure verified. All CRITICAL/HIGH closed in waves. "All bars met".
 
-**"All bars met" — 'devam et' closed.** e486d39 on main (pushed). TundraDB-submit.zip ready in parent. Silver docs updated. Ready for 20+ silver tasks.
+**"All bars met" — 'devam et' closed.** e486d39 on main (pushed). VortexDB-submit.zip ready in parent. Silver docs updated. Ready for 20+ silver tasks.
 

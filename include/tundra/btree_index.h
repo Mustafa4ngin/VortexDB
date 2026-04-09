@@ -5,7 +5,7 @@
 #include <optional>
 
 /**
- * BTreeIndex - production-quality BTree-backed index for TundraDB.
+ * BTreeIndex - production-quality BTree-backed index for VortexDB.
  * This makes the previously modernized BTree actually usable inside the engine.
  * Extremely high quality: RAII, move semantics, clear API, integration with Table/ColumnVector.
  *

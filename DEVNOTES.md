@@ -1,8 +1,8 @@
-# TundraDB — Developer Notes
+# VortexDB — Developer Notes
 
 ## Overview
 
-TundraDB is an embedded columnar analytics engine written in C++17. It stores data
+VortexDB is an embedded columnar analytics engine written in C++17. It stores data
 column-by-column for cache-friendly sequential scans, provides multiple encoding
 schemes, block compression, and a query execution pipeline with filter, project,
 aggregate, join, and sort operations.
@@ -143,7 +143,7 @@ Located at `environment/Dockerfile`. Uses `gcc:13.3` with cmake and make.
 Builds the project during image creation.
 
 ```
-WORKDIR /testbed/TundraDB
+WORKDIR /testbed/VortexDB
 ```
 
 ## Task Writing Guidelines

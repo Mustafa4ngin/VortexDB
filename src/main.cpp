@@ -44,7 +44,7 @@ static void print_table(const Table& t, size_t max_rows = 20) {
 }
 
 static void show_help() {
-    std::cout << "TundraDB v1.0.0 — Columnar Analytics Engine\n\n"
+    std::cout << "VortexDB v1.0.0 — Columnar Analytics Engine\n\n"
               << "Commands:\n"
               << "  load <file.csv>          Load CSV file with auto-detected schema\n"
               << "  load <file.csv> <name>   Load CSV and register as named table\n"
@@ -69,12 +69,12 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         if (arg == "--version" || arg == "-v") {
-            std::cout << "TundraDB v1.0.0\n";
+            std::cout << "VortexDB v1.0.0\n";
             return 0;
         }
     }
 
-    std::cout << "TundraDB v1.0.0 — Columnar Analytics Engine\n";
+    std::cout << "VortexDB v1.0.0 — Columnar Analytics Engine\n";
     std::cout << "Type 'help' for commands, 'quit' to exit.\n";
     std::cout << "SQL queries are supported (e.g. SELECT * FROM table_name)\n\n";
 

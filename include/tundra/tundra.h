@@ -1,6 +1,6 @@
 #pragma once
 
-// Convenience header — includes all TundraDB modules
+// Convenience header — includes all VortexDB modules
 //
 // Core types & infrastructure
 #include "tundra/types.h"

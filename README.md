@@ -1,8 +1,8 @@
-# TundraDB
+# VortexDB
 
 A high-performance embedded columnar analytics engine written in C++17.
 
-TundraDB is designed for analytical (OLAP) workloads where data is stored column-by-column
+VortexDB is designed for analytical (OLAP) workloads where data is stored column-by-column
 rather than row-by-row. This layout enables vectorized processing, aggressive encoding,
 and predicate pushdown — making analytical queries over large datasets significantly faster
 than traditional row-oriented storage.

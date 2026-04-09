@@ -13,7 +13,7 @@ namespace tundra {
 
 /**
  * Optimizer - high-quality, extensible rule-based + cost-based query optimizer.
- * This is a major production module for TundraDB.
+ * This is a major production module for VortexDB.
  * Features:
  *  - Multiple concrete rules with real (if simplified) logic: ConstantFolding over arithmetic/comparisons,
  *    PredicateSimplification (AND false, OR true, NOT NOT, DeMorgan), basic pushdown hints.

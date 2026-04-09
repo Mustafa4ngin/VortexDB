@@ -186,7 +186,7 @@ static void bench_join(size_t n) {
 }
 
 int main() {
-    std::cout << "=== TundraDB Benchmark Suite ===\n\n";
+    std::cout << "=== VortexDB Benchmark Suite ===\n\n";
 
     std::cout << "[Encoding]\n";
     bench_encoding(50000);
