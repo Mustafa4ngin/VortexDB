@@ -434,7 +434,7 @@ TEST(par_decimal_filter_sum_v5) {
 }
 
 // More clean parallel oracles for compliance (1M tol, snapshot, btree mix, decimal)
-TEST(par_1m_filter_tol) {
+TEST(par_1m_filter_tol_u1_v1) {
     Schema s; s.add_column("v", DataType::INT32); s.add_column("d", DataType::FLOAT64);
     Table t(s);
     for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i%10000), Value::make_f64(i*0.0001)});
@@ -445,7 +445,7 @@ TEST(par_1m_filter_tol) {
     ASSERT_TRUE(b.get("d"));
 }
 
-TEST(par_1m_count_exact) {
+TEST(par_1m_count_exact_u1_v1) {
     Schema s; s.add_column("v", DataType::INT32);
     Table t(s);
     for (int i=0; i<1000000; ++i) t.add_row({Value::make_i32(i % 777)});
@@ -453,14 +453,14 @@ TEST(par_1m_count_exact) {
     ASSERT_EQ(c, 1000000u);
 }
 
-TEST(par_btree_lower_card) {
+TEST(par_btree_lower_card_u1_v1) {
     BTree<int, int, 16> bt;
     for (int i=0; i<200000; ++i) bt.insert(i, i);
     auto lo = bt.lower_bound(50000);
     ASSERT_GE(lo.size(), 1000u);
 }
 
-TEST(par_snapshot_stats_decimal) {
+TEST(par_snapshot_stats_decimal_u1_v1) {
     Schema s; s.add_column("d", DataType::FLOAT64);
     Table t(s);
     for (int i=0; i<150000; ++i) t.add_row({Value::make_f64(i * 0.001)});

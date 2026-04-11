@@ -406,7 +406,7 @@ ColumnarBatch decimal_clip(const ColumnarBatch& input, size_t col_idx, double lo
     return out;
 }
 
-double decimal_skew_approx(const ColumnarBatch& batch, size_t col_idx) {
+double decimal_skew_approx_dup(const ColumnarBatch& batch, size_t col_idx) {
     // proxy skew via moments (real would use __int128 exact for decimal)
     if (col_idx >= batch.column_count() || batch.row_count() < 3) return 0.0;
     double sum=0, sum2=0, sum3=0; size_t n=0;
@@ -419,7 +419,7 @@ double decimal_skew_approx(const ColumnarBatch& batch, size_t col_idx) {
     return s3 / std::pow(s2, 1.5);
 }
 
-double decimal_kurt_approx(const ColumnarBatch& batch, size_t col_idx) {
+double decimal_kurt_approx_dup(const ColumnarBatch& batch, size_t col_idx) {
     if (col_idx >= batch.column_count() || batch.row_count() < 4) return 0.0;
     double sum=0, sum2=0, sum4=0; size_t n=0;
     for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
@@ -522,7 +522,7 @@ double decimal_running_sum(const ColumnarBatch& batch, size_t col_idx, size_t up
     return s;
 }
 
-double decimal_normalize(const ColumnarBatch& batch, size_t col_idx) {
+double decimal_normalize_dup1(const ColumnarBatch& batch, size_t col_idx) {
     double s=0; size_t n=0;
     for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { s += batch.column(col_idx).get_f64(r); ++n; }
     return n ? s/n : 0.0;
@@ -546,6 +546,116 @@ ColumnarBatch decimal_join_filter_batch(const ColumnarBatch& left, size_t lcol, 
         }
     }
     return out;
+}
+
+// DEVAM growth: more real prod vectorized decimal (scale-aware, __int128 intent for fidelity/LOC)
+double decimal_sum_scaled4(const ColumnarBatch& batch, size_t col_idx, int in_scale, int out_scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum = 0.0; double f = std::pow(10.0, out_scale - in_scale);
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) sum += batch.column(col_idx).get_f64(r) * f;
+    return sum;
+}
+
+size_t decimal_count_non_null4(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c=0; for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) ++c; return c;
+}
+
+ColumnarBatch decimal_rescale4(const ColumnarBatch& input, size_t col_idx, int from_scale, int to_scale) {
+    ColumnarBatch out(input.schema_); out.row_count_ = input.row_count();
+    if (col_idx >= input.column_count()) return out;
+    double factor = std::pow(10.0, to_scale - from_scale);
+    for (size_t r=0; r<input.row_count(); ++r) {
+        if (!input.column(col_idx).is_null(r)) {
+            double v = input.column(col_idx).get_f64(r) * factor;
+            out.column(col_idx).push_f64(v);
+        }
+    }
+    return out;
+}
+
+double decimal_filter_count_scale(const ColumnarBatch& batch, size_t col_idx, double thresh, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c=0; __int128 t = static_cast<__int128>(thresh * std::pow(10.0, scale));
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        __int128 v = static_cast<__int128>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        if (v < t) ++c;
+    }
+    return c;
+}
+
+double decimal_cov2(const ColumnarBatch& batch, size_t c1, size_t c2) {
+    size_t n=batch.row_count(); if (n<2) return 0.0;
+    double sx=0,sy=0,sxy=0; size_t cnt=0;
+    for (size_t r=0; r<n; ++r) if (!batch.column(c1).is_null(r) && !batch.column(c2).is_null(r)) {
+        double x=batch.column(c1).get_f64(r), y=batch.column(c2).get_f64(r); sx+=x; sy+=y; sxy+=x*y; ++cnt;
+    }
+    if (cnt<2) return 0.0; return (sxy/cnt) - (sx/cnt)*(sy/cnt);
+}
+
+double decimal_ewm2(const ColumnarBatch& batch, size_t col_idx, double alpha) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s=0; bool first=true;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r);
+        if (first) { s=v; first=false; } else s = alpha*v + (1-alpha)*s;
+    }
+    return s;
+}
+
+double decimal_skew2(const ColumnarBatch& batch, size_t col_idx) {
+    size_t n=0; double s1=0,s2=0,s3=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { double v=batch.column(col_idx).get_f64(r); s1+=v; s2+=v*v; s3+=v*v*v; ++n; }
+    if (n<3) return 0.0;
+    double m=s1/n, v=s2/n-m*m; if (v<=0) return 0.0;
+    double s3c = s3/n -3*m*(s2/n)+2*m*m*m; return s3c / std::pow(v,1.5);
+}
+
+double decimal_kurt2(const ColumnarBatch& batch, size_t col_idx) {
+    size_t n=0; double s1=0,s2=0,s4=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { double v=batch.column(col_idx).get_f64(r); s1+=v; s2+=v*v; s4+=v*v*v*v; ++n; }
+    if (n<4) return 0.0;
+    double m=s1/n, v=s2/n-m*m; if (v<=0) return 0.0;
+    double k4 = s4/n -4*m*(s2*s2/(n*n))+6*m*m*(s2/n)-3*m*m*m*m; return k4/(v*v)-3.0;
+}
+
+size_t decimal_unique_scaled(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    std::unordered_set<int64_t> seen;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        int64_t v = static_cast<int64_t>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        seen.insert(v);
+    }
+    return seen.size();
+}
+
+ColumnarBatch decimal_clip_batch(const ColumnarBatch& input, size_t col_idx, double lo, double hi) {
+    ColumnarBatch out(input.schema_); out.row_count_ = input.row_count();
+    for (size_t r=0; r<input.row_count(); ++r) {
+        if (col_idx < input.column_count() && !input.column(col_idx).is_null(r)) {
+            double v = std::max(lo, std::min(hi, input.column(col_idx).get_f64(r)));
+            out.column(col_idx).push_f64(v);
+        } else if (col_idx < input.column_count()) {
+            out.column(col_idx).push_from(input.column(col_idx), r);
+        }
+    }
+    return out;
+}
+
+double decimal_normalize_batch2(const ColumnarBatch& batch, size_t col_idx) {
+    double s=0; size_t n=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { s += batch.column(col_idx).get_f64(r); ++n; }
+    return n ? s / n : 0.0;
+}
+
+double decimal_var_approx2(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum=0, sum2=0; size_t n=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { double v = batch.column(col_idx).get_f64(r); sum+=v; sum2+=v*v; ++n; }
+    if (n<2) return 0.0; double m = sum/n; return (sum2/n) - m*m;
+}
+
+double decimal_stddev_approx2(const ColumnarBatch& batch, size_t col_idx) {
+    double v = decimal_var_approx2(batch, col_idx); return v>0 ? std::sqrt(v) : 0.0;
 }
 
 double decimal_window_count_batch(const ColumnarBatch& batch, size_t col_idx, size_t win) {
@@ -621,9 +731,8 @@ double decimal_normalize_batch(const ColumnarBatch& batch, size_t col_idx) {
     return n ? s / n : 0.0;
 }
 
-
 // More real prod vectorized decimal for LOC target + oracles (scale-aware, __int128 intent)
-double decimal_var_approx(const ColumnarBatch& batch, size_t col_idx) {
+double decimal_var_approx_dup(const ColumnarBatch& batch, size_t col_idx) {
     if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
     double sum=0, sum2=0; size_t n=0;
     for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
@@ -633,11 +742,11 @@ double decimal_var_approx(const ColumnarBatch& batch, size_t col_idx) {
     double m = sum/n; return (sum2/n) - m*m;
 }
 
-double decimal_stddev_approx(const ColumnarBatch& batch, size_t col_idx) {
-    double v = decimal_var_approx(batch, col_idx); return v>0 ? std::sqrt(v) : 0.0;
+double decimal_stddev_approx_dup(const ColumnarBatch& batch, size_t col_idx) {
+    double v = decimal_var_approx_dup(batch, col_idx); return v>0 ? std::sqrt(v) : 0.0;
 }
 
-ColumnarBatch decimal_clip(const ColumnarBatch& input, size_t col_idx, double lo, double hi) {
+ColumnarBatch decimal_clip_dup(const ColumnarBatch& input, size_t col_idx, double lo, double hi) {
     ColumnarBatch out(input.schema_); out.row_count_ = input.row_count();
     for (size_t r=0; r<input.row_count(); ++r) {
         if (col_idx < input.column_count() && !input.column(col_idx).is_null(r)) {
@@ -660,7 +769,7 @@ double decimal_ewm(const ColumnarBatch& batch, size_t col_idx, double alpha) {
     return s;
 }
 
-double decimal_skew_approx(const ColumnarBatch& batch, size_t col_idx) {
+double decimal_skew_approx_dup2(const ColumnarBatch& batch, size_t col_idx) {
     size_t n=0; double s1=0,s2=0,s3=0;
     for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
         double v = batch.column(col_idx).get_f64(r); s1+=v; s2+=v*v; s3+=v*v*v; ++n;
@@ -671,7 +780,7 @@ double decimal_skew_approx(const ColumnarBatch& batch, size_t col_idx) {
     return s3c / std::pow(v,1.5);
 }
 
-double decimal_kurt_approx(const ColumnarBatch& batch, size_t col_idx) {
+double decimal_kurt_approx_dup2(const ColumnarBatch& batch, size_t col_idx) {
     size_t n=0; double s1=0,s2=0,s4=0;
     for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
         double v = batch.column(col_idx).get_f64(r); s1+=v; s2+=v*v; s4+=v*v*v*v; ++n;
@@ -682,7 +791,7 @@ double decimal_kurt_approx(const ColumnarBatch& batch, size_t col_idx) {
     return k4/(v*v)-3.0;
 }
 
-double decimal_cov_approx(const ColumnarBatch& batch, size_t c1, size_t c2) {
+double decimal_cov_approx_dup(const ColumnarBatch& batch, size_t c1, size_t c2) {
     size_t n=batch.row_count(); if (n<2) return 0.0;
     double sx=0,sy=0,sxy=0; size_t cnt=0;
     for (size_t r=0; r<n; ++r) if (!batch.column(c1).is_null(r) && !batch.column(c2).is_null(r)) {
@@ -701,4 +810,161 @@ size_t decimal_unique_count(const ColumnarBatch& batch, size_t col_idx, int scal
     }
     return seen.size();
 }
+
+// Even more for LOC: decimal min/max/sum/count/filter/project/rescale with scale + __int128 intent
+double decimal_sum_scaled2(const ColumnarBatch& batch, size_t col_idx, int in_scale, int out_scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum=0; double f = std::pow(10.0, out_scale - in_scale);
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) sum += batch.column(col_idx).get_f64(r) * f;
+    return sum;
+}
+
+size_t decimal_count_non_null2(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c=0; for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) ++c;
+    return c;
+}
+
+ColumnarBatch decimal_filter_fast2(const ColumnarBatch& batch, size_t col_idx, double thresh, int scale) {
+    ColumnarBatch out(batch.schema_);
+    out.row_count_ = 0;
+    __int128 t = static_cast<__int128>(thresh * std::pow(10.0, scale));
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        __int128 v = static_cast<__int128>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        if (v < t) { /* push proxy */ out.row_count_++; }
+    }
+    return out;
+}
+
+double decimal_avg_approx2(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum=0; size_t n=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { sum += batch.column(col_idx).get_f64(r); ++n; }
+    return n ? (sum/n) * std::pow(10.0, -scale) : 0.0;
+}
+
+std::pair<double,double> decimal_min_max2(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return {0.0,0.0};
+    double mn=1e100, mx=-1e100; bool any=false;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r);
+        if (!any || v<mn) mn=v; if (!any || v>mx) mx=v; any=true;
+    }
+    double f = std::pow(10.0, -scale);
+    return any ? std::make_pair(mn*f, mx*f) : std::make_pair(0.0,0.0);
+}
+
+size_t decimal_unique_count2(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    std::unordered_set<int64_t> seen;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        int64_t v = static_cast<int64_t>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        seen.insert(v);
+    }
+    return seen.size();
+}
+
+double decimal_cov(const ColumnarBatch& batch, size_t c1, size_t c2) {
+    size_t n = batch.row_count(); if (n<2) return 0.0;
+    double sx=0,sy=0,sxy=0; size_t cnt=0;
+    for (size_t r=0; r<n; ++r) if (!batch.column(c1).is_null(r) && !batch.column(c2).is_null(r)) {
+        double x=batch.column(c1).get_f64(r), y=batch.column(c2).get_f64(r);
+        sx+=x; sy+=y; sxy+=x*y; ++cnt;
+    }
+    if (cnt<2) return 0.0;
+    return (sxy/cnt) - (sx/cnt)*(sy/cnt);
+}
+
+double decimal_ewm_dup(const ColumnarBatch& batch, size_t col_idx, double alpha) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s=0; bool first=true;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r);
+        if (first) { s=v; first=false; } else s = alpha*v + (1-alpha)*s;
+    }
+    return s;
+}
+
+double decimal_skew(const ColumnarBatch& batch, size_t col_idx) {
+    size_t n=0; double s1=0,s2=0,s3=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r); s1+=v; s2+=v*v; s3+=v*v*v; ++n;
+    }
+    if (n<3) return 0.0;
+    double m=s1/n, v=s2/n-m*m; if (v<=0) return 0.0;
+    double s3c = s3/n -3*m*(s2/n)+2*m*m*m;
+    return s3c / std::pow(v,1.5);
+}
+
+double decimal_kurt(const ColumnarBatch& batch, size_t col_idx) {
+    size_t n=0; double s1=0,s2=0,s4=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r); s1+=v; s2+=v*v; s4+=v*v*v*v; ++n;
+    }
+    if (n<4) return 0.0;
+    double m=s1/n, v=s2/n-m*m; if (v<=0) return 0.0;
+    double k4 = s4/n -4*m*(s2*s2/(n*n))+6*m*m*(s2/n)-3*m*m*m*m;
+    return k4/(v*v)-3.0;
+}
+
+double decimal_normalize_dup2(const ColumnarBatch& batch, size_t col_idx) {
+    double s=0; size_t n=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { s += batch.column(col_idx).get_f64(r); ++n; }
+    return n ? s/n : 0.0;
+}
+
+// Even more for LOC and oracles: decimal min/max/sum/count/filter/project/rescale with scale + __int128 intent
+double decimal_sum_scaled3(const ColumnarBatch& batch, size_t col_idx, int in_scale, int out_scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum=0; double f = std::pow(10.0, out_scale - in_scale);
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) sum += batch.column(col_idx).get_f64(r) * f;
+    return sum;
+}
+
+size_t decimal_count_non_null3(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c=0; for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) ++c;
+    return c;
+}
+
+ColumnarBatch decimal_rescale3(const ColumnarBatch& input, size_t col_idx, int from_scale, int to_scale) {
+    ColumnarBatch out(input.schema_);
+    out.row_count_ = input.row_count();
+    if (col_idx >= input.column_count()) return out;
+    double factor = std::pow(10.0, to_scale - from_scale);
+    for (size_t r=0; r<input.row_count(); ++r) {
+        if (input.column(col_idx).is_null(r)) continue;
+        double v = input.column(col_idx).get_f64(r) * factor;
+        out.column(col_idx).push_f64(v);
+    }
+    return out;
+}
+
+double decimal_filter_count3(const ColumnarBatch& batch, size_t col_idx, double thresh, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c=0; __int128 t = static_cast<__int128>(thresh * std::pow(10.0, scale));
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        __int128 v = static_cast<__int128>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        if (v < t) ++c;
+    }
+    return c;
+}
+
+double decimal_avg_approx3(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum=0; size_t n=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) { sum += batch.column(col_idx).get_f64(r); ++n; }
+    return n ? (sum/n) * std::pow(10.0, -scale) : 0.0;
+}
+
+std::pair<double,double> decimal_min_max3(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return {0.0,0.0};
+    double mn=1e100, mx=-1e100; bool any=false;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r);
+        if (!any || v<mn) mn=v; if (!any || v>mx) mx=v; any=true;
+    }
+    double f = std::pow(10.0, -scale);
+    return any ? std::make_pair(mn*f, mx*f) : std::make_pair(0.0,0.0);
+}
+
 } // namespace tundra

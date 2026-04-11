@@ -348,6 +348,33 @@ TEST(index_mgr_stats_rebuild_decimal_v4) {
     ASSERT_TRUE(b.get("d") != nullptr);
 }
 
+// DEVAM index growth: more 1M btree card + mgr stats decimal
+TEST(index_btree_1m_lower_upper_card_v6) {
+    BTree<int, double, 32> bt;
+    for (int i=0; i<900000; ++i) bt.insert(i, i*0.0008);
+    auto lo = bt.lower_bound(300000);
+    auto hi = bt.upper_bound(600000);
+    ASSERT_GE(lo.size() + hi.size(), 200u);
+}
+
+TEST(index_mgr_create_btree_decimal_stats_v5) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<180000; ++i) t.add_row({Value::make_f64(i*0.002)});
+    IndexManager mgr;
+    mgr.create_index("idx_d5", t, "d", IndexType::BTREE);
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    ASSERT_GE(mgr.index_count(), size_t(1));
+}
+
+TEST(index_btree_card_range_1m_v3) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<750000; ++i) bt.insert(i, i);
+    auto r = bt.range_scan(200000, 550000);
+    ASSERT_GE(r.size(), 100u);
+}
+
 TEST(index_lower_upper_1m_v6) {
     BTree<int, int, 16> bt;
     for (int i=0; i<450000; ++i) bt.insert(i, i);

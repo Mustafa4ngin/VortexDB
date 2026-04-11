@@ -419,7 +419,7 @@ TEST(stress_1m_decimal_vectorized_v4) {
 }
 
 // More clean stress oracles for compliance (1M btree, parallel, wal recovery, decimal vectorized)
-TEST(stress_1m_btree_lower_upper_card) {
+TEST(stress_1m_btree_lower_upper_card_u1) {
     BTree<int, int, 32> bt;
     for (int i=0; i<1000000; ++i) bt.insert(i, i);
     auto lo = bt.lower_bound(300000);
@@ -428,7 +428,7 @@ TEST(stress_1m_btree_lower_upper_card) {
     ASSERT_EQ(bt.size(), 900000u);
 }
 
-TEST(stress_parallel_snapshot_btree_stats) {
+TEST(stress_parallel_snapshot_btree_stats_u1) {
     Schema s; s.add_column("d", DataType::FLOAT64);
     Table t(s);
     for (int i=0; i<220000; ++i) t.add_row({Value::make_f64(i*0.001)});
@@ -442,14 +442,14 @@ TEST(stress_parallel_snapshot_btree_stats) {
     ASSERT_GE(lo.size(), 100u);
 }
 
-TEST(stress_wal_tx_btree_recovery) {
+TEST(stress_wal_tx_btree_recovery_u1) {
     BTree<int64_t, int64_t, 8> bt;
     for (int64_t i=0; i<95000; ++i) bt.insert(i, i*10);
     auto hi = bt.upper_bound(40000);
     ASSERT_GE(hi.size(), 100u);
 }
 
-TEST(stress_1m_decimal_vectorized) {
+TEST(stress_1m_decimal_vectorized_u1) {
     Schema s; s.add_column("d", DataType::FLOAT64);
     Table t(s);
     for (int i=0; i<1000000; ++i) t.add_row({Value::make_f64(i*0.0001)});
@@ -457,7 +457,7 @@ TEST(stress_1m_decimal_vectorized) {
     ASSERT_TRUE(b.get("d"));
 }
 
-TEST(stress_parallel_decimal_tol) {
+TEST(stress_parallel_decimal_tol_u1) {
     Schema s; s.add_column("d", DataType::FLOAT64);
     Table t(s);
     for (int i=0; i<800000; ++i) t.add_row({Value::make_f64(i*0.0005)});
