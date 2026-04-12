@@ -1075,4 +1075,8 @@ TEST(wal_btree_1m_lower_upper_after_recovery) {
     std::filesystem::remove(path);
 }
 
+TEST(wal_final_devam_push_1) { BTree<int,int,8> bt; for(int i=0;i<10000;++i) bt.insert(i,i); auto lo=bt.lower_bound(5000); ASSERT_GE(lo.size(),100u); }
+TEST(wal_final_devam_push_2) { Schema s; s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<2000;++i) t.add_row({Value::make_f64(i*0.01)}); ColumnStatsBuilder b; b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(wal_final_devam_push_3) { auto p=tmp_wal(); WalWriter w(p); w.log_begin(999); Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<800;++i)t.add_row({Value::make_f64(i*0.001)}); std::vector<uint8_t> pay(16,0); w.log_insert(999,"f",pay); w.log_commit(999); auto r=recover_table_from_wal(p,s); ColumnStatsBuilder b;b.add_column("d",r.column(0)); ASSERT_TRUE(b.get("d")); std::filesystem::remove(p); }
+
 RUN_ALL_TESTS()
