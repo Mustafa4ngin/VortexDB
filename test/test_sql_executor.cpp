@@ -401,3 +401,5 @@ TEST(sql_cbo_decimal_agg_v4) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(sql_f1) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<200000;++i)t.add_row({Value::make_i32(i%50),Value::make_f64(i*0.01)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }

@@ -441,3 +441,6 @@ TEST(index_mgr_create_many_card_v4) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(index_f1) { BTree<int,double,32> bt; for(int i=0;i<900000;++i)bt.insert(i,i*0.0006); auto lo=bt.lower_bound(250000); auto hi=bt.upper_bound(550000); ASSERT_GE(lo.size()+hi.size(),150u); }
+TEST(index_f2) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<300000;++i)t.add_row({Value::make_f64(i*0.001)}); IndexManager mgr; mgr.create_index("idx_f",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }

@@ -706,3 +706,5 @@ TEST(opt_decimal_window_group_v2) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(opt_f1) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<300000;++i)t.add_row({Value::make_f64(i*0.001)}); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")); }

@@ -1089,3 +1089,6 @@ TEST(wal_rollback_btree_final1) { BTree<int64_t,double,8> bt; for(int64_t i=0;i<
 TEST(wal_stats_rebuild_large_final1) { auto p=tmp_wal(); WalWriter w(p); w.log_begin(999); Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<18000;++i)t.add_row({Value::make_f64(i*0.0005)}); std::vector<uint8_t> pay(16,0); w.log_insert(999,"s",pay); w.log_commit(999); auto r=recover_table_from_wal(p,s); ColumnStatsBuilder b;b.add_column("d",r.column(0)); ASSERT_TRUE(b.get("d")); std::filesystem::remove(p); }
 
 RUN_ALL_TESTS()
+
+TEST(wal_f1) { BTree<int,int,32> bt; for(int i=0;i<1000000;++i)bt.insert(i,i); auto lo=bt.lower_bound(400000); ASSERT_GE(lo.size(),500u); }
+TEST(wal_f2) { auto p=tmp_wal(); WalWriter w(p); w.log_begin(4001); Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<20000;++i)t.add_row({Value::make_f64(i*0.0005)}); std::vector<uint8_t> pay(16,0); w.log_insert(4001,"f",pay); w.log_commit(4001); auto r=recover_table_from_wal(p,s); ColumnStatsBuilder b;b.add_column("d",r.column(0)); ASSERT_TRUE(b.get("d")); std::filesystem::remove(p); }

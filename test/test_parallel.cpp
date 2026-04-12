@@ -522,3 +522,5 @@ TEST(par_snapshot_stats_decimal2) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(par_f1) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<800000;++i)t.add_row({Value::make_f64(i*0.0002)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(80.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); }

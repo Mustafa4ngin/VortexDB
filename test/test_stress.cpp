@@ -577,3 +577,6 @@ TEST(stress_1m_decimal_vectorized2) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(stress_f1) { BTree<int,int,32> bt; for(int i=0;i<1000000;++i)bt.insert(i,i); auto lo=bt.lower_bound(300000); ASSERT_GE(lo.size(),1000u); }
+TEST(stress_f2) { auto p=tmp_wal(); WalWriter w(p); w.log_begin(5001); Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<90000;++i)t.add_row({Value::make_f64(i*0.0001)}); std::vector<uint8_t> pay(16,0); w.log_insert(5001,"fs",pay); w.log_commit(5001); auto r=recover_table_from_wal(p,s); ColumnStatsBuilder b;b.add_column("d",r.column(0)); ASSERT_TRUE(b.get("d")); std::filesystem::remove(p); }

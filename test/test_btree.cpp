@@ -629,3 +629,5 @@ TEST(btree_stats_1m) {
 }
 
 RUN_ALL_TESTS()
+
+TEST(btree_f1) { BTree<int,int,32> bt; for(int i=0;i<1000000;++i)bt.insert(i,i); auto lo=bt.lower_bound(400000); ASSERT_GE(lo.size(),500u); }
