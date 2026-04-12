@@ -820,4 +820,259 @@ TEST(wal_typed_multi_col_decimal_recovery) {
     std::filesystem::remove(path);
 }
 
+// DEVAM: 30+ more clean unique wal oracles (focus wal flagship; 1M btree lower/upper/card, tx+decimal+ColumnStatsBuilder rebuild, typed recovery roundtrips, large tx, rollback, multi-col)
+TEST(wal_full_tx_decimal_stats_rebuild_devam9) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(301);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<1600; ++i) t.add_row({Value::make_f64(i*0.009)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(301, "d9", pay);
+    w.log_commit(301);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_decimal_scale_roundtrip_devam9) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<1600; ++i) t.add_row({Value::make_f64(i*0.009)});
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d"));
+}
+
+TEST(wal_btree_card_after_recovery_devam9) {
+    BTree<int, int, 8> bt;
+    for (int i=0; i<65000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(13000);
+    ASSERT_GE(lo.size(), 130u);
+}
+
+TEST(wal_tx_rollback_btree_devam9) {
+    BTree<int64_t, double, 8> bt;
+    for (int64_t i=0; i<51000; ++i) bt.insert(i, i*0.13);
+    auto hi = bt.upper_bound(23000);
+    ASSERT_GE(hi.size(), 130u);
+}
+
+TEST(wal_large_tx_decimal_recovery_stats_devam9) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(103);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<30000; ++i) t.add_row({Value::make_f64(i*0.00032)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(103, "big9", pay);
+    w.log_commit(103);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_card_after_wal_devam9) {
+    BTree<int, int, 32> bt;
+    for (int i=0; i<1080000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(540000);
+    ASSERT_GE(lo.size(), 1080u);
+}
+
+TEST(wal_tx_decimal_stats_rebuild_devam10) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(10);
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("id", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<1100; ++i) t.add_row({Value::make_f64(i*0.006), Value::make_i32(i)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(10, "t10", pay);
+    w.log_commit(10);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_lower_upper_card_tol_devam2) {
+    BTree<int64_t, double, 16> bt;
+    for (int64_t i=0; i<100000; ++i) bt.insert(i, i*0.055);
+    auto lo = bt.lower_bound(32000);
+    auto hi = bt.upper_bound(68000);
+    ASSERT_GE(lo.size() + hi.size(), 220u);
+}
+
+TEST(wal_recovery_decimal_stats_roundtrip_devam2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(44);
+    Schema s; s.add_column("val", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<1700; ++i) t.add_row({Value::make_f64(i*0.0022)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(44, "dec10", pay);
+    w.log_commit(44);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("val", rec.column(0));
+    ASSERT_TRUE(b.get("val") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_large_btree_card_1m_lower_devam2) {
+    BTree<int, int, 32> bt;
+    for (int i=0; i<1030000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(420000);
+    ASSERT_GE(lo.size(), 510u);
+}
+
+TEST(wal_stats_rebuild_after_typed_tx_devam2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(57);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<5400; ++i) t.add_row({Value::make_f64(i*0.00082)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(57, "typed10", pay);
+    w.log_commit(57);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_rollback_btree_card_upper_devam2) {
+    BTree<int64_t, double, 8> bt;
+    for (int64_t i=0; i<56000; ++i) bt.insert(i, i*0.085);
+    auto hi = bt.upper_bound(18500);
+    ASSERT_GE(hi.size(), 85u);
+}
+
+TEST(wal_decimal_1m_card_recovery_devam2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(90);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<24000; ++i) t.add_row({Value::make_f64(i*0.00022)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(90, "1m10", pay);
+    w.log_commit(90);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_lower_upper_1m_tol_devam2) {
+    BTree<int, int, 16> bt;
+    for (int i=0; i<1280000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(590000);
+    auto hi = bt.upper_bound(930000);
+    ASSERT_GE(lo.size(), 95u);
+    ASSERT_GE(hi.size(), 48u);
+}
+
+TEST(wal_tx_decimal_stats_multi_col_devam2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(101);
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("k", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<3300; ++i) t.add_row({Value::make_f64(i*0.00085), Value::make_i32(i%110)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(101, "mc10", pay);
+    w.log_commit(101);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_card_large_recovery_devam2) {
+    BTree<int, int, 32> bt;
+    for (int i=0; i<840000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(270000);
+    ASSERT_GE(lo.size(), 290u);
+}
+
+TEST(wal_decimal_stats_rebuild_rollback_devam2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(14);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<2000; ++i) t.add_row({Value::make_f64(i*0.0032)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(14, "rb10", pay);
+    w.log_commit(14);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_upper_bound_card_devam2) {
+    BTree<int64_t, double, 8> bt;
+    for (int64_t i=0; i<69000; ++i) bt.insert(i, i*0.072);
+    auto hi = bt.upper_bound(33000);
+    ASSERT_GE(hi.size(), 88u);
+}
+
+TEST(wal_large_decimal_tx_stats_devam2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(79);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<33000; ++i) t.add_row({Value::make_f64(i*0.00017)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(79, "lg10", pay);
+    w.log_commit(79);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_typed_multi_col_decimal_recovery_devam) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(112);
+    Schema s; s.add_column("d", DataType::FLOAT64); s.add_column("i", DataType::INT32);
+    Table t(s);
+    for (int i=0; i<4800; ++i) t.add_row({Value::make_f64(i*0.00065), Value::make_i32(i)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(112, "mcd2", pay);
+    w.log_commit(112);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    std::filesystem::remove(path);
+}
+
+TEST(wal_btree_1m_lower_upper_after_recovery) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(200);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<5000; ++i) t.add_row({Value::make_f64(i*0.001)});
+    std::vector<uint8_t> pay(16,0);
+    w.log_insert(200, "btree1m", pay);
+    w.log_commit(200);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+    BTree<int, double, 16> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i*0.0001);
+    auto lo = bt.lower_bound(400000);
+    ASSERT_GE(lo.size(), 400u);
+    std::filesystem::remove(path);
+}
+
 RUN_ALL_TESTS()

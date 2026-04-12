@@ -383,6 +383,25 @@ TEST(index_btree_card_range_1m_devam) {
     ASSERT_GE(r.size(), 90u);
 }
 
+// DEVAM index lifts
+TEST(index_btree_1m_lower_upper_card_devam2) {
+    BTree<int, double, 32> bt;
+    for (int i=0; i<980000; ++i) bt.insert(i, i*0.00065);
+    auto lo = bt.lower_bound(290000);
+    auto hi = bt.upper_bound(610000);
+    ASSERT_GE(lo.size() + hi.size(), 190u);
+}
+
+TEST(index_mgr_decimal_stats_devam2) {
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<195000; ++i) t.add_row({Value::make_f64(i*0.0016)});
+    IndexManager mgr;
+    mgr.create_index("idx_d_d2", t, "d", IndexType::BTREE);
+    ColumnStatsBuilder b; b.add_column("d", t.column(0));
+    ASSERT_TRUE(b.get("d") != nullptr);
+}
+
 TEST(index_mgr_create_btree_decimal_stats_v5) {
     Schema s; s.add_column("d", DataType::FLOAT64);
     Table t(s);

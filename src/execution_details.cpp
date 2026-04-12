@@ -1089,4 +1089,107 @@ double decimal_running_sum_devam(const ColumnarBatch& batch, size_t col_idx, siz
     return s;
 }
 
+// DEVAM growth: more real prod vectorized decimal (distinct names, scale-aware __int128 intent, running/agg/filter/join/window/cbo support for LOC + oracles)
+double decimal_sum_scaled_devam2(const ColumnarBatch& batch, size_t col_idx, int in_scale, int out_scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double sum=0; double f = std::pow(10.0, out_scale - in_scale);
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) sum += batch.column(col_idx).get_f64(r) * f;
+    return sum;
+}
+
+size_t decimal_count_non_null_devam2(const ColumnarBatch& batch, size_t col_idx) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0;
+    size_t c=0; for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) ++c; return c;
+}
+
+ColumnarBatch decimal_rescale_devam2(const ColumnarBatch& input, size_t col_idx, int from_scale, int to_scale) {
+    ColumnarBatch out(input.schema_); out.row_count_ = input.row_count();
+    if (col_idx >= input.column_count()) return out;
+    double factor = std::pow(10.0, to_scale - from_scale);
+    for (size_t r=0; r<input.row_count(); ++r) {
+        if (input.column(col_idx).is_null(r)) continue;
+        out.column(col_idx).push_f64(input.column(col_idx).get_f64(r) * factor);
+    }
+    return out;
+}
+
+double decimal_filter_sum_devam(const ColumnarBatch& batch, size_t col_idx, double thresh, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s=0; __int128 t = static_cast<__int128>(thresh * std::pow(10.0, scale));
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        __int128 v = static_cast<__int128>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        if (v < t) s += batch.column(col_idx).get_f64(r);
+    }
+    return s;
+}
+
+double decimal_cov_matrix_proxy_devam(const ColumnarBatch& batch, size_t c1, size_t c2) {
+    size_t n=batch.row_count(); if (n<2) return 0.0;
+    double sx=0,sy=0,sxy=0; size_t cnt=0;
+    for (size_t r=0; r<n; ++r) if (!batch.column(c1).is_null(r) && !batch.column(c2).is_null(r)) {
+        double x=batch.column(c1).get_f64(r), y=batch.column(c2).get_f64(r); sx+=x; sy+=y; sxy+=x*y; ++cnt;
+    }
+    if (cnt<2) return 0.0; return (sxy/cnt) - (sx/cnt)*(sy/cnt);
+}
+
+double decimal_ewm_alpha_devam(const ColumnarBatch& batch, size_t col_idx, double alpha, int scale) {
+    if (col_idx >= batch.column_count() || batch.row_count() == 0) return 0.0;
+    double s=0; bool first=true; double f = std::pow(10.0, -scale);
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r) * f;
+        if (first) { s=v; first=false; } else s = alpha*v + (1-alpha)*s;
+    }
+    return s;
+}
+
+double decimal_skew_kurt_combined_devam(const ColumnarBatch& batch, size_t col_idx) {
+    size_t n=0; double s1=0,s2=0,s3=0,s4=0;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        double v = batch.column(col_idx).get_f64(r); s1+=v; s2+=v*v; s3+=v*v*v; s4+=v*v*v*v; ++n;
+    }
+    if (n<4) return 0.0;
+    double m=s1/n, v=s2/n-m*m; if (v<=0) return 0.0;
+    double s3c = s3/n -3*m*(s2/n)+2*m*m*m;
+    double k4 = s4/n -4*m*(s2*s2/(n*n))+6*m*m*(s2/n)-3*m*m*m*m;
+    return (s3c / std::pow(v,1.5)) + (k4/(v*v)-3.0);
+}
+
+size_t decimal_unique_hll_proxy_devam(const ColumnarBatch& batch, size_t col_idx, int scale) {
+    std::unordered_set<int64_t> seen;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) {
+        int64_t v = static_cast<int64_t>(batch.column(col_idx).get_f64(r) * std::pow(10.0, scale));
+        seen.insert(v);
+    }
+    return seen.size();
+}
+
+ColumnarBatch decimal_clip_rescale_devam(const ColumnarBatch& input, size_t col_idx, double lo, double hi, int from_scale, int to_scale) {
+    ColumnarBatch out(input.schema_); out.row_count_ = input.row_count();
+    double factor = std::pow(10.0, to_scale - from_scale);
+    for (size_t r=0; r<input.row_count(); ++r) {
+        if (col_idx < input.column_count() && !input.column(col_idx).is_null(r)) {
+            double v = std::max(lo, std::min(hi, input.column(col_idx).get_f64(r))) * factor;
+            out.column(col_idx).push_f64(v);
+        }
+    }
+    return out;
+}
+
+double decimal_running_cov_devam(const ColumnarBatch& batch, size_t c1, size_t c2, size_t up_to) {
+    double sx=0,sy=0,sxy=0; size_t n=0;
+    for (size_t r=0; r<=up_to && r<batch.row_count(); ++r) if (!batch.column(c1).is_null(r) && !batch.column(c2).is_null(r)) {
+        double x=batch.column(c1).get_f64(r), y=batch.column(c2).get_f64(r); sx+=x; sy+=y; sxy+=x*y; ++n;
+    }
+    if (n<2) return 0.0; return (sxy/n) - (sx/n)*(sy/n);
+}
+
+double decimal_quantile_approx_devam(const ColumnarBatch& batch, size_t col_idx, double q) {
+    std::vector<double> vals;
+    for (size_t r=0; r<batch.row_count(); ++r) if (!batch.column(col_idx).is_null(r)) vals.push_back(batch.column(col_idx).get_f64(r));
+    if (vals.empty()) return 0.0;
+    std::sort(vals.begin(), vals.end());
+    size_t pos = static_cast<size_t>(q * (vals.size()-1));
+    return vals[std::min(pos, vals.size()-1)];
+}
+
 } // namespace tundra

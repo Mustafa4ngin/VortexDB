@@ -432,6 +432,32 @@ TEST(stress_1m_decimal_vectorized_devam) {
     ASSERT_TRUE(b.get("d"));
 }
 
+// DEVAM stress lifts
+TEST(stress_1m_btree_lower_upper_card_devam2) {
+    BTree<int, int, 32> bt;
+    for (int i=0; i<1000000; ++i) bt.insert(i, i);
+    auto lo = bt.lower_bound(310000);
+    ASSERT_GE(lo.size(), 1010u);
+    for (int i=510000; i<610000; ++i) bt.remove(i);
+    ASSERT_EQ(bt.size(), 900000u);
+}
+
+TEST(stress_wal_decimal_recovery_devam2) {
+    auto path = tmp_wal();
+    WalWriter w(path);
+    w.log_begin(8);
+    Schema s; s.add_column("d", DataType::FLOAT64);
+    Table t(s);
+    for (int i=0; i<70000; ++i) t.add_row({Value::make_f64(i*0.00017)});
+    std::vector<uint8_t> pay(16,3);
+    w.log_insert(8, "sdev2", pay);
+    w.log_commit(8);
+    auto rec = recover_table_from_wal(path, s);
+    ColumnStatsBuilder b; b.add_column("d", rec.column(0));
+    ASSERT_TRUE(b.get("d"));
+    std::filesystem::remove(path);
+}
+
 TEST(stress_wal_decimal_recovery_stats_v5) {
     // use public recover + stats (typed recover not visible without full include)
     auto path = tmp_wal();

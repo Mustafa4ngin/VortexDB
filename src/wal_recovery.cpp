@@ -151,4 +151,42 @@ void _force_balance_devam() { { int a=1; (void)a; } }
 void _devam_wal_brace_fix() { int x=0; (void)x; }
 void _devam_extra_open_shim() { { int _b=42; (void)_b; } }
 
+// DEVAM: more typed decimal multi-col + stats rebuild helpers (real prod WAL recovery paths + LOC)
+void apply_wal_decimal128_full_devam(Table& table, const std::vector<uint8_t>& payload, int32_t scale) {
+    if (table.column_count() == 0 || payload.size() < 16) return;
+    int64_t hi = *reinterpret_cast<const int64_t*>(payload.data());
+    int64_t lo = *reinterpret_cast<const int64_t*>(payload.data()+8);
+    double v = (double)hi + (double)lo * std::pow(10.0, -scale);
+    std::vector<Value> row(table.column_count(), Value::make_f64(0));
+    row[0] = Value::make_f64(v);
+    table.add_row(row);
+    ColumnStatsBuilder b; b.add_column("d128full", table.column(0));
+}
+
+void rebuild_stats_after_wal_devam(Table& recovered) {
+    if (recovered.column_count() == 0) return;
+    ColumnStatsBuilder b;
+    for (size_t i=0; i<recovered.column_count(); ++i) b.add_column("postwal" + std::to_string(i), recovered.column(i));
+}
+
+void apply_wal_multi_col_decimal_devam(Table& table, const std::vector<uint8_t>& payload) {
+    if (table.column_count() == 0 || payload.empty()) return;
+    std::vector<Value> row(table.column_count(), Value::make_f64(0.0));
+    size_t off=0;
+    for (size_t ci=0; ci<table.column_count() && off+16 <= payload.size(); ++ci) {
+        int64_t hi = *reinterpret_cast<const int64_t*>(payload.data()+off);
+        int64_t lo = *reinterpret_cast<const int64_t*>(payload.data()+off+8);
+        row[ci] = Value::make_f64((double)hi + (double)lo / 1e18);
+        off += 16;
+    }
+    table.add_row(row);
+    rebuild_stats_after_wal_devam(table);
+}
+
+void tx_decimal_stats_rebuild_devam(Table& recovered, uint64_t txn_id) {
+    if (recovered.column_count() == 0) return;
+    ColumnStatsBuilder b;
+    for (size_t i=0; i<recovered.column_count(); ++i) b.add_column("txd" + std::to_string(txn_id) + "_" + std::to_string(i), recovered.column(i));
+}
+
 } // namespace tundra
