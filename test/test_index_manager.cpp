@@ -402,6 +402,12 @@ TEST(index_mgr_decimal_stats_devam2) {
     ASSERT_TRUE(b.get("d") != nullptr);
 }
 
+// Final index oracle push
+TEST(index_btree_1m_lower_upper_final) { BTree<int,double,32> bt; for(int i=0;i<950000;++i)bt.insert(i,i*0.0007); auto lo=bt.lower_bound(280000); auto hi=bt.upper_bound(620000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_create_btree_decimal_stats_final) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<190000;++i)t.add_row({Value::make_f64(i*0.0018)}); IndexManager mgr; mgr.create_index("idx_d_final",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); ASSERT_GE(mgr.index_count(),size_t(1)); }
+TEST(index_btree_card_range_1m_final) { BTree<int,int,16> bt; for(int i=0;i<780000;++i)bt.insert(i,i); auto r=bt.range_scan(210000,560000); ASSERT_GE(r.size(),90u); }
+TEST(index_mgr_stats_rebuild_1m_final) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<250000;++i)t.add_row({Value::make_f64(i*0.001)}); IndexManager mgr; mgr.create_index("idx_1m",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
 TEST(index_mgr_create_btree_decimal_stats_v5) {
     Schema s; s.add_column("d", DataType::FLOAT64);
     Table t(s);

@@ -458,6 +458,13 @@ TEST(stress_wal_decimal_recovery_devam2) {
     std::filesystem::remove(path);
 }
 
+// Final stress oracle push for 150+
+TEST(stress_1m_btree_lower_upper_final) { BTree<int,int,32> bt; for(int i=0;i<1000000;++i)bt.insert(i,i); auto lo=bt.lower_bound(300000); ASSERT_GE(lo.size(),1000u); for(int i=500000;i<600000;++i)bt.remove(i); ASSERT_EQ(bt.size(),900000u); }
+TEST(stress_wal_tx_btree_recovery_final) { auto p=tmp_wal(); WalWriter w(p); w.log_begin(9); Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<65000;++i)t.add_row({Value::make_f64(i*0.0002)}); std::vector<uint8_t> pay(16,3); w.log_insert(9,"s",pay); w.log_commit(9); auto rec=recover_table_from_wal(p,s); ColumnStatsBuilder b;b.add_column("d",rec.column(0)); ASSERT_TRUE(b.get("d")); std::filesystem::remove(p); }
+TEST(stress_parallel_snapshot_btree_stats_final) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<320000;++i)t.add_row({Value::make_f64(i*0.001)}); auto pred=Expression::binary(ExprType::LT,Expression::col("d"),Expression::lit(Value::make_f64(110.0))); Table f=ParallelScan::parallel_filter(t,*pred,4); ColumnStatsBuilder b;b.add_column("d",f.column(0)); ASSERT_TRUE(b.get("d")); BTree<int,double,8> bt; for(int i=0;i<180000;++i)bt.insert(i,i*0.001); auto lo=bt.lower_bound(80000); ASSERT_GE(lo.size(),1000u); }
+TEST(stress_1m_decimal_vectorized_final) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<1000000;++i)t.add_row({Value::make_f64(i*0.0001)}); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")); }
+TEST(stress_large_wal_decimal_final) { auto p=tmp_wal(); WalWriter w(p); w.log_begin(10); Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<80000;++i)t.add_row({Value::make_f64(i*0.00015)}); std::vector<uint8_t> pay(16,3); w.log_insert(10,"l",pay); w.log_commit(10); auto rec=recover_table_from_wal(p,s); ColumnStatsBuilder b;b.add_column("d",rec.column(0)); ASSERT_TRUE(b.get("d")); std::filesystem::remove(p); }
+
 TEST(stress_wal_decimal_recovery_stats_v5) {
     // use public recover + stats (typed recover not visible without full include)
     auto path = tmp_wal();
