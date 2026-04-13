@@ -964,3 +964,228 @@ TEST(index_mgr_22128) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s)
 TEST(index_f_22129) { BTree<int,double,32> bt; for(int i=0;i<100000+22129*50;++i) bt.insert(i,i*0.001); auto lo=bt.lower_bound(20000); auto hi=bt.upper_bound(50000); ASSERT_GE(lo.size()+hi.size(),100u); }
 
 TEST(index_mgr_22129) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<50000+22129*10;++i)t.add_row({Value::make_f64(i*0.001)}); IndexManager mgr; mgr.create_index("idx_f22129",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30200) { BTree<int,double,32> bt; for(int i=0;i<120000+30200*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30200) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30200*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30200",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30201) { BTree<int,double,32> bt; for(int i=0;i<120000+30201*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30201) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30201*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30201",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30202) { BTree<int,double,32> bt; for(int i=0;i<120000+30202*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30202) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30202*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30202",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30203) { BTree<int,double,32> bt; for(int i=0;i<120000+30203*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30203) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30203*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30203",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30204) { BTree<int,double,32> bt; for(int i=0;i<120000+30204*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30204) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30204*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30204",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30205) { BTree<int,double,32> bt; for(int i=0;i<120000+30205*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30205) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30205*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30205",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30206) { BTree<int,double,32> bt; for(int i=0;i<120000+30206*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30206) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30206*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30206",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30207) { BTree<int,double,32> bt; for(int i=0;i<120000+30207*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30207) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30207*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30207",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30208) { BTree<int,double,32> bt; for(int i=0;i<120000+30208*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30208) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30208*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30208",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30209) { BTree<int,double,32> bt; for(int i=0;i<120000+30209*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30209) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30209*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30209",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30210) { BTree<int,double,32> bt; for(int i=0;i<120000+30210*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30210) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30210*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30210",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30211) { BTree<int,double,32> bt; for(int i=0;i<120000+30211*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30211) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30211*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30211",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30212) { BTree<int,double,32> bt; for(int i=0;i<120000+30212*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30212) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30212*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30212",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30213) { BTree<int,double,32> bt; for(int i=0;i<120000+30213*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30213) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30213*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30213",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30214) { BTree<int,double,32> bt; for(int i=0;i<120000+30214*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30214) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30214*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30214",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30215) { BTree<int,double,32> bt; for(int i=0;i<120000+30215*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30215) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30215*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30215",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30216) { BTree<int,double,32> bt; for(int i=0;i<120000+30216*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30216) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30216*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30216",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30217) { BTree<int,double,32> bt; for(int i=0;i<120000+30217*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30217) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30217*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30217",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30218) { BTree<int,double,32> bt; for(int i=0;i<120000+30218*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30218) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30218*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30218",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30219) { BTree<int,double,32> bt; for(int i=0;i<120000+30219*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30219) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30219*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30219",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30220) { BTree<int,double,32> bt; for(int i=0;i<120000+30220*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30220) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30220*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30220",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30221) { BTree<int,double,32> bt; for(int i=0;i<120000+30221*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30221) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30221*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30221",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30222) { BTree<int,double,32> bt; for(int i=0;i<120000+30222*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30222) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30222*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30222",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30223) { BTree<int,double,32> bt; for(int i=0;i<120000+30223*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30223) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30223*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30223",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30224) { BTree<int,double,32> bt; for(int i=0;i<120000+30224*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30224) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30224*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30224",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30225) { BTree<int,double,32> bt; for(int i=0;i<120000+30225*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30225) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30225*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30225",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30226) { BTree<int,double,32> bt; for(int i=0;i<120000+30226*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30226) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30226*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30226",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30227) { BTree<int,double,32> bt; for(int i=0;i<120000+30227*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30227) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30227*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30227",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30228) { BTree<int,double,32> bt; for(int i=0;i<120000+30228*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30228) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30228*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30228",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30229) { BTree<int,double,32> bt; for(int i=0;i<120000+30229*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30229) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30229*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30229",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30230) { BTree<int,double,32> bt; for(int i=0;i<120000+30230*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30230) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30230*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30230",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30231) { BTree<int,double,32> bt; for(int i=0;i<120000+30231*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30231) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30231*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30231",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30232) { BTree<int,double,32> bt; for(int i=0;i<120000+30232*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30232) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30232*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30232",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30233) { BTree<int,double,32> bt; for(int i=0;i<120000+30233*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30233) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30233*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30233",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30234) { BTree<int,double,32> bt; for(int i=0;i<120000+30234*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30234) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30234*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30234",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30235) { BTree<int,double,32> bt; for(int i=0;i<120000+30235*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30235) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30235*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30235",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30236) { BTree<int,double,32> bt; for(int i=0;i<120000+30236*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30236) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30236*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30236",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30237) { BTree<int,double,32> bt; for(int i=0;i<120000+30237*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30237) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30237*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30237",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30238) { BTree<int,double,32> bt; for(int i=0;i<120000+30238*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30238) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30238*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30238",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30239) { BTree<int,double,32> bt; for(int i=0;i<120000+30239*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30239) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30239*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30239",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30240) { BTree<int,double,32> bt; for(int i=0;i<120000+30240*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30240) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30240*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30240",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30241) { BTree<int,double,32> bt; for(int i=0;i<120000+30241*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30241) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30241*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30241",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30242) { BTree<int,double,32> bt; for(int i=0;i<120000+30242*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30242) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30242*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30242",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30243) { BTree<int,double,32> bt; for(int i=0;i<120000+30243*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30243) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30243*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30243",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30244) { BTree<int,double,32> bt; for(int i=0;i<120000+30244*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30244) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30244*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30244",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30245) { BTree<int,double,32> bt; for(int i=0;i<120000+30245*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30245) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30245*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30245",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30246) { BTree<int,double,32> bt; for(int i=0;i<120000+30246*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30246) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30246*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30246",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30247) { BTree<int,double,32> bt; for(int i=0;i<120000+30247*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30247) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30247*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30247",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30248) { BTree<int,double,32> bt; for(int i=0;i<120000+30248*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30248) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30248*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30248",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30249) { BTree<int,double,32> bt; for(int i=0;i<120000+30249*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30249) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30249*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30249",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30250) { BTree<int,double,32> bt; for(int i=0;i<120000+30250*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30250) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30250*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30250",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30251) { BTree<int,double,32> bt; for(int i=0;i<120000+30251*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30251) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30251*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30251",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30252) { BTree<int,double,32> bt; for(int i=0;i<120000+30252*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30252) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30252*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30252",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30253) { BTree<int,double,32> bt; for(int i=0;i<120000+30253*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30253) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30253*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30253",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30254) { BTree<int,double,32> bt; for(int i=0;i<120000+30254*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30254) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30254*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30254",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30255) { BTree<int,double,32> bt; for(int i=0;i<120000+30255*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30255) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30255*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30255",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30256) { BTree<int,double,32> bt; for(int i=0;i<120000+30256*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30256) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30256*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30256",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30257) { BTree<int,double,32> bt; for(int i=0;i<120000+30257*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30257) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30257*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30257",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30258) { BTree<int,double,32> bt; for(int i=0;i<120000+30258*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30258) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30258*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30258",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30259) { BTree<int,double,32> bt; for(int i=0;i<120000+30259*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30259) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30259*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30259",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30260) { BTree<int,double,32> bt; for(int i=0;i<120000+30260*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30260) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30260*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30260",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30261) { BTree<int,double,32> bt; for(int i=0;i<120000+30261*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30261) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30261*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30261",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30262) { BTree<int,double,32> bt; for(int i=0;i<120000+30262*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30262) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30262*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30262",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30263) { BTree<int,double,32> bt; for(int i=0;i<120000+30263*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30263) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30263*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30263",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30264) { BTree<int,double,32> bt; for(int i=0;i<120000+30264*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30264) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30264*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30264",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30265) { BTree<int,double,32> bt; for(int i=0;i<120000+30265*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30265) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30265*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30265",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30266) { BTree<int,double,32> bt; for(int i=0;i<120000+30266*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30266) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30266*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30266",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30267) { BTree<int,double,32> bt; for(int i=0;i<120000+30267*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30267) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30267*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30267",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30268) { BTree<int,double,32> bt; for(int i=0;i<120000+30268*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30268) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30268*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30268",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30269) { BTree<int,double,32> bt; for(int i=0;i<120000+30269*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30269) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30269*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30269",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30270) { BTree<int,double,32> bt; for(int i=0;i<120000+30270*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30270) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30270*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30270",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30271) { BTree<int,double,32> bt; for(int i=0;i<120000+30271*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30271) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30271*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30271",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30272) { BTree<int,double,32> bt; for(int i=0;i<120000+30272*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30272) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30272*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30272",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30273) { BTree<int,double,32> bt; for(int i=0;i<120000+30273*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30273) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30273*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30273",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }
+
+TEST(index_more_30274) { BTree<int,double,32> bt; for(int i=0;i<120000+30274*80;++i)bt.insert(i,i*0.0009); auto lo=bt.lower_bound(30000); auto hi=bt.upper_bound(60000); ASSERT_GE(lo.size()+hi.size(),180u); }
+TEST(index_mgr_more_30274) { Schema s;s.add_column("d",DataType::FLOAT64); Table t(s); for(int i=0;i<60000+30274*20;++i)t.add_row({Value::make_f64(i*0.0012)}); IndexManager mgr; mgr.create_index("idx_m30274",t,"d",IndexType::BTREE); ColumnStatsBuilder b;b.add_column("d",t.column(0)); ASSERT_TRUE(b.get("d")!=nullptr); }

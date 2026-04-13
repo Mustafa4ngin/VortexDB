@@ -663,3 +663,153 @@ TEST(sql_f_25127) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v"
 TEST(sql_f_25128) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+25128*50;++i)t.add_row({Value::make_i32(i%100),Value::make_f64(i*0.01)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
 
 TEST(sql_f_25129) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<100000+25129*50;++i)t.add_row({Value::make_i32(i%100),Value::make_f64(i*0.01)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30500) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30500*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30501) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30501*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30502) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30502*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30503) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30503*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30504) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30504*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30505) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30505*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30506) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30506*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30507) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30507*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30508) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30508*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30509) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30509*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30510) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30510*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30511) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30511*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30512) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30512*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30513) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30513*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30514) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30514*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30515) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30515*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30516) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30516*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30517) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30517*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30518) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30518*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30519) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30519*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30520) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30520*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30521) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30521*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30522) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30522*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30523) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30523*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30524) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30524*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30525) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30525*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30526) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30526*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30527) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30527*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30528) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30528*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30529) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30529*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30530) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30530*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30531) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30531*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30532) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30532*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30533) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30533*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30534) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30534*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30535) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30535*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30536) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30536*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30537) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30537*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30538) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30538*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30539) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30539*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30540) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30540*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30541) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30541*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30542) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30542*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30543) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30543*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30544) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30544*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30545) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30545*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30546) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30546*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30547) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30547*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30548) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30548*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30549) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30549*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30550) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30550*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30551) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30551*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30552) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30552*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30553) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30553*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30554) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30554*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30555) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30555*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30556) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30556*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30557) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30557*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30558) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30558*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30559) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30559*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30560) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30560*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30561) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30561*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30562) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30562*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30563) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30563*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30564) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30564*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30565) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30565*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30566) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30566*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30567) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30567*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30568) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30568*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30569) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30569*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30570) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30570*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30571) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30571*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30572) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30572*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30573) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30573*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
+
+TEST(sql_more_30574) { Schema s;s.add_column("id",DataType::INT32);s.add_column("v",DataType::FLOAT64); Table t(s); for(int i=0;i<120000+30574*80;++i)t.add_row({Value::make_i32(i%120),Value::make_f64(i*0.008)}); ColumnStatsBuilder b;b.add_column("v",t.column(1)); ASSERT_TRUE(b.get("v")); }
